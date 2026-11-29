@@ -685,10 +685,6 @@
     "emailTaken": "Adresse übernommen.",
     "linked": "Dein Konto ist mit {{name}} verknüpft.",
     "looks": {
-      "browser": "Wie der Browser",
-      "byOperator": "(vom Betreiber)",
-      "language": "Sprache",
-      "languageHint": "(gilt auf allen deinen Geräten)",
       "paper": "Papier neuer Notizen",
       "paperHint": "Jede Notiz lässt sich danach über ihr Menü umstellen."
     },

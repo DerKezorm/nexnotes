@@ -131,7 +131,7 @@ def invite(payload: InviteIn, request: Request, operator: OperatorAccount, db: D
     if payload.send:
         # At once, through the shared post module (post 1.1.0, ``outbox.deliver_now``): the operator sees the
         # server's answer. In the language of whoever receives it, as before.
-        language = mailer.language_for(db, None, *mailer.languages(operator, payload.language))
+        language = mailer.language_for(db, None, *mailer.sender_languages(operator, payload.language))
         try:
             letter = nexpost.letters.compose(
                 "invite", email, language=language,
@@ -222,7 +222,7 @@ def accept(token: Token, payload: AcceptIn, request: Request, response: Response
         email = payload.email.strip() or (invitation.email if invitation is not None else "")
         accepted = invites.accept_invite(
             store, token, display_name=payload.display_name, username=name, email=email, password=payload.password,
-            language="", mail=kontenpost.can_mail(db),
+            language="", mail=kontenpost.can_mail(db), browser=request.headers.get("accept-language", ""),
             proven=bool(mailed_to and email.lower() == mailed_to.lower()),
         )
     except nexkonten.AccountError as exc:
