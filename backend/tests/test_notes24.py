@@ -756,6 +756,17 @@ def test_notes24_ac5_devices_with_name_kind_last_contact_and_notifications(clien
         assert other.delete(f"/api/app-devices/{listed[0]['id']}").status_code == 404
 
 
+def test_notes24_ac5_the_published_app_lists_the_oldest_first_an_app_on_the_module_the_newest(client, operator):
+    """geraete 0.1.7 (G67): ``GET /api/app/1/devices`` is the module's; nexnotes-ios 1.x (no ``X-Nex-App``) keeps the
+    order it knows, an app built on NexKonto gets the newest first as everywhere."""
+    phone = paired(client, "iPhone")
+    paired(client, "iPad", "ipados")
+    published = phone.get("/devices")
+    assert published.status_code == 200 and [entry["name"] for entry in published.json()] == ["iPhone", "iPad"]
+    on_module = client.get("/api/app/1/devices", headers={**phone.headers, "X-Nex-App": "nexnotes-ios/2.0 (iPhone; iOS 26)"})
+    assert [entry["name"] for entry in on_module.json()] == ["iPad", "iPhone"]
+
+
 def test_notes24_ac5_a_disconnected_device_reaches_nothing_from_that_moment(client, operator):
     phone = paired(client, "iPhone")
     pad = paired(client, "iPad", "ipados")
