@@ -42,6 +42,16 @@ def mail_language(db: Session, account_id: int | str | None) -> str:
     return nexpost.letters.language_for(*nexkonten.profiles.mail_languages(store, account))
 
 
+def invite_language(db: Session, inviter: Account, page: str = "") -> str:
+    """The language of an invitation to somebody without an account (konten 1.2.0): the inviter's own language, the
+    page it is sent from, then the rest of the inviter's chain (``mail_languages`` of the inviting account: browser's,
+    the operator's own and browser's), else English."""
+    store = KontenStore(db)
+    account = store.get_account(inviter.id)
+    own = account.language if account is not None else ""
+    return nexpost.letters.language_for(own, page, *nexkonten.profiles.mail_languages(store, account))
+
+
 def sender_languages(sender: Account, page: str = "") -> tuple[str, ...]:
     """What whoever sends a mail off reads, best first: their account's language, the page they are on, their
     browser's."""
@@ -49,7 +59,7 @@ def sender_languages(sender: Account, page: str = "") -> tuple[str, ...]:
 
 
 def language_for(db: Session, receiver: Account | None, *sender: str) -> str:
-    """The language of a mail somebody sends off (an invitation, the test mail): the receiver's own and browser's
+    """The language of a mail somebody sends off (the test mail): the receiver's own and browser's
     language, else ``sender`` (``sender_languages``), else the server's (the account module's chain without an
     account), else English. Without ``sender`` the same as ``mail_language``."""
     store = KontenStore(db)

@@ -1,7 +1,8 @@
 """Mails in the language of whoever receives them: the receiver's account language,
 else their browser's at the last sign-in; else whoever sends the mail off (their account, their page, their browser);
 else the instance's (the first operator's has no language of its own); else English. ``de-AT`` counts as
-``de``. An invitation goes to an address no account has yet, so it speaks the inviter's language. Since the shared post
+``de``. An invitation goes to an address no account has yet, so it speaks the inviter's: their own language, the
+page it is sent from, their browser's, then the operator's (konten 1.2.0). Since the shared post
 module the letters are its (``vendor/nexpost``, the same in every nex app); the texts are compared word for word where a
 word is the proof."""
 
@@ -256,3 +257,32 @@ def test_the_letters_of_nexnotes_take_the_same_chain(client: TestClient, operato
     _set("zoe", language="en")
     with SessionLocal() as db:
         assert PostStore(db).recipient(zoe.id).language == "en"  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize(("inviter", "page", "browser", "expect"), [
+    ("de", "en", "", "Tester lädt dich zu nexnotes ein"),
+    ("", "fr", "de", "Tester vous invite à nexnotes"),
+    ("", "", "de", "Tester lädt dich zu nexnotes ein"),
+    ("", "pl", "fr", "Tester vous invite à nexnotes"),
+])
+def test_an_invitation_speaks_the_inviters_language_then_the_page_then_the_inviters_browser(
+        client: TestClient, operator: Account, sent: list[EmailMessage], inviter: str, page: str, browser: str,
+        expect: str) -> None:
+    """konten 1.2.0 (decided 29.11.2026): the inviter's own language, the page the invitation is sent from, the
+    inviter's browser's, the operator's, English."""
+    _set("tester", language=inviter, browser_language=browser)
+    answer = client.post("/api/invites", json={"email": "new@example.com", "send": True, "language": page})
+    assert answer.status_code == 201, answer.text
+    assert sent[-1]["Subject"] == expect
+
+
+def test_an_invitation_takes_the_inviters_chain_not_only_the_first_operators(
+        client: TestClient, operator: Account, sent: list[EmailMessage]) -> None:
+    make_account("lead", role="operator")
+    _set("tester", language="de")
+    _set("lead", browser_language="fr")
+    with fresh_browser(client) as other:
+        assert other.post("/api/auth/login", json={"name": "lead", "password": PASSWORD}).status_code == 200
+        answer = other.post("/api/invites", json={"email": "new@example.com", "send": True})
+    assert answer.status_code == 201, answer.text
+    assert "vous invite" in str(sent[-1]["Subject"])

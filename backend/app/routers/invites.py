@@ -50,7 +50,7 @@ class InviteIn(BaseModel):
     display_name: str = Field(default="", max_length=200)
     role: str = Field(default=MEMBER, max_length=16)
     send: bool = False
-    #: The language the operator's page shows: the mail's, when neither the receiver nor the operator has one.
+    #: The language the operator's page shows: the mail's, when the inviter chose none (konten 1.2.0).
     language: str = Field(default="", max_length=16)
 
 
@@ -130,8 +130,9 @@ def invite(payload: InviteIn, request: Request, operator: OperatorAccount, db: D
     sent = False
     if payload.send:
         # At once, through the shared post module (post 1.1.0, ``outbox.deliver_now``): the operator sees the
-        # server's answer. In the language of whoever receives it, as before.
-        language = mailer.language_for(db, None, *mailer.sender_languages(operator, payload.language))
+        # server's answer. Nobody has an account yet (konten 1.2.0): the inviter's own language, the page the
+        # invitation comes from, the inviter's browser's, the operator's own and browser's, else English.
+        language = mailer.invite_language(db, operator, payload.language)
         try:
             letter = nexpost.letters.compose(
                 "invite", email, language=language,
