@@ -44,4 +44,6 @@ CONFIG = nexgeraete.AppConfig(
     kinds=(CHANGED, TRASHED),
     legacy_kinds=("changed", "trashed"),
     server_id=apppush.server_id,
+    # geraete 0.1.7 (G67): the published app (no ``X-Nex-App``) lists the oldest first, as it knows it.
+    oldest_first_without_header=True,
 )

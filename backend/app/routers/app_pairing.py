@@ -7,27 +7,27 @@ the kinds of notification per device, AC-5), ``/server/accounts/{id}/devices`` (
 
 App (``/api/app/1``): ``pairing/{id}/key``, ``pairing/code``, ``devices`` (iCloud, AC-7; the list), ``device``,
 ``push`` and ``push/kinds``. A request without ``X-Nex-App`` is answered in the form the published app knows (``nex``,
-nexnotes' own). The app's other routes (``hello``, ``me``, ``changes`` …) are in ``routers/app1*.py``; they take the
+nexnotes' own; the list then oldest first, geraete 0.1.7). ``hello`` is the module's too (geraete 0.1.6, its words
+from ``app1.hello``); the app's other routes (``me``, ``changes`` …) are in ``routers/app1*.py``; they take the
 module's check of a key (``app1.device``).
 """
 
 from __future__ import annotations
 
-from typing import Annotated, Any
-
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 from fastapi.routing import APIRoute
 
 from ..db import SessionLocal
 from ..deps import client_ip, require_account, require_operator
 from ..services import geraete_store, settings_service
 from ..services.geraete_config import CONFIG, clock
-from ..vendor.nexgeraete import CLIENT_HEADER, Caller, api, devices
-from ..vendor.nexgeraete.model import Device, Holder, Store
+from ..vendor.nexgeraete import api
+from ..vendor.nexgeraete.model import Device, Holder
 
 # The pickups count at the sign-in brake of konten (G37, pot ``app-pairing:<sender>``); ``security.brake.forget``
 # resets it too.
 from ..vendor.nexkonten.brake import BRAKE
+from .app1 import hello as app_hello
 
 
 def _address(_request: Request) -> str:
@@ -47,38 +47,25 @@ OPERATION_IDS = {
     ("DELETE", "/api/app/1/devices/{device_id}"): "disconnect_device_api_app_1_devices__device_id__delete",
     ("POST", "/api/app/1/pairing/code"): "pickup_by_code_api_app_1_pairing_code_post",
     ("POST", "/api/app/1/pairing/{pairing_id}/key"): "pickup_by_secret_api_app_1_pairing__pairing_id__key_post",
+    # geraete 0.1.6 and 0.1.7: the module's hello and list of the app's devices took the place of nexnotes' own.
+    ("GET", "/api/app/1/hello"): "hello_api_app_1_hello_get",
+    ("GET", "/api/app/1/devices"): "own_devices_api_app_1_devices_get",
 }
-#: The list of the app's devices is nexnotes' own route below (the order of the published app).
-OWN = ("GET", "/api/app/1/devices")
-
+#: The summaries these routes had before the module (E53).
+SUMMARIES = {("GET", "/api/app/1/hello"): "Which interface this server speaks (no sign-in)"}
 router = APIRouter()
-
-_device = api.device(config=CONFIG, store=geraete_store.store, clock=clock.now)
-
-
-@router.get("/api/app/1/devices", response_model=None, tags=["app"], summary="The account's devices, this one marked",
-            operation_id="own_devices_api_app_1_devices_get")
-def own_devices(request: Request, found: Annotated[Caller, Depends(_device)],
-                data: Annotated[Store, Depends(geraete_store.store)]) -> Any:
-    """The module's list. The published app (no ``X-Nex-App``) gets it in the order it knows, oldest first; an app
-    built on the module newest first, as everywhere."""
-    listed = devices.listing(data, CONFIG, found.holder.id, this=found.device.id)
-    if request.headers.get(CLIENT_HEADER):
-        return listed
-    return sorted(listed, key=lambda entry: entry["id"])
 
 
 def _tidy(routes: APIRouter) -> APIRouter:
-    """The module's own list of the app's devices gives way to nexnotes' (``own_devices`` above); the routes of
-    before keep their operationIds."""
+    """The routes of before keep their operationIds and summaries."""
     kept = []
     for route in routes.routes:
         if isinstance(route, APIRoute):
             keys = {(method, route.path) for method in route.methods}
-            if OWN in keys:
-                continue
             for key in keys & OPERATION_IDS.keys():
                 route.operation_id = OPERATION_IDS[key]
+            for key in keys & SUMMARIES.keys():
+                route.summary = SUMMARIES[key]
         kept.append(route)
     routes.routes[:] = kept
     return routes
@@ -90,5 +77,5 @@ router.include_router(api.browser_router(
 ))
 router.include_router(_tidy(api.app_router(
     config=CONFIG, store=geraete_store.store, brake=BRAKE, on_paired=_on_paired, sender=client_ip,
-    send=lambda url, body: geraete_store.send(url, body), clock=clock.now,
+    send=lambda url, body: geraete_store.send(url, body), clock=clock.now, hello=app_hello,
 )))

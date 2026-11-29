@@ -138,16 +138,17 @@ def _unb64(value: str | None) -> bytes | None:
 # --- Server version (EC-2) ------------------------------------------------------------------------------------------
 
 
-@router.get("/hello", summary="Which interface this server speaks (no sign-in)")
-def hello() -> dict[str, Any]:
+def hello() -> geraete_api.NexgeraeteHello:
+    """What nexnotes answers at ``GET /api/app/1/hello`` (no sign-in) besides the module's ``pairing``: the route is the
+    module's since geraete 0.1.6 (``routers/app_pairing.py``), the answer keeps every field of before."""
     with SessionLocal() as db:
         ways = []
         if settings_service.get(db, "password_login"):
             ways.append("password")
         if providers.public_list(SqlStore(db)):
             ways.append("oidc")
-    return {"app": "nexnotes", "api": API, "min_api": MIN_API, "version": __version__, "sign_in": ways,
-            "features": list(FEATURES), **geraete_api.hello_fields(DEVICES)}
+    return geraete_api.NexgeraeteHello(api=API, min_api=MIN_API, version=__version__, sign_in=ways,
+                                       features=list(FEATURES))
 
 
 # --- The own device -----------------------------------------------------------------------------------------------
