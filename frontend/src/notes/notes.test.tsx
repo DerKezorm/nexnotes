@@ -528,9 +528,10 @@ describe('NOTES-13 a shared note in the editor', () => {
     await act(async () => $('note-menu')!.click())
     await act(async () => $('note-share')!.click())
     await settle(30)
-    expect(document.querySelector('[role="dialog"][aria-label="Share “Shopping”"]')).not.toBeNull()
+    // The dialog of the module teilen, named after the note.
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Share “Shopping”')
     await act(async () => root.unmount())
-    notes.set('n3', note('n3', { title: 'Together', owner: lena, can_write: true, level: 'write', can_share: false }))
+    notes.set('n3', note('n3', { title: 'Together', owner: lena, can_write: true, level: 'edit', can_share: false }))
     await render('/notes/n3')
     await settle(40)
     expect(box.querySelector('[data-testid^="tool-"]')).not.toBeNull()
@@ -538,7 +539,7 @@ describe('NOTES-13 a shared note in the editor', () => {
   })
 
   it('NOTES-13 AC-5 a right taken while the note is open: the bar names who ended it; lowered, a notice says so', async () => {
-    notes.set('n1', note('n1', { title: 'Parents evening', owner: lena, can_write: true, level: 'write' }))
+    notes.set('n1', note('n1', { title: 'Parents evening', owner: lena, can_write: true, level: 'edit' }))
     await render('/notes/n1')
     await settle(60)
     // Writing becomes reading: the room closes with 4409, the editor comes back and hears it.

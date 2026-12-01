@@ -81,6 +81,7 @@ from .services import (
     oidc_store,
     post_store,
     settings_service,
+    teilen_store,
     totp,
     updates,
 )
@@ -326,6 +327,11 @@ app.include_router(nexsprachen_api.router(
 nexwasneu.configure(nexwasneu.AppConfig(app_name="nexnotes", version=lambda: __version__,
                                         folder=Path(__file__).parent / "whatsnew", languages=("de", "en")))
 app.include_router(wasneu_api.router(viewer=whats_new_viewer))
+# The shared module teilen (1.3.0): the dialog "Teilen" of the page and of the app, under /api/sharing and
+# /api/app/1/sharing (hello.features "shares"); the routes of before stay in routers/shares.py and app1_share.py.
+teilen_store.configure()
+app.include_router(shares_router.module_router("/api/sharing"))
+app.include_router(shares_router.module_router("/api/app/1/sharing"))
 app.include_router(api_v1.router)
 app.include_router(api_v1_write.router)
 app.include_router(api_v1.docs_router)

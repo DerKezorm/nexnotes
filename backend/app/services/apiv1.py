@@ -24,6 +24,7 @@ from ..models_tags import NoteTag
 from ..notedoc.room import Access
 from . import apiaccess, attachments, folders, notes, notes_list, search, shares, smart_folders, tags, trash
 from .apiaccess import Caller, Refused, scope_clause, visible_notes
+from .teilen_store import old_level
 
 #: A page of notes: 50 from the start as the card had it, at most 500.
 PAGE = 50
@@ -270,7 +271,8 @@ def folder_tree(db: Session, caller: Caller) -> dict[str, Any]:
             for item in group["items"]:
                 if item["kind"] == "folder":
                     shared.append({"id": item["id"], "name": item["title"], "icon": item["icon"],
-                                   "color": item["color"], "count": item.get("notes", 0), "access": item["level"],
+                                   "color": item["color"], "count": item.get("notes", 0),
+                                   "access": old_level(item["level"]),
                                    "owner": group["owner"]["name"]})
     return {
         "inbox": {"id": inbox["id"], "count": inbox["count"]} if scope is None or inbox["id"] in scope else None,
@@ -320,7 +322,8 @@ def shared_with_me(db: Session, caller: Caller) -> dict[str, Any]:
     for group in shares.with_me(db, caller.account)["groups"]:
         items = []
         for item in group["items"]:
-            entry = {"kind": item["kind"], "id": item["id"], "title": item["title"], "access": item["level"],
+            entry = {"kind": item["kind"], "id": item["id"], "title": item["title"],
+                     "access": old_level(item["level"]),
                      "icon": item["icon"], "color": item["color"], "updated_at": item["updated_at"]}
             if item["kind"] == "folder":
                 entry["count"] = item.get("notes", 0)

@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Query, Request, Response
 from fastapi import Path as PathParam
 from pydantic import BaseModel
 
@@ -21,6 +21,7 @@ from ..errors import error
 from ..models import Folder, Note
 from ..notedoc.room import Access
 from ..services import notes, notify, shares
+from ..services.teilen_store import base_of, old_level
 from .app1 import Device
 
 router = APIRouter(prefix="/api/app/1", tags=["app"])
@@ -90,14 +91,17 @@ def sharing(kind: Kind, item_id: ItemId, found: Device) -> dict[str, Any]:
 
 
 class LevelIn(BaseModel):
-    level: Literal["read", "write"]
+    #: ``write`` as contract 0.6 names it, or ``edit`` as the module does.
+    level: Literal["read", "write", "edit"]
 
 
 @router.put("/shares/{kind}/{item_id}/people/{person_id}", summary="Share with a member, or change the right")
-def share_with(kind: Kind, item_id: ItemId, person_id: int, body: LevelIn, found: Device) -> dict[str, Any]:
+def share_with(kind: Kind, item_id: ItemId, person_id: int, body: LevelIn, request: Request,
+               found: Device) -> dict[str, Any]:
     with SessionLocal() as db:
         _check_own(db, found.account, kind, item_id)
-        return _sharing(shares.set_person(db, found.account, kind, item_id, person_id, body.level))
+        return _sharing(shares.set_person(db, found.account, kind, item_id, person_id, body.level,
+                                          base_of(request, db)))
 
 
 @router.delete("/shares/{kind}/{item_id}/people/{person_id}", summary="Stop sharing with a member")
@@ -116,7 +120,8 @@ def shared_with_me(found: Device) -> dict[str, Any]:
         listing = shares.with_me(db, found.account)
     for group in listing["groups"]:
         group["owner"] = _person(group["owner"])
-        group["items"] = [{**item, "updated_at": _z(item.get("updated_at"))} for item in group["items"]]
+        group["items"] = [{**item, "level": old_level(item["level"]), "updated_at": _z(item.get("updated_at"))}
+                          for item in group["items"]]
     listing["notices"] = [{**notice, "at": _z(notice["at"])} for notice in listing["notices"]]
     return listing
 

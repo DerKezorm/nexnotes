@@ -1484,37 +1484,11 @@
   },
   "shares": {
     "menu": "Teilen …",
-    "dialog": {
-      "title": "„{{title}}“ teilen",
-      "people": "Mit Personen auf diesem Server",
-      "search": "Name oder E-Mail",
-      "searchLabel": "Person suchen",
-      "found": "Gefundene Personen",
-      "right": "Recht von {{name}}",
-      "remove": "{{name}} entfernen",
-      "through": "{{name}} über den Ordner „{{folder}}“ ({{level}})",
-      "onlyYouNote": "Nur du entscheidest, wer die Notiz sieht. Andere können sie nicht weiterteilen.",
-      "onlyYouFolder": "Nur du entscheidest, wer den Ordner sieht. Andere können ihn nicht weiterteilen.",
-      "done": "Fertig",
-      "nobody": "Niemand auf diesem Server heißt so. Teilen geht nur mit Konten hier.",
-      "invite": "Person einladen",
-      "noneChosen": "Noch niemand ausgewählt.",
-      "clear": "Eingabe leeren"
-    },
     "level": {
       "read": "lesen",
-      "write": "bearbeiten"
+      "edit": "bearbeiten"
     },
     "link": {
-      "title": "Link zum Lesen, ohne Konto",
-      "switch": "Link zum Lesen",
-      "address": "Adresse des Links",
-      "copy": "Kopieren",
-      "copied": "Kopiert",
-      "hidden": "Der Link ist aktiv. Seine Adresse zeigt nexnotes nur beim Anlegen.",
-      "renew": "Neuen Link anlegen (der alte gilt dann nicht mehr)",
-      "valid": "Gültig bis",
-      "until": "Letzter Tag des Links",
       "untilText": "bis {{date}}",
       "revoke": "Link widerrufen"
     },
@@ -1522,7 +1496,8 @@
       "title": "Links zum Lesen",
       "text": "Links, mit denen jemand ohne Konto eine deiner Notizen lesen kann.",
       "none": "Du hast keine Links zum Lesen.",
-      "expired": "abgelaufen am {{date}}"
+      "expired": "abgelaufen am {{date}}",
+      "untilRevoked": "gilt, bis du ihn widerrufst"
     },
     "mark": {
       "with": "geteilt mit {{names}}",

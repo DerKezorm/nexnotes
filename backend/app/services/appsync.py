@@ -44,7 +44,7 @@ from ..models import FOLDER_INBOX, Account, Folder, Note, NoteListView, NoteUpda
 from ..models_app import AppCounter, AppTombstone
 from ..models_attachments import Attachment, AttachmentRef
 from ..models_ocr import PAGE_DONE, AttachmentText
-from ..models_shares import READ, WRITE, Share, SharePin
+from ..models_shares import EDIT, READ, WRITE, Share, SharePin
 from ..models_smart import SmartFolder
 
 logger = logging.getLogger("nexnotes.app")
@@ -448,7 +448,8 @@ class Rights:
 
 
 def _strongest(*levels: str | None) -> str:
-    return WRITE if WRITE in levels else READ
+    """The higher of the levels, by the name the app reads (contract 0.6: ``write``; stored as ``edit`` since 1.3.0)."""
+    return WRITE if EDIT in levels or WRITE in levels else READ
 
 
 def rights_of(db: Session, account_id: int) -> Rights:

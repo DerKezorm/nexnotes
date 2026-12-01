@@ -34,7 +34,7 @@ export type NoteHead = NoteItem & {
   /** Sharing (NOTES-13): whom an own note is shared with; only the owner shares; a member's right and own pin. */
   shared_with?: string[]
   can_share?: boolean
-  level?: 'read' | 'write'
+  level?: 'read' | 'edit'
   pinned?: boolean
   /** Notifications (NOTES-14): the bell is on for this note. */
   notify?: boolean

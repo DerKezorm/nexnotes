@@ -3,15 +3,15 @@ icon: link
 ---
 # Read links
 
-To show a note to someone without an account, tick **"Link to read"** in the dialog "Share". Whoever has the link can read the note, but not change it.
+To show a note to someone without an account, choose **"Create link"** under **Link for guests** in the dialog "Share". Whoever has the link can read the note, but not change it.
 
 ![A read link with its last day](shots/share-link.webp)
 
 ## What to know
 
-- A link always runs out. You choose its last day.
-- nexnotes shows the address only once, right after making it. Copy it at once.
-- **"Revoke link"** ends it immediately. A new link replaces the old one.
+- A link holds until you revoke it, or until a day you choose.
+- You can copy the address again at any time. For a link from before nexnotes 1.3 that is no longer possible: it keeps working, and **"New address"** gives you one you can copy again.
+- **"Revoke link"** ends it immediately. Make one again afterwards and it has a new address.
 - Settings › My account › Security lists all your read links at a glance.
 
 The operator can turn read links off for the whole server.

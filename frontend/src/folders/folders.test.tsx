@@ -322,7 +322,8 @@ describe('the folder tree of the sidebar (NOTES-4)', () => {
     click(entries[4])
     await settle()
     expect(document.querySelector('[role="menu"]')).toBeNull()
-    expect(document.querySelector('[role="dialog"][aria-label="Share “Haushalt”"]')).not.toBeNull()
+    // The dialog of the module teilen, named after the folder.
+    expect(document.querySelector('[data-testid="share-dialog"]')?.textContent).toContain('Share “Haushalt”')
   })
 
   it('NOTES-17 AC-4 "Export" in the menu of a folder opens the export with this folder chosen', async () => {

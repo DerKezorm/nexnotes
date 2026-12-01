@@ -62,6 +62,7 @@ from . import (
     totp,
 )
 from .inbox import inbox_for
+from .teilen_store import old_level
 
 logger = logging.getLogger("nexnotes.mcp")
 
@@ -357,7 +358,7 @@ async def list_folders(caller: Caller, _args: dict[str, Any]) -> Any:
             with_me = [
                 {"owner": group["owner"]["name"],
                  "items": [{"kind": item["kind"], "id": item["id"], "title": item["title"],
-                            "right": item["level"]} for item in group["items"][:MAX_FOLDERS]]}
+                            "right": old_level(item["level"])} for item in group["items"][:MAX_FOLDERS]]}
                 for group in shared["groups"]
             ]
             return {"inbox": {"id": tree["inbox"]["id"], "notes": tree["inbox"]["count"]},

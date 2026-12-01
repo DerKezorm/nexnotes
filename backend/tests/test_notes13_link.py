@@ -98,7 +98,8 @@ def test_notes13_ac9_a_link_runs_to_a_chosen_day_never_without_one_and_can_be_ch
     # Another day: the address stays.
     changed = client.put(f"/api/read-links/{link['id']}", json={"expires_on": day(1), "ends_at": ends(day(1))})
     assert changed.status_code == 200 and changed.json()["expires_on"] == day(1)
-    assert "path" not in changed.json()
+    # Since the module teilen the token is kept sealed: the same address can be copied again.
+    assert changed.json()["path"] == link["path"]
     assert visitor.get(link["path"]).status_code == 200
     # A new link replaces the one before.
     renewed = make_link(client, note["id"], day(30))
@@ -211,7 +212,7 @@ def test_notes13_ac13_my_account_lists_every_link_with_note_and_day_and_revokes_
     listed = client.get("/api/read-links").json()
     assert [(item["title"], item["expires_on"], item["expired"]) for item in listed] == [
         ("Rezept", day(3), False), ("Packliste", day(10), False)]
-    assert all("path" not in item for item in listed)
+    assert [item["path"] for item in listed] == [one["path"], two["path"]]
     assert client.delete(f"/api/read-links/{one['id']}").status_code == 204
     assert [item["title"] for item in client.get("/api/read-links").json()] == ["Packliste"]
     assert visitor.get(one["path"]).status_code == 404 and visitor.get(two["path"]).status_code == 200

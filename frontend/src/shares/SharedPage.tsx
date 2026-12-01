@@ -41,7 +41,7 @@ function Row({ item, onLeave }: { item: WithMeItem; onLeave: () => void }) {
         <span className="truncate text-[12.5px] text-mist-500">{meta}</span>
       </Link>
       <span
-        className={'rounded-md px-2 py-0.5 text-xs font-semibold ' + (item.level === 'write' ? 'bg-accent-wash text-accent-400' : 'bg-ink-800 text-mist-300')}
+        className={'rounded-md px-2 py-0.5 text-xs font-semibold ' + (item.level === 'edit' ? 'bg-accent-wash text-accent-400' : 'bg-ink-800 text-mist-300')}
         data-testid="shared-level"
       >
         {t(`shares.level.${item.level}`)}

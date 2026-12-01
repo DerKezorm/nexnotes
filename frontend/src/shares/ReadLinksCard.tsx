@@ -52,9 +52,11 @@ export function ReadLinksCard() {
                 }
                 detail={
                   <span className={link.expired ? 'text-[var(--nexui-warn)]' : undefined}>
-                    {link.expired
-                      ? t('shares.links.expired', { date: formatDay(`${link.expires_on}T12:00:00`, i18n.language) })
-                      : t('shares.link.untilText', { date: formatDay(`${link.expires_on}T12:00:00`, i18n.language) })}
+                    {!link.expires_on
+                      ? t('shares.links.untilRevoked')
+                      : link.expired
+                        ? t('shares.links.expired', { date: formatDay(`${link.expires_on}T12:00:00`, i18n.language) })
+                        : t('shares.link.untilText', { date: formatDay(`${link.expires_on}T12:00:00`, i18n.language) })}
                   </span>
                 }
                 action={

@@ -308,7 +308,8 @@ def test_notes24_folge9_notesios1_ac11_read_links_seen_and_revoked_from_the_app(
     listed = device.get("/read-links").json()
     assert [(entry["id"], entry["note_id"], entry["title"]) for entry in listed] == [
         (link["id"], note["id"], stored(note["id"]).title)]
-    assert "path" not in listed[0]
+    # Since the module teilen the token is kept sealed: the same address again.
+    assert listed[0]["path"] == link["path"]
     lena = make_account("lena")
     with new_client(lena) as other:
         theirs = other.post("/api/notes", json={"markdown": "Lena's"}).json()

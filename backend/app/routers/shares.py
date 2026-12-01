@@ -1,6 +1,10 @@
 """Sharing over HTTP (NOTES-13, ``services/shares.py``): sharing with members, "Mit mir geteilt", the read links of an
 account, and the page of a read link itself (``/l/<token>``), which needs no account.
 
+Since the shared module teilen (1.3.0) the page shares through its routes (``/api/sharing/…``, mounted in ``main.py``
+with ``module_router``, the same under ``/api/app/1/sharing`` with ``hello.features`` ``shares``). The routes of before
+below keep their answers (levels ``read``/``write``, ``email`` empty) and run through the module too.
+
 The page of a link, its PDF and its pictures answer the same for every link that does not work (unknown, expired,
 revoked, switched off, its note gone or locked): "Dieser Link gilt nicht mehr", status 404, nothing of the note
 (EC-5, EC-6). Unknown tokens count against the sender (EC-7); past the brake every unknown one waits, with 429. A
@@ -29,6 +33,7 @@ from ..models import Account as AccountRow
 from ..models import Note
 from ..models_attachments import Attachment
 from ..services import attachments, export, share_page, shares
+from ..services.teilen_store import base_of
 from .attachments import _send
 from .export import _disposition, _pdf_place
 
@@ -53,7 +58,8 @@ TOKEN_PATTERN = r"^[A-Za-z0-9_-]{20,96}$"
 
 
 class LevelIn(BaseModel):
-    level: Literal["read", "write"]
+    #: ``write`` as before, or ``edit`` as the module names it.
+    level: Literal["read", "write", "edit"]
 
 
 class MoveCheckIn(BaseModel):
@@ -100,9 +106,9 @@ def sharing(kind: Kind, item_id: ItemId, db: DbSession, account: Account) -> dic
 
 
 @router.put("/api/shares/{kind}/{item_id}/people/{person_id}", summary="Share with a member, or change the right")
-def share_with(kind: Kind, item_id: ItemId, person_id: int, body: LevelIn, db: DbSession,
+def share_with(kind: Kind, item_id: ItemId, person_id: int, body: LevelIn, request: Request, db: DbSession,
                account: Account) -> dict[str, Any]:
-    return shares.set_person(db, account, kind, item_id, person_id, body.level)
+    return shares.set_person(db, account, kind, item_id, person_id, body.level, base_of(request, db))
 
 
 @router.delete("/api/shares/{kind}/{item_id}/people/{person_id}", summary="Stop sharing with a member")
@@ -273,3 +279,25 @@ def read_file(token: str, attachment_id: AttachmentId, kind: Literal["view", "fi
         answer = _send(attachments.path_of(row.id), row.mime, shown=False, name=row.name)
     answer.headers.update(_PRIVATE)
     return answer
+
+
+# --- The shared module teilen ---------------------------------------------------------------------------------------
+
+
+def _viewer(account: Account) -> Any:
+    from ..services.teilen_store import viewer_of
+
+    return viewer_of(account)
+
+
+def _refusal(code: str, message: str, status: int, field: str | None = None) -> Exception:
+    return error(code, message, status, **({"field": field} if field else {}))
+
+
+def module_router(prefix: str) -> APIRouter:
+    """The module's routes for the page (``/api/sharing``) or the app (``/api/app/1/sharing``); who asks comes from
+    ``deps.require_account``, which takes a browser's session and a paired device's token alike."""
+    from ..services.teilen_store import request_store
+    from ..vendor.nexteilen import api as teilen_api
+
+    return teilen_api.router(viewer=_viewer, store=request_store, prefix=prefix, error=_refusal, tags=["sharing"])

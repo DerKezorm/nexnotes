@@ -1,19 +1,24 @@
 """Sharing (NOTES-13): notes and folders shared with members, the notices of shares that ended, pins of notes others
-shared, and read links for people without an account. The rules are in ``services/shares.py``."""
+shared, and read links for people without an account. The rules are in ``services/shares.py``; since the shared module
+teilen (1.3.0) the dialog, the people and the read link's address go through ``services/teilen_store.py``."""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import ForeignKey, Index, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .models import Base, UtcDateTime, utcnow
 
-#: The two rights a share gives (AC-1).
+#: The two rights a share gives (AC-1), by the names of the shared module teilen: ``read`` and ``edit``.
 READ = "read"
+EDIT = "edit"
+LEVELS = (READ, EDIT)
+#: What ``edit`` was called up to 1.2.1. A database of before is moved to ``edit`` at the start that adds
+#: ``read_links.token_enc`` (``services/shares.migrate``); the app's routes of contract 0.6, ``/api/v1`` and MCP still
+#: say it.
 WRITE = "write"
-LEVELS = (READ, WRITE)
 
 
 class Share(Base):
@@ -33,7 +38,7 @@ class Share(Base):
                                                 index=True)
     folder_id: Mapped[str | None] = mapped_column(ForeignKey("folders.id", ondelete="CASCADE"), nullable=True,
                                                   index=True)
-    #: ``read`` or ``write``.
+    #: ``read`` or ``edit`` (``write`` up to 1.2.1).
     level: Mapped[str] = mapped_column(String(8), default=READ)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
 
@@ -68,8 +73,10 @@ class SharePin(Base):
 
 
 class ReadLink(Base):
-    """A link to read one note without an account (AC-9). Only the SHA-256 of its token is kept: the link is shown
-    once, when it is made; whoever needs it again makes a new one (the old one stops working)."""
+    """A link to read one note without an account (AC-9), the module teilen's "Link for guests". The SHA-256 of its
+    token finds it; since 1.3.0 the token is also kept sealed with the server's key (``token_enc``), so the owner can
+    copy the same address again. A link of before has only the hash: its address keeps working, but it cannot be shown
+    again (the dialog offers "New address")."""
 
     __tablename__ = "read_links"
     __table_args__ = (Index("ix_read_links_expires", "expires_at"),)
@@ -79,8 +86,17 @@ class ReadLink(Base):
     note_id: Mapped[str] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), unique=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
-    #: The last day it works (``YYYY-MM-DD``), as the member chose it in its calendar.
+    #: The last day it works (``YYYY-MM-DD``), as the member chose it in its calendar; "" for a link that holds until
+    #: it is revoked (since 1.3.0).
     expires_on: Mapped[str] = mapped_column(String(10))
     #: The end of that day in the member's time zone: after it the link says "Dieser Link gilt nicht mehr" (EC-5).
+    #: ``NEVER`` for a link without a last day (the column takes no empty value in a database of before).
     expires_at: Mapped[datetime] = mapped_column(UtcDateTime)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    #: The token sealed with the server's key (``security.encrypt_secret``, context ``read-link``); "" for a link made
+    #: before 1.3.0, whose token nobody knows any more.
+    token_enc: Mapped[str] = mapped_column(String(256), default="")
+
+
+#: ``ReadLink.expires_at`` of a link without a last day: later than any day a member can choose.
+NEVER = datetime(9999, 12, 31, tzinfo=UTC)

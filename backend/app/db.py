@@ -104,6 +104,10 @@ def init_db() -> None:
     from .services import mcp_store
 
     mcp_store.migrate(engine, owed)
+    # 1.3.0, the shared module teilen: the level "write" of a share is called "edit".
+    from .services import shares
+
+    shares.migrate(engine, owed)
     if owed:
         with engine.begin() as connection:
             connection.execute(text("DELETE FROM settings WHERE key = :key"), {"key": OWED})

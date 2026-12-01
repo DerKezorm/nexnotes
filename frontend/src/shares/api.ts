@@ -1,35 +1,26 @@
-/** Sharing over the server (`backend/app/routers/shares.py`, NOTES-13). */
+/**
+ * Sharing over the server (`backend/app/routers/shares.py`, NOTES-13). The dialog "Teilen" is the module teilen's
+ * (`ShareDialog.tsx`, its own calls under `/api/sharing`); here what stays nexnotes' own: "Mit mir geteilt", shared
+ * folders, the question before moving, and the read links in "Mein Konto".
+ */
 import { api } from '../api/client'
 
-export type Level = 'read' | 'write'
+/** The levels of the module teilen (`write` was `edit`'s name up to 1.2.1). */
+export type Level = 'read' | 'edit'
 export type ShareKind = 'note' | 'folder'
-
-export type Person = { id: number; name: string; email: string; avatar: string | null }
-export type SharedPerson = Person & { level: Level }
 
 export type ReadLink = {
   id: number
   note_id: string
-  expires_on: string
-  expires_at: string
+  /** The last day; null for a link that holds until it is revoked. */
+  expires_on: string | null
+  expires_at: string | null
   created_at: string
   expired: boolean
   title?: string
-  /** Only right after it was made: the server keeps nothing but its hash. */
+  /** Its address, for a link made since 1.3.0 (one of before kept only its hash). */
   path?: string
   note_gone?: boolean
-}
-
-export type Sharing = {
-  kind: ShareKind
-  id: string
-  title: string
-  people: SharedPerson[]
-  /** Who has it through a folder above it. */
-  through_folder: (SharedPerson & { folder: string })[]
-  /** Read links are on (the operator's switch, AC-10) and this is a note. */
-  links: boolean
-  link?: ReadLink | null
 }
 
 export type WithMeItem = {
@@ -58,42 +49,18 @@ export type SharedFolder = {
   folders: { id: string; name: string; icon: string; color: string }[]
 }
 
-/** The moment the day `YYYY-MM-DD` ends in this browser's time zone (its midnight after it): a link's day ends there. */
-export function endOfDay(day: string): string {
-  const [year, month, date] = day.split('-').map(Number)
-  return new Date(year, month - 1, date + 1).toISOString()
-}
-
 const enc = encodeURIComponent
 
 export const sharesApi = {
-  people: (q: string) => api<Person[]>('/api/shares/people', { query: { q } }),
-  of: (kind: ShareKind, id: string) => api<Sharing>(`/api/shares/${kind}/${enc(id)}`),
-  set: (kind: ShareKind, id: string, person: number, level: Level) =>
-    api<Sharing>(`/api/shares/${kind}/${enc(id)}/people/${person}`, { method: 'PUT', body: { level } }),
-  remove: (kind: ShareKind, id: string, person: number) => api<Sharing>(`/api/shares/${kind}/${enc(id)}/people/${person}`, { method: 'DELETE' }),
   withMe: () => api<WithMe>('/api/shares/with-me'),
   leave: (kind: ShareKind, id: string) => api<void>(`/api/shares/with-me/${kind}/${enc(id)}`, { method: 'DELETE' }),
   dropNotice: (id: number) => api<void>(`/api/shares/notices/${id}`, { method: 'DELETE' }),
   folder: (id: string) => api<SharedFolder>(`/api/shared-folders/${enc(id)}`),
   moveCheck: (noteIds: string[], targetId: string | null) =>
     api<{ notes: { id: string; title: string; people: string[] }[] }>('/api/shares/move-check', { method: 'POST', body: { note_ids: noteIds, target_id: targetId } }),
-  makeLink: (noteId: string, expiresOn: string) =>
-    api<ReadLink>(`/api/notes/${enc(noteId)}/read-link`, { method: 'POST', body: { expires_on: expiresOn, ends_at: endOfDay(expiresOn) } }),
   links: () => api<ReadLink[]>('/api/read-links'),
-  changeLink: (id: number, expiresOn: string) => api<ReadLink>(`/api/read-links/${id}`, { method: 'PUT', body: { expires_on: expiresOn, ends_at: endOfDay(expiresOn) } }),
   revokeLink: (id: number) => api<void>(`/api/read-links/${id}`, { method: 'DELETE' }),
 }
-
-/** `YYYY-MM-DD` of a day `days` from today, in this browser's time. */
-export function dayFrom(days: number, now: Date = new Date()): string {
-  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`
-}
-
-/** The default last day of a new link: in seven days (AC-9). */
-export const LINK_DAYS = 7
 
 /** Sent on `window` when shares changed (the sidebar's count, "Mit mir geteilt"). */
 export const SHARES_CHANGED_EVENT = 'nexnotes:shares-changed'

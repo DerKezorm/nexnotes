@@ -227,8 +227,8 @@ def test_notes24_notesios14_ac1_share_change_and_end_from_the_app(client, operat
     # Members by name or address, never oneself, at least two letters.
     assert device.get("/people", q="l").json() == {"people": []}
     found = device.get("/people", q="lena").json()["people"]
-    assert [(person["id"], person["name"], person["email"]) for person in found] == [(lena.id, "Lena",
-                                                                                        "lena@example.com")]
+    # Since the module teilen nobody's address goes to others: ``email`` stays, empty.
+    assert [(person["id"], person["name"], person["email"]) for person in found] == [(lena.id, "Lena", "")]
     assert device.get("/people", q="tester").json()["people"] == []
     # Shared to write; the same again changes the right, never a second share (EC-9, NOTESIOS-14 EC-7).
     shared = device.put(f"/shares/note/{NOTE}/people/{lena.id}", {"level": "write"})
@@ -290,7 +290,8 @@ def test_notes24_notesios14_ac1_only_the_owner_shares(client, operator, lena, as
         assert code(device.put(f"{path}/people/{nina.id}", {"level": "read"})) == "not_found"
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(Share).where(Share.account_id == nina.id)) == 0
-        assert db.scalar(select(Share.level).where(Share.note_id == NOTE)) == "write"
+        # "write" of the app is stored by the module's name since 1.3.0.
+        assert db.scalar(select(Share.level).where(Share.note_id == NOTE)) == "edit"
     # The browser's rules for the own things.
     device.new_note(NOTE_3, "Mine", "")
     assert code(device.put(f"/shares/note/{NOTE_3}/people/{operator.id}", {"level": "read"})) == "share_self"
@@ -378,12 +379,14 @@ def test_notes24_notesios14_ac3_read_links_from_the_app(client, operator, lena, 
         assert visitor.get(second["path"]).status_code == 200
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(ReadLink).where(ReadLink.note_id == NOTE)) == 1
-    # The sharing sheet shows it without its address; another day keeps the address.
+    # The sharing sheet shows it, since the module teilen with its address (the token is kept sealed); another day
+    # keeps the address.
     shown = device.get(f"/shares/note/{NOTE}").json()
-    assert shown["links"] is True and shown["link"]["id"] == second["id"] and "path" not in shown["link"]
+    assert shown["links"] is True and shown["link"]["id"] == second["id"] and shown["link"]["path"] == second["path"]
     later = day(30)
     changed = device.put(f"/read-links/{second['id']}", {"expires_on": later, "ends_at": ends(later)})
-    assert changed.status_code == 200 and changed.json()["expires_on"] == later and "path" not in changed.json()
+    assert changed.status_code == 200 and changed.json()["expires_on"] == later
+    assert changed.json()["path"] == second["path"]
     today = day(0)
     soon = device.post(f"/notes/{NOTE}/read-link", {"expires_on": today, "ends_at": ends(today)})
     assert code(soon) == "link_expiry_too_soon"

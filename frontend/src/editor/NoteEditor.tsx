@@ -556,7 +556,7 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
   const pathTarget = lastStep ? (lastStep.inbox ? '/inbox' : `/folder/${encodeURIComponent(lastStep.id)}`) : null
   const changedBy = head?.updated_by && head.updated_by.id !== myId ? head.updated_by.name : ''
   const sharedMark = shared && head?.owner
-    ? t(head.level === 'write' ? 'shares.mark.fromWrite' : 'shares.mark.fromRead', { name: head.owner.name })
+    ? t(head.level === 'edit' ? 'shares.mark.fromWrite' : 'shares.mark.fromRead', { name: head.owner.name })
     : head?.shared_with?.length
       ? t('shares.mark.with', { names: head.shared_with.join(', ') })
       : ''

@@ -17,7 +17,15 @@ hook that asks, so no list ever shows what opening refuses or the other way roun
 A right taken or lowered counts at once: every open live connection is checked again (``notes.nudge_all``) and closes
 with 4403 or 4409 (AC-5). Only the owner shares; whoever a thing is shared with cannot pass it on (AC-11).
 
-**Read links** (AC-9 to AC-13, EC-5 to EC-7, EC-11): a token of 32 random bytes, kept only as its SHA-256. Opening one
+**Since the shared module teilen (1.3.0)** (``vendor/nexteilen``, ``services/teilen_store.py``) the dialog "Teilen",
+the people of the server (never their addresses), sharing, taking back, leaving and the read link go through the module
+(``/api/sharing``, ``/api/app/1/sharing``), and a new share mails the person. The levels are the module's: ``read`` and
+``edit`` (``write`` up to 1.2.1, moved by ``migrate``). The functions here keep the answers of before for the routes of
+before (``/api/shares/…``, ``/api/notes/{id}/read-link``, ``/api/read-links`` and the same under ``/api/app/1``, which
+nexnotes-ios 1.0 speaks: contract 0.6, ``write`` and all) and run through the module too.
+
+**Read links** (AC-9 to AC-13, EC-5 to EC-7, EC-11): a token of random bytes, kept as its SHA-256 and, since 1.3.0,
+sealed with the server's key (``read_links.token_enc``), so the same address can be copied again. Opening one
 that is not there counts as a miss for the sender's address (``LINK_BRAKE``); after ``LINK_FREE_MISSES`` the page
 answers 429 to unknown tokens for a while; a link that exists always gets its page. A link ends with its day in the
 member's time zone, when it is revoked, when the note goes to the trash or is locked, when its owner's account goes,
@@ -33,15 +41,15 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import and_, delete, func, not_, or_, select
+from sqlalchemy import Engine, and_, delete, func, not_, or_, select, text
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import Select
 
 from ..errors import error
 from ..models import FOLDER_INBOX, Account, Folder, Note
-from ..models_shares import LEVELS, READ, WRITE, ReadLink, Share, ShareNotice, SharePin
+from ..models_shares import EDIT, NEVER, READ, WRITE, ReadLink, Share, ShareNotice, SharePin
 from ..notedoc.room import Access
-from ..security import Brake, account_out
+from ..security import Brake, account_out, decrypt_secret, encrypt_secret
 from . import content, notes, notes_list, settings_service, tags
 from .history import clock
 
@@ -93,7 +101,7 @@ def _alive_owners() -> Select[Any]:
 
 def _strongest(levels: Iterable[str]) -> Access:
     found = set(levels)
-    if WRITE in found:
+    if EDIT in found or WRITE in found:
         return Access.WRITE
     if READ in found:
         return Access.READ
@@ -257,7 +265,7 @@ def head_extras(db: Session, account: Account, note: Note) -> dict[str, Any]:
     pinned = db.get(SharePin, (account.id, note.id)) is not None
     level = note_right(db, account.id, note)
     return {"shared_with": [], "can_share": False, "pinned": pinned,
-            "level": WRITE if level == Access.WRITE else READ}
+            "level": EDIT if level == Access.WRITE else READ}
 
 
 def _pin(db: Session, account: Account, note: Note, pinned: bool | None = None) -> bool:
@@ -291,13 +299,17 @@ def _where(kind: str, item_id: str) -> Any:
 
 
 def person_out(db: Session, row: Account) -> dict[str, Any]:
-    return {"id": row.id, "name": row.display_name or row.name, "email": row.email or "",
+    """A person as the routes of before showed it. ``email`` stays as a key for the clients of contract 0.6, but
+    empty: since the module teilen nobody's address goes to others (decision 2)."""
+    return {"id": row.id, "name": row.display_name or row.name, "email": "",
             "avatar": row.avatar_at.isoformat() if row.avatar_at else None}
 
 
 def find_people(db: Session, account: Account, query: str, limit: int = 8) -> list[dict[str, Any]]:
-    """Members of the server by name or address (AC-1), never the account itself, nobody blocked or deleted. At
-    least two characters: the list of members is not handed out whole."""
+    """Members of the server by name or username, or by exactly their address (AC-1), never the account itself,
+    nobody blocked or deleted. At least two characters: the list of members is not handed out whole by this route of
+    before (the module's ``/api/sharing/people`` gives every account with its picture). Since the module teilen a part
+    of an address finds nobody, and no address is handed out."""
     text = (query or "").strip().casefold()
     if len(text) < 2:
         return []
@@ -306,7 +318,7 @@ def find_people(db: Session, account: Account, query: str, limit: int = 8) -> li
     rows = db.scalars(select(Account).where(
         Account.id != account.id, Account.blocked_at.is_(None), Account.deleted_at.is_(None),
         or_(func.nx_fold(Account.display_name).like(like), func.nx_fold(Account.name).like(like),
-            func.nx_fold(Account.email).like(like))).order_by(Account.display_name, Account.name).limit(limit))
+            func.lower(Account.email) == text)).order_by(Account.display_name, Account.name).limit(limit))
     return [person_out(db, row) for row in rows]
 
 
@@ -315,12 +327,15 @@ def _title_of(item: Note | Folder) -> str:
 
 
 def sharing_of(db: Session, account: Account, kind: str, item_id: str) -> dict[str, Any]:
-    """What the dialog shows: the people with their rights, who has it through a folder above, and the read link."""
+    """What the dialog of before showed (the routes of contract 0.6): the people with their rights, who has it through
+    a folder above, and the read link. Levels by the names of before (``write``)."""
+    from .teilen_store import old_level
+
     item = _own(db, account, kind, item_id)
     rows = list(db.execute(select(Share, Account).join(Account, Account.id == Share.account_id)
                            .where(Share.owner_id == account.id, _where(kind, item.id), Account.deleted_at.is_(None))
                            .order_by(Share.created_at, Share.id)))
-    people = [{**person_out(db, person), "level": share.level} for share, person in rows]
+    people = [{**person_out(db, person), "level": old_level(share.level)} for share, person in rows]
     folder_id = item.folder_id if isinstance(item, Note) else item.parent_id
     through: list[dict[str, Any]] = []
     if folder_id:
@@ -329,13 +344,13 @@ def sharing_of(db: Session, account: Account, kind: str, item_id: str) -> dict[s
                 select(Share, Account, Folder).join(Account, Account.id == Share.account_id)
                 .join(Folder, Folder.id == Share.folder_id)
                 .where(Share.owner_id == account.id, Share.folder_id.in_(above), Account.deleted_at.is_(None))):
-            through.append({**person_out(db, person), "level": share.level, "folder": folder.name})
+            through.append({**person_out(db, person), "level": old_level(share.level), "folder": folder.name})
     out: dict[str, Any] = {"kind": kind, "id": item.id, "title": _title_of(item), "people": people,
                            "through_folder": through,
                            "links": bool(settings_service.get(db, "share_links")) and kind == "note"}
     if kind == "note":
         link = db.scalar(select(ReadLink).where(ReadLink.note_id == item.id))
-        out["link"] = link_out(link, item) if link is not None else None
+        out["link"] = link_out(link, item, token=_unsealed(link)) if link is not None else None
     return out
 
 
@@ -346,10 +361,43 @@ def _check_shareable(db: Session, item: Note | Folder) -> None:
         raise error("share_locked", "A locked note cannot be shared.", 409)
 
 
-def set_person(db: Session, account: Account, kind: str, item_id: str, person_id: int, level: str) -> dict[str, Any]:
-    """Shares with a member, or changes the right (EC-9: twice is a change, never a second share; never oneself)."""
+#: The module's codes as the routes of before named them (contract 0.6; the module's own routes name its codes).
+_OLD_CODES = {
+    "share_not_found": ("not_found", "Not found.", 404),
+    "share_not_allowed": ("not_found", "Not found.", 404),
+    "share_level_invalid": ("invalid_input", "The input is not valid.", 422),
+    "share_self": ("share_self", "You cannot share with yourself.", 422),
+    "share_owner": ("share_self", "You cannot share with yourself.", 422),
+    "share_person_not_found": ("person_not_found", "This person is not a member of this server.", 404),
+}
+
+
+def _module(db: Session, account: Account, base: str, action: Any) -> Any:
+    """Runs one step of the module teilen for a route of before, its refusal in the words of before, and commits (the
+    store nudges open editors after the commit)."""
+    from ..vendor import nexteilen
+    from .teilen_store import TeilenStore, viewer_of
+
+    store = TeilenStore(db, base=base, language=account.language or "")
+    try:
+        done = action(nexteilen, store, viewer_of(account))
+    except nexteilen.ShareError as refused:
+        db.rollback()
+        code, text, status = _OLD_CODES.get(refused.code, (refused.code, refused.message, refused.status))
+        raise (error(code, text, status, fields=["level"]) if refused.code == "share_level_invalid"
+               else error(code, text, status)) from None
+    store.commit()
+    return done
+
+
+def set_person(db: Session, account: Account, kind: str, item_id: str, person_id: int, level: str,
+               base: str = "") -> dict[str, Any]:
+    """Shares with a member, or changes the right (EC-9: twice is a change, never a second share; never oneself). The
+    level by either name (``write`` of before, ``edit`` of the module). A new share mails the member (the module)."""
+    from .teilen_store import level_of
+
     item = _own(db, account, kind, item_id)
-    if level not in LEVELS:
+    if level not in (READ, EDIT, WRITE):
         raise error("invalid_input", "The input is not valid.", 422, fields=["level"])
     if person_id == account.id:
         raise error("share_self", "You cannot share with yourself.", 422)
@@ -357,20 +405,8 @@ def set_person(db: Session, account: Account, kind: str, item_id: str, person_id
     if person is None or account_out(person):
         raise error("person_not_found", "This person is not a member of this server.", 404)
     _check_shareable(db, item)
-    row = db.scalar(select(Share).where(Share.account_id == person.id, _where(kind, item.id)))
-    lowered = False
-    if row is None:
-        row = Share(owner_id=account.id, account_id=person.id, level=level,
-                    note_id=item.id if kind == "note" else None, folder_id=item.id if kind == "folder" else None)
-        db.add(row)
-    else:
-        lowered = row.level == WRITE and level == READ
-        row.level = level
-    db.commit()
-    if lowered:
-        # Writing became reading: open editors start again with the right they have now (AC-5).
-        notes.nudge_all()
-    logger.info("Shared kind=%s id=%s with=%s level=%s", kind, item.id, person.id, level)
+    _module(db, account, base, lambda module, store, viewer: module.share(store, viewer, kind, item.id, person.id,
+                                                                           level_of(level)))
     return sharing_of(db, account, kind, item.id)
 
 
@@ -389,15 +425,10 @@ def remove_person(db: Session, account: Account, kind: str, item_id: str, person
     """Ends sharing with a member at once (AC-5): its open editors close, "Mit mir geteilt" says so, its pins of what
     it no longer sees go."""
     item = _own(db, account, kind, item_id)
-    row = db.scalar(select(Share).where(Share.account_id == person_id, _where(kind, item.id)))
-    if row is not None:
-        db.delete(row)
-        _notice(db, person_id, "ended", kind, _title_of(item), account)
-        db.commit()
-        _drop_pins(db, person_id)
-        db.commit()
-        notes.nudge_all()
-        logger.info("Sharing ended kind=%s id=%s with=%s", kind, item.id, person_id)
+    if person_id != account.id and db.scalar(select(Share.id).where(Share.account_id == person_id,
+                                                                    _where(kind, item.id))) is not None:
+        _module(db, account, "", lambda module, store, viewer: module.unshare(store, viewer, kind, item.id,
+                                                                               person_id))
     return sharing_of(db, account, kind, item.id)
 
 
@@ -405,20 +436,20 @@ def leave(db: Session, account: Account, kind: str, item_id: str) -> None:
     """The member leaves what was shared with it (AC-6): gone for it, nothing changes for the owner."""
     if kind not in KINDS or len(item_id) > 36:
         raise _not_found()
-    row = db.scalar(select(Share).where(Share.account_id == account.id, _where(kind, item_id)))
-    if row is None:
+    if db.scalar(select(Share.id).where(Share.account_id == account.id, _where(kind, item_id))) is None:
         raise _not_found()
-    db.delete(row)
-    db.commit()
-    _drop_pins(db, account.id)
-    db.commit()
-    notes.nudge_all()
-    logger.info("Share left kind=%s id=%s", kind, item_id)
+    _module(db, account, "", lambda module, store, viewer: module.leave(store, viewer, kind, item_id))
+
+
+def _level(stored: str) -> str:
+    """A stored level by the module's names (``write`` of a database of before is ``edit``)."""
+    return EDIT if stored in (EDIT, WRITE) else READ
 
 
 def with_me(db: Session, account: Account) -> dict[str, Any]:
-    """"Mit mir geteilt" (AC-3): per owner what each shared, with the right; and the notices of what went (AC-5,
-    EC-4). Nothing in the trash, nothing locked, nothing of a deleted owner."""
+    """"Mit mir geteilt" (AC-3): per owner what each shared, with the right (``read``, ``edit``); and the notices of
+    what went (AC-5, EC-4). Nothing in the trash, nothing locked, nothing of a deleted owner. The routes of before for
+    the app (contract 0.6), ``/api/v1`` and MCP say ``write`` for ``edit`` (``teilen_store.old_level``)."""
     rows = list(db.execute(select(Share, Account).join(Account, Account.id == Share.owner_id)
                            .where(Share.account_id == account.id, Account.deleted_at.is_(None))))
     owners: dict[int, dict[str, Any]] = {}
@@ -427,7 +458,7 @@ def with_me(db: Session, account: Account) -> dict[str, Any]:
             note = db.get(Note, share.note_id)
             if note is None or note.deleted_at is not None or _hidden(db, note.id):
                 continue
-            item = {"kind": "note", "id": note.id, "title": note.title, "level": share.level,
+            item = {"kind": "note", "id": note.id, "title": note.title, "level": _level(share.level),
                     "updated_at": note.updated_at.isoformat() if note.updated_at else None, "icon": note.icon or "",
                     "color": note.color or ""}
         else:
@@ -439,7 +470,7 @@ def with_me(db: Session, account: Account) -> dict[str, Any]:
             count, newest = db.execute(select(func.count(), func.max(Note.updated_at)).where(
                 Note.folder_id.in_(inside), Note.deleted_at.is_(None), Note.owner_id == folder.owner_id,
                 *(not_(hidden()) for hidden in tags.HIDDEN_NOTES))).one()
-            item = {"kind": "folder", "id": folder.id, "title": folder.name, "level": share.level,
+            item = {"kind": "folder", "id": folder.id, "title": folder.name, "level": _level(share.level),
                     "notes": int(count or 0), "updated_at": newest.replace(tzinfo=UTC).isoformat() if newest else None,
                     "icon": folder.icon or "", "color": folder.color or ""}
         group = owners.setdefault(owner.id, {"owner": {"id": owner.id, "name": owner.display_name or owner.name,
@@ -475,7 +506,7 @@ def shared_folder(db: Session, account: Account, folder_id: str) -> dict[str, An
                   for row in db.scalars(select(Folder).where(Folder.parent_id == folder.id,
                                                              Folder.deleted_at.is_(None)).order_by(Folder.name))]
     return {"id": folder.id, "name": folder.name, "icon": folder.icon or "", "color": folder.color or "",
-            "level": WRITE if level == Access.WRITE else READ,
+            "level": EDIT if level == Access.WRITE else READ,
             "owner": {"id": folder.owner_id, "name": (owner.display_name or owner.name) if owner else ""},
             "folders": subfolders}
 
@@ -569,14 +600,24 @@ def _links_on(db: Session) -> bool:
     return bool(settings_service.get(db, "share_links"))
 
 
+def _unsealed(link: ReadLink) -> str | None:
+    """The token of a link made since 1.3.0 (sealed), None for one of before (only its hash is known)."""
+    from .teilen_store import TOKEN_CONTEXT
+
+    return decrypt_secret(link.token_enc or "", TOKEN_CONTEXT) or None
+
+
 def link_out(link: ReadLink, note: Note | None = None, token: str | None = None) -> dict[str, Any]:
-    out: dict[str, Any] = {"id": link.id, "note_id": link.note_id, "expires_on": link.expires_on,
-                           "expires_at": link.expires_at.isoformat(), "created_at": link.created_at.isoformat(),
-                           "expired": link.expires_at <= clock.now()}
+    """A read link as the routes of before show it. A link without a last day (made in the module's dialog since
+    1.3.0) has ``expires_on`` and ``expires_at`` null; ``path`` whenever its token is known (made since 1.3.0)."""
+    endless = link.expires_at >= NEVER
+    out: dict[str, Any] = {"id": link.id, "note_id": link.note_id,
+                           "expires_on": None if endless else link.expires_on,
+                           "expires_at": None if endless else link.expires_at.isoformat(),
+                           "created_at": link.created_at.isoformat(), "expired": link.expires_at <= clock.now()}
     if note is not None:
         out["title"] = note.title
     if token is not None:
-        # Shown once: only its hash is kept.
         out["path"] = f"/l/{token}"
     return out
 
@@ -596,16 +637,23 @@ def make_link(db: Session, account: Account, note_id: str, day: date, ends_at: d
     link = db.scalar(select(ReadLink).where(ReadLink.note_id == note.id))
     if link is None:
         link = ReadLink(note_id=note.id, owner_id=account.id, token_hash=hash_token(token), expires_on=day.isoformat(),
-                        expires_at=end, created_at=clock.now())
+                        expires_at=end, created_at=clock.now(), token_enc=_seal(token))
         db.add(link)
     else:
         link.token_hash = hash_token(token)
+        link.token_enc = _seal(token)
         link.expires_on = day.isoformat()
         link.expires_at = end
         link.created_at = clock.now()
     db.commit()
     logger.info("Read link made note=%s until=%s", note.id, day.isoformat())
     return link_out(link, note, token)
+
+
+def _seal(token: str) -> str:
+    from .teilen_store import TOKEN_CONTEXT
+
+    return encrypt_secret(token, TOKEN_CONTEXT)
 
 
 def _own_link(db: Session, account: Account, link_id: int) -> ReadLink:
@@ -624,7 +672,7 @@ def change_link(db: Session, account: Account, link_id: int, day: date, ends_at:
     link.expires_on = day.isoformat()
     link.expires_at = end
     db.commit()
-    return link_out(link, db.get(Note, link.note_id))
+    return link_out(link, db.get(Note, link.note_id), token=_unsealed(link))
 
 
 def revoke_link(db: Session, account: Account, link_id: int) -> None:
@@ -639,7 +687,8 @@ def my_links(db: Session, account: Account) -> list[dict[str, Any]]:
     """"Mein Konto": every read link of the account with its note and its last day (AC-13)."""
     rows = db.execute(select(ReadLink, Note).join(Note, Note.id == ReadLink.note_id)
                       .where(ReadLink.owner_id == account.id).order_by(ReadLink.expires_at))
-    return [{**link_out(link, note), "note_gone": note.deleted_at is not None} for link, note in rows]
+    return [{**link_out(link, note, token=_unsealed(link)), "note_gone": note.deleted_at is not None}
+            for link, note in rows]
 
 
 def resolve(db: Session, token: str) -> tuple[ReadLink | None, Note | None, bool]:
@@ -690,6 +739,24 @@ def _owner_went(db: Session, account_id: int) -> None:
         _notice(db, share.account_id, "owner_gone", "note" if share.note_id else "folder", _title_of(item), owner)
     db.commit()
     notes.nudge_all()
+
+
+#: The column a database of before 1.3.0 gets at its first start: its levels say ``write`` (``db.init_db`` hands the
+#: columns added at this start, or owed by one that stopped before its migrations ran).
+MIGRATION_MARK = "read_links.token_enc"
+
+
+def migrate(engine: Engine, added: list[str]) -> None:
+    """1.3.0, the shared module teilen: the level ``write`` is called ``edit``. Runs once, at the start that adds
+    ``read_links.token_enc``; nothing else changes (the read links of before keep their hash and their address, their
+    token stays unknown). Whatever still says ``write`` afterwards (a share restored from an older backup) counts as
+    ``edit`` everywhere."""
+    if MIGRATION_MARK not in added:
+        return
+    with engine.begin() as connection:
+        moved = connection.execute(text("UPDATE shares SET level = :edit WHERE level = :write"),
+                                   {"edit": EDIT, "write": WRITE})
+    logger.info("Share levels renamed from write to edit count=%s", getattr(moved, "rowcount", 0))
 
 
 def register() -> None:

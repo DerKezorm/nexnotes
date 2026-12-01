@@ -379,12 +379,13 @@ def _fill(text: str, name: str, value: str) -> str:
 
 def note_page(*, lang: str, texts: dict[str, str], title: str, document: dict[str, Any], owner: str,
               expires_on: str, pdf_url: str, file_url: Callable[[str, str], str | None], nonce: str) -> str:
-    """The note as the link shows it (AC-12): who shared it, read only, until when, "Als PDF laden", the note,
-    "Erstellt mit nexnotes"."""
+    """The note as the link shows it (AC-12): who shared it, read only, until when (``expires_on`` "" for a link without
+    a last day), "Als PDF laden", the note, "Erstellt mit nexnotes"."""
     shown = title or texts["untitled"]
     who = _fill(_e(texts["sharedBy"]), "name", f"<strong>{_e(owner)}</strong>")
-    until = _fill(_e(texts["validUntil"]), "date", _e(day_text(expires_on, lang)))
-    body = (f'<header>{_LOGO}<span class="who">{who} · {_e(texts["readOnly"])} · {until}</span>'
+    # A link without a last day (since the module teilen, 1.3.0) holds until it is revoked: no day to name.
+    until = f' · {_fill(_e(texts["validUntil"]), "date", _e(day_text(expires_on, lang)))}' if expires_on else ""
+    body = (f'<header>{_LOGO}<span class="who">{who} · {_e(texts["readOnly"])}{until}</span>'
             f'<a class="pdf" href="{_e(pdf_url)}" rel="nofollow">{_e(texts["pdf"])}</a></header>'
             f'<article><h1>{_e(shown)}</h1>{Writer(texts, file_url).blocks(document.get("content") or [])}</article>'
             f'<footer>{_e(texts["footer"])}</footer>')

@@ -113,7 +113,10 @@ def png() -> bytes:
 def test_notes13_ac1_the_owner_finds_members_by_name_or_address_and_gives_read_or_write(client, operator, anna, lena):
     found = client.get("/api/shares/people", params={"q": "ANN"}).json()
     assert [person["name"] for person in found] == ["Anna"]
-    assert client.get("/api/shares/people", params={"q": "lena@example"}).json()[0]["id"] == lena.id
+    # An address only whole, and nobody's address handed out (module teilen, decision T5).
+    assert client.get("/api/shares/people", params={"q": "LENA@example.com"}).json()[0]["id"] == lena.id
+    assert client.get("/api/shares/people", params={"q": "lena@example"}).json() == []
+    assert {person["email"] for person in found} == {""}
     # Never oneself, nothing for a single letter (the list of members is not handed out whole).
     assert client.get("/api/shares/people", params={"q": "tester"}).json() == []
     assert client.get("/api/shares/people", params={"q": "a"}).json() == []
@@ -196,7 +199,7 @@ def test_notes13_ac3_what_was_shared_shows_by_owner_with_the_right_and_in_all_no
     assert [group["owner"]["name"] for group in listing["groups"]] == ["Anna", "Tester"]
     tester = listing["groups"][1]["items"]
     assert [(item["kind"], item["title"], item["level"]) for item in tester] == [
-        ("folder", "Familienurlaub 2027", "write"), ("note", "Geburtstagsliste", "read")]
+        ("folder", "Familienurlaub 2027", "edit"), ("note", "Geburtstagsliste", "read")]
     assert tester[0]["notes"] == 2
     assert listing["count"] == 3
     # "Alle Notizen": own and shared, with both counts and the owner of each shared one.
@@ -390,6 +393,12 @@ def test_notes13_ec3_a_locked_note_is_not_shared_and_a_shared_note_is_not_locked
     assert refused.status_code == 409 and refused.json()["detail"]["code"] == "share_locked"
     link = client.post(f"/api/notes/{secret['id']}/read-link", json={"expires_on": "2099-01-01"})
     assert link.status_code == 409 and link.json()["detail"]["code"] == "share_locked"
+    # The same through the module teilen: the dialog says it cannot be shared, and offers no link for guests.
+    assert client.get(f"/api/sharing/note/{secret['id']}").json()["detail"]["code"] == "share_not_shareable"
+    refused = client.put(f"/api/sharing/note/{secret['id']}/people/{anna.id}", json={"level": "read"})
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "share_not_shareable"
+    refused = client.put(f"/api/sharing/note/{secret['id']}/guest-link", json={"expires_on": None})
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "share_not_shareable"
     shared = new_note(client, title="Geteilt")
     share(client, "note", shared["id"], anna, "read")
     family = make_folder(client, "Familie")
