@@ -1,4 +1,38 @@
 {
+  "1.3.0": {
+    "lead": "Sharing in nexnotes now looks and works like in every nex app: all people of the server with their profile pictures to tap, and the read link can be copied again at any time. What you already shared stays shared.",
+    "sections": [
+      {
+        "title": "People with their pictures",
+        "where": "Note or folder › Share …",
+        "body": "At the top are all accounts of the server with picture and name; the search narrows them by name or finds a person by their whole email address. Above them you choose “Read” or “Edit”, then one tap on the person is enough. Under “Has access” are you as the owner and everybody else, each with their right and “Remove”. Every change counts at once, there is no “Save”. nexnotes no longer shows anybody’s email address to others."
+      },
+      {
+        "title": "A mail when you share",
+        "where": "Share …",
+        "body": "When you share a note or folder with somebody new, they get a mail in their language, with the right and a button that leads straight there. Changing a right or ending a share sends no mail."
+      },
+      {
+        "title": "Link for guests, copied again",
+        "where": "Note › Share … › Link for guests",
+        "body": "The link to read without an account is now called “Link for guests”. You can copy its address again later instead of having to make a new link. It holds until you revoke it, or until a day you choose. Links from before keep working; only their address cannot be shown any more, and “New address” gives you one you can copy again."
+      },
+      {
+        "title": "New people",
+        "where": "Settings › Server › Accounts",
+        "body": "Somebody without an account is no longer invited from the share dialog. The operator makes accounts under Settings › Server › Accounts; the dialog says so and takes the operator straight there."
+      },
+      {
+        "title": "For the operator",
+        "where": "Settings › Server › General",
+        "body": "Nothing to do: before the update nexnotes makes a backup, every share, read link and connected device stays, and the published iPhone app shares as before. The switch “Sharing by link” also covers the links for guests."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "The page of a read link names no last day when the link holds until revoked."
+    ]
+  },
   "1.2.0": {
     "lead": "nexnotes now connects with your other nex apps in one click, shows your iPhones, iPads and Macs in one place, and its settings are laid out like in every nex app. Your notes stay as they are.",
     "sections": [

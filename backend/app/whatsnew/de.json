@@ -1,4 +1,38 @@
 {
+  "1.3.0": {
+    "lead": "Teilen sieht jetzt in nexnotes so aus und funktioniert so wie in jeder nex-App: alle Personen des Servers mit Profilbild zum Antippen, und der Link zum Lesen lässt sich jederzeit wieder kopieren. Was du schon geteilt hast, bleibt geteilt.",
+    "sections": [
+      {
+        "title": "Personen mit Profilbild",
+        "where": "Notiz oder Ordner › Teilen …",
+        "body": "Oben stehen alle Konten des Servers mit Bild und Namen; das Suchfeld filtert sie nach dem Namen oder findet eine Person über ihre ganze Mailadresse. Darüber wählst du „Lesen“ oder „Bearbeiten“, dann reicht ein Tippen auf die Person. Unter „Hat Zugriff“ stehen du als Eigentümer und alle anderen, je mit ihrem Recht und „Entfernen“. Jede Änderung gilt sofort, ein „Speichern“ gibt es nicht. Mailadressen anderer zeigt nexnotes nirgends mehr."
+      },
+      {
+        "title": "Eine Mail beim Teilen",
+        "where": "Teilen …",
+        "body": "Teilst du eine Notiz oder einen Ordner neu mit jemandem, bekommt die Person eine Mail in ihrer Sprache, mit dem Recht und einem Knopf, der direkt dorthin führt. Ein geändertes Recht oder das Beenden schickt keine Mail."
+      },
+      {
+        "title": "Link für Gäste, wieder kopierbar",
+        "where": "Notiz › Teilen … › Link für Gäste",
+        "body": "Der Link zum Lesen ohne Konto heißt jetzt „Link für Gäste“. Seine Adresse kannst du später wieder kopieren, statt einen neuen Link anlegen zu müssen. Er gilt, bis du ihn widerrufst, oder bis zu einem Tag deiner Wahl. Links von vorher funktionieren weiter; nur ihre Adresse kann nexnotes nicht mehr zeigen, „Neue Adresse“ gibt dir eine, die du wieder kopieren kannst."
+      },
+      {
+        "title": "Neue Personen",
+        "where": "Einstellungen › Server › Konten",
+        "body": "Wer noch kein Konto hat, wird nicht mehr aus dem Teilen-Dialog eingeladen. Konten legt der Betreiber unter Einstellungen › Server › Konten an; der Dialog sagt das und führt den Betreiber direkt dorthin."
+      },
+      {
+        "title": "Für den Betreiber",
+        "where": "Einstellungen › Server › Allgemein",
+        "body": "Nichts zu tun: Beim Update macht nexnotes zuerst eine Sicherung, alle Freigaben, Links zum Lesen und verbundenen Geräte bleiben, die veröffentlichte iPhone-App teilt weiter wie bisher. Der Schalter „Teilen per Link“ gilt auch für die Links für Gäste."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Die Seite eines Links zum Lesen nennt keinen letzten Tag, wenn der Link bis zum Widerruf gilt."
+    ]
+  },
   "1.2.0": {
     "lead": "nexnotes verbindet sich jetzt mit einem Klick mit deinen anderen nex-Apps, zeigt deine iPhones, iPads und Macs an einem Ort, und die Einstellungen sind aufgebaut wie in jeder nex-App. Deine Notizen bleiben, wie sie sind.",
     "sections": [

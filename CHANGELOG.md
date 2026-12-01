@@ -3,6 +3,24 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.3.0 – unreleased
+
+Sharing looks and works like in every nex app (the shared module teilen 0.1.0). What was shared stays shared.
+
+- **Share …** of a note or folder shows every account of the server with picture and name; the search narrows them by
+  name or finds one by the whole email address. Choose **Read** or **Edit**, then tap the person; **Has access** lists
+  the owner and everybody else with their right. Every change counts at once.
+- Nobody's email address is shown to others any more, also not on the routes of before (`email` stays, empty).
+- A new share mails the person, in their language, with a button to the note or folder.
+- The read link is the dialog's **Link for guests**: its token is kept sealed, so the same address can be copied again;
+  it holds until revoked or until a chosen day. Links made before keep their address; **New address** replaces one
+  that cannot be shown.
+- New people are no longer invited from the dialog; it points to Settings › Server › Accounts.
+- New routes `/api/sharing/…` and `/api/app/1/sharing/…` (`hello.features` names `shares`). The routes of before
+  (`/api/shares/…`, `/api/notes/{id}/read-link`, `/api/read-links`, the same under `/api/app/1`) keep their answers,
+  `write` included; `/api/v1` and MCP still say `write`. The level `write` is stored as `edit` from this version on.
+- ui 1.4.0.
+
 ## 1.2.0 – 2026-11-27
 
 nexnotes now connects with your other nex apps in one click, works with AI tools the same way as every nex app, and
