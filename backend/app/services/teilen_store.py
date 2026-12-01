@@ -172,6 +172,18 @@ class TeilenStore:
 
         item = self._item(kind, thing_id)
         if item is None:
+            # Left from the trash (the module's way for a thing ``thing`` no longer gives, since teilen 0.1.1): the
+            # person's share goes as before the module, nothing else of the note or folder is touched.
+            if not change.left or kind not in KINDS or not isinstance(thing_id, str) or len(thing_id) > 36:
+                return
+            row = self.db.scalar(select(Share).where(Share.account_id == int(account), self._where(kind, thing_id)))
+            if row is None:
+                return
+            self.db.delete(row)
+            self.db.flush()
+            _drop_pins(self.db, int(account))
+            self._nudge = True
+            logger.info("Sharing ended kind=%s id=%s with=%s left=True (in the trash)", kind, thing_id, account)
             return
         row = self.db.scalar(select(Share).where(Share.account_id == int(account), self._where(kind, item.id)))
         if row is None:

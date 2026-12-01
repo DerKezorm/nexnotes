@@ -28,7 +28,9 @@ async function shareNote(page: Page, title: string): Promise<void> {
   await expect(page.getByTestId('share-dialog')).toBeVisible()
 }
 
-test('NOTES-13 AC-1 a name nobody goes by is said under the field; the operator is led to the accounts', async ({ page }) => {
+test('NOTES-13 AC-1 a name nobody goes by is said under the field; the operator is led to the accounts', async ({ page, browser }) => {
+  // Somebody else on the server: alone, the dialog says there is nobody yet instead (share-alone), whatever is typed.
+  await (await member(page, browser, `Nobody other ${Date.now().toString(36)}`)).close()
   await shareNote(page, `Nobody ${Date.now().toString(36)}`)
   await page.getByTestId('share-search').fill(`zz-nobody-${Date.now().toString(36)}`)
   await expect(page.getByTestId('share-nobody')).toHaveText(NOBODY)
@@ -39,6 +41,7 @@ test('NOTES-13 AC-1 a name nobody goes by is said under the field; the operator 
 })
 
 test('NOTES-13 AC-1 a folder\'s dialog says the same; a member gets the hint without the link', async ({ page, browser }) => {
+  const context = await member(page, browser, `Nobody member ${Date.now().toString(36)}`)
   const folder = await (await page.request.post('/api/folders', { data: { name: `Share field ${Date.now().toString(36)}` }, headers: TAB })).json()
   await page.goto(`/folder/${folder.id}`)
   await page.getByTestId('folder-more').click()
@@ -49,7 +52,6 @@ test('NOTES-13 AC-1 a folder\'s dialog says the same; a member gets the hint wit
   await expect(page.getByTestId('share-guest')).toHaveCount(0)
   await page.keyboard.press('Escape')
 
-  const context = await member(page, browser, `Nobody member ${Date.now().toString(36)}`)
   const theirs = await context.newPage()
   await shareNote(theirs, 'Member note')
   await theirs.getByTestId('share-search').fill(`zz-nobody-${Date.now().toString(36)}`)

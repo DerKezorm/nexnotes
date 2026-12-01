@@ -99,7 +99,7 @@ beforeEach(() => {
     default_level: 'read',
     owner: tester,
     people: [],
-    me: { id: 1, level: 'owner', operator: false },
+    me: { id: 1, level: 'owner', operator: false, may_leave: false, leave_refused: 'share_owner' },
     guest: { offered: true, allowed: true, link: null },
   }
   withMe = {

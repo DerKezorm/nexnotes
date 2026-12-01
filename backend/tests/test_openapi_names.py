@@ -48,15 +48,11 @@ def test_every_route_of_before_keeps_its_operation_id_and_summary() -> None:
     assert len(KONTEN["routes"]) > 300
 
 
-#: Since teilen 0.1.0 (nexnotes 1.3.0) the module's ``LevelIn`` sits beside nexnotes' own two (``routers/shares.py``,
-#: ``routers/app1_share.py``), and FastAPI names all three by their module (``app__routers__shares__LevelIn`` …). Only
-#: the name in the description changes; the body of every route stays ``{"level"}``.
-TEILEN_SCHEMAS = {"LevelIn"}
-
-
 def test_every_schema_of_before_keeps_its_name() -> None:
     schemas = set(app.openapi().get("components", {}).get("schemas", {}))
-    assert sorted(set(KONTEN["schemas"]) - schemas - GERAETE_SCHEMAS - TEILEN_SCHEMAS) == []
+    assert sorted(set(KONTEN["schemas"]) - schemas - GERAETE_SCHEMAS) == []
+    # teilen's bodies go by their own names (routers/shares.py, SCHEMA_NAMES), so nexnotes' LevelIn keeps its name.
+    assert {"ShareLevelIn", "ShareLinkIn"} <= schemas
 
 
 def test_the_names_this_pass_had_changed_are_back() -> None:

@@ -88,6 +88,32 @@ def test_teilen_a_shared_folder_reaches_its_notes_and_lowering_takes_writing_awa
     assert client.get(f"/api/notes/{deeper['id']}").status_code == 200
 
 
+def test_teilen_a_note_or_folder_in_the_trash_is_left_as_before_the_module(client, operator) -> None:
+    """teilen 0.1.1: the owner put the note (the folder) into the trash; whoever still holds a share leaves it, on the
+    module's way and the one of before, as nexnotes allowed before the module. Who holds none learns nothing."""
+    anna = make_account("anna")
+    lena = make_account("lena")
+    note = new_note(client, title="Geschenke")
+    family = make_folder(client, "Familie")
+    _put(client, "note", note["id"], anna.id, "edit")
+    _put(client, "folder", family, anna.id, "read")
+    assert client.delete(f"/api/notes/{note['id']}").status_code == 204
+    assert client.delete(f"/api/folders/{family}").status_code == 200
+    with new_client(lena) as as_lena:
+        assert as_lena.delete(f"/api/sharing/note/{note['id']}/people/{lena.id}").status_code == 404
+    with new_client(anna) as as_anna:
+        assert as_anna.delete(f"/api/sharing/note/{note['id']}/people/{anna.id}").status_code == 204
+        assert as_anna.delete(f"/api/shares/with-me/folder/{family}").status_code == 204
+        # Gone for Anna only: a second time finds nothing, and no notice "… hat das Teilen beendet".
+        assert as_anna.delete(f"/api/sharing/note/{note['id']}/people/{anna.id}").status_code == 404
+        assert as_anna.get("/api/shares/with-me").json()["notices"] == []
+    # Back from the trash, the owner's note and folder are shared with nobody.
+    assert client.post(f"/api/notes/{note['id']}/restore").status_code == 200
+    assert client.get(f"/api/sharing/note/{note['id']}").json()["people"] == []
+    with new_client(anna) as as_anna:
+        assert as_anna.get(f"/api/notes/{note['id']}").status_code == 404
+
+
 def test_teilen_taking_back_leaves_the_notice_of_before(client, operator) -> None:
     anna = make_account("anna")
     note = new_note(client, title="Einkauf")

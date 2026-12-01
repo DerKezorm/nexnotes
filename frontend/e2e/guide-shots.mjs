@@ -428,8 +428,11 @@ async function run(language, samples, out) {
         await page.getByTestId('note-share').click()
         const dialog = page.getByTestId('share-dialog')
         await dialog.waitFor()
-        await dialog.locator('input').first().fill('Jonas')
-        await page.getByTestId('share-found').getByText(w.jonas).first().click()
+        // The dialog of the module teilen (1.3.0): every account as a picture with its name, the search narrows them.
+        await page.getByTestId('share-search').fill('Jonas')
+        await page.getByTestId('share-person').filter({ hasText: w.jonas }).first().click()
+        await page.getByTestId('share-row').filter({ hasText: w.jonas }).waitFor()
+        await page.getByTestId('share-search').fill('')
         await page.waitForTimeout(500)
         return around(page, [page.getByRole('dialog')], 2)
       })
@@ -439,11 +442,19 @@ async function run(language, samples, out) {
         await page.getByTestId('note-share').click()
         const dialog = page.getByTestId('share-dialog')
         await dialog.waitFor()
-        await page.getByTestId('share-link-switch').click()
-        await page.getByTestId('share-link-url').waitFor()
-        await page.waitForTimeout(400)
+        // The whole dialog with the link: taller than the window otherwise.
+        await page.setViewportSize({ width: 1280, height: 1120 })
+        await page.getByTestId('share-guest-make').click()
+        await page.getByTestId('share-guest-url').waitFor()
+        // A link with a last day, four weeks ahead (the guide's text: "Ein Link zum Lesen mit Ablaufdatum").
+        await page.getByTestId('share-guest-day').click()
+        const day = new Date(Date.now() + 28 * 86_400_000).toISOString().slice(0, 10)
+        await page.getByTestId('share-guest-last-day').fill(day)
+        await page.getByTestId('share-guest-last-day').blur()
+        await page.waitForTimeout(700)
         return around(page, [page.getByRole('dialog')], 2)
       })
+      await page.setViewportSize({ width: 1280, height: 800 })
       let other = null
       await shoot('presence', async () => {
         other = await signedIn(browser, language, { who: 'jonas@example.com' })

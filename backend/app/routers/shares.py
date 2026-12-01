@@ -294,10 +294,16 @@ def _refusal(code: str, message: str, status: int, field: str | None = None) -> 
     return error(code, message, status, **({"field": field} if field else {}))
 
 
+#: The module's bodies beside nexnotes' own ``LevelIn`` and ``LinkIn`` (this file, ``app1_share.py``): under these names
+#: in the description, so nexnotes' own keep the names they had before the module (E53).
+SCHEMA_NAMES = {"LevelIn": "ShareLevelIn", "LinkIn": "ShareLinkIn"}
+
+
 def module_router(prefix: str) -> APIRouter:
     """The module's routes for the page (``/api/sharing``) or the app (``/api/app/1/sharing``); who asks comes from
     ``deps.require_account``, which takes a browser's session and a paired device's token alike."""
     from ..services.teilen_store import request_store
     from ..vendor.nexteilen import api as teilen_api
 
-    return teilen_api.router(viewer=_viewer, store=request_store, prefix=prefix, error=_refusal, tags=["sharing"])
+    return teilen_api.router(viewer=_viewer, store=request_store, prefix=prefix, error=_refusal, tags=["sharing"],
+                             schema_names=SCHEMA_NAMES)
