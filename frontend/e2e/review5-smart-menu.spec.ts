@@ -125,7 +125,7 @@ test('fifth review: a smart folder takes a symbol and a color in the editor and 
   await expect(page.getByTestId('smart-look-preview').locator('svg')).toHaveAttribute('data-symbol', 'funnel')
   await page.getByTestId('smart-look').locator('summary').click()
   await page.getByTestId('smart-look').locator('[role="radio"][data-symbol="star"]').click()
-  await page.getByTestId('smart-look').locator('button[data-color="#4ade80"]').click()
+  await page.getByTestId('smart-look').locator('button[data-color="green"]').click()
   await expect(page.getByTestId('smart-look-preview').locator('svg')).toHaveAttribute('data-symbol', 'star')
   await page.getByTestId('smart-save').click()
   await expect(page).toHaveURL(/\/smart\/[^/]+$/)

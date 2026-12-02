@@ -134,7 +134,7 @@ async function seed(language, samples) {
   const recipes = await folder(w.folders.recipes, 'chef-hat', 'orange')
   const work = await folder(w.folders.work, 'briefcase', 'blue')
   const projects = await folder(w.folders.projects, 'kanban', 'violet', work.id)
-  const travel = await folder(w.folders.travel, 'beach', 'sky')
+  const travel = await folder(w.folders.travel, 'tree-palm', 'sky')
 
   const notes = {}
   const files = []
