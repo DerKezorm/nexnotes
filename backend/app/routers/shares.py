@@ -32,7 +32,8 @@ from ..errors import error
 from ..models import Account as AccountRow
 from ..models import Note
 from ..models_attachments import Attachment
-from ..services import attachments, export, share_page, shares
+from ..notedoc.contacts import contact_refs
+from ..services import attachments, contacts, export, share_page, shares
 from ..services.teilen_store import base_of
 from .attachments import _send
 from .export import _disposition, _pdf_place
@@ -214,6 +215,9 @@ def read_page(token: str, request: Request) -> Response:
         allowed = {item.id for item in data.files}
         owner_row = db.get(AccountRow, note.owner_id)
         owner_name = (owner_row.display_name or owner_row.name) if owner_row is not None else ""
+        # NOTES-30 AC-7: the contacts of the note, over the connection of whoever put them in, without nexfolk's way.
+        found_contacts = contacts.resolve(db, db.get(Note, note.id), None, contact_refs(data.document),
+                                          with_open=False) if not data.locked else {}
 
     def file_url(attachment_id: str, kind: str) -> str | None:
         if attachment_id not in allowed:
@@ -222,8 +226,26 @@ def read_page(token: str, request: Request) -> Response:
 
     page = share_page.note_page(lang=lang, texts=texts, title=data.title or note.title, document=data.document,
                                 owner=owner_name, expires_on=link.expires_on, pdf_url=f"/l/{token}/pdf",
-                                file_url=file_url, nonce=nonce)
+                                file_url=file_url, nonce=nonce, contacts=found_contacts,
+                                contact_photo=lambda ref: f"/l/{token}/k/{ref}")
     return _html(page, nonce, script=share_page.has_code(data.document))
+
+
+ContactRef = Annotated[str, PathParam(min_length=16, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")]
+
+
+@router.get("/l/{token}/k/{ref}", include_in_schema=False)
+def read_contact_photo(token: str, ref: ContactRef, request: Request) -> Response:
+    """The photo of a contact of the note (NOTES-30 AC-7), as kept; only one the note may show."""
+    found = _open(request, token)
+    if isinstance(found, Response):
+        return found
+    _link, note = found
+    with SessionLocal() as db:
+        picture = contacts.photo(db, db.get(Note, note.id), None, ref)
+    if picture is None:
+        raise error("not_found", "Not found.", 404)
+    return Response(picture, media_type="image/webp", headers={**_PRIVATE, "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/l/{token}/pdf", include_in_schema=False)

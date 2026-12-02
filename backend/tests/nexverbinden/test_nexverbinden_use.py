@@ -297,7 +297,10 @@ def test_people_for_an_entry_or_an_event_show_only_id_name_and_mail_addresses(wo
         assert "people.read" in uses and "contacts.read" not in uses, reader
     if "people.read" not in world.pkg.PURPOSES[app_name]:
         return
-    assert "people.read" in catalog.uses(world.partner.name, app_name), "APP: the partner of the test reads people"
+    if "people.read" not in catalog.uses(world.partner.name, app_name):
+        # Since 0.3.0: nexfolk may play its part with nexnotes, which reads business cards there, not people
+        # (the module's fourth reference); nexfolk's own partner of the test (nextime) reads people.
+        return
     assert world.connect("partner").status_code == 200
     answer = world.partner_calls_app(world.app.probe("people.read"))
     assert getattr(answer, "status", None) == 200, answer
@@ -305,3 +308,29 @@ def test_people_for_an_entry_or_an_event_show_only_id_name_and_mail_addresses(wo
     assert persons, "APP: the owner has at least one person"
     for person in persons:
         assert set(person) <= {"id", "name", "emails"} and {"id", "name"} <= set(person), person
+
+
+#: V64 (since 0.3.0): what a business card may name; never an address, a birthday, notes, relations or labels.
+CARD_FIELDS = {"id", "name", "company", "phones", "emails", "photo", "open"}
+
+
+def test_business_cards_for_a_note_show_only_what_a_card_holds(world: Any) -> None:
+    """V64 (since 0.3.0): the narrow purpose ``cards.read`` (nexfolk for nexnotes, "Einfügen › Kontakt") gives a
+    contact's id, name, company, telephone numbers, mail addresses, a tag of its photo and the path that opens it,
+    never address, birthday or notes; nexnotes gets neither ``contacts.read`` nor anything else at nexfolk."""
+    app_name = world.app.config().app_name
+    catalog = world.pkg.CATALOG
+    assert catalog.uses("nexnotes", "nexfolk") == ("cards.read",)
+    assert catalog.uses("nexfolk", "nexnotes") == ()
+    assert not world.pkg.PURPOSES["nexfolk"]["cards.read"].person
+    granted = world.pkg.PURPOSES[app_name]
+    if "cards.read" not in granted or "cards.read" not in catalog.uses(world.partner.name, app_name):
+        # Only nexfolk grants it, and only its partner nexnotes reads it; elsewhere the catalog lines above suffice.
+        return
+    assert world.connect("partner").status_code == 200
+    answer = world.partner_calls_app(world.app.probe("cards.read"))
+    assert getattr(answer, "status", None) == 200, answer
+    cards = world.app.cards(answer.data)
+    assert cards, "APP: the owner has at least one contact"
+    for card in cards:
+        assert set(card) <= CARD_FIELDS and {"id", "name"} <= set(card), card

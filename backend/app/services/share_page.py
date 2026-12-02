@@ -24,6 +24,7 @@ from datetime import date
 from typing import Any
 
 from ..notedoc import schema as s
+from ..notedoc.contacts import reference_of
 from . import locales
 
 #: The texts of the page. Keys as in an operator's locale file under ``readLink.page``.
@@ -45,6 +46,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "copyCode": "Copy code",
         "codeCopied": "Code copied",
         "copyFailed": "Copying did not work",
+        "contactUnreachable": "The contact details cannot be fetched right now.",
+        "contactGone": "This contact is no longer in nexfolk.",
+        "phone": "Phone",
+        "mail": "Mail",
     },
     "de": {
         "sharedBy": "Geteilt von {name}",
@@ -64,6 +69,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "copyCode": "Code kopieren",
         "codeCopied": "Code kopiert",
         "copyFailed": "Kopieren hat nicht geklappt",
+        "contactUnreachable": "Die Kontaktdaten lassen sich gerade nicht abrufen.",
+        "contactGone": "Diesen Kontakt gibt es in nexfolk nicht mehr.",
+        "phone": "Telefon",
+        "mail": "Mail",
     },
 }
 
@@ -156,13 +165,43 @@ def safe_href(href: Any) -> str | None:
     return target
 
 
+def _tel(value: str) -> str:
+    """A telephone number as the target of a ``tel:`` link: digits, ``+``, ``*`` and ``#`` only."""
+    return "tel:" + re.sub(r"[^0-9+*#]", "", value)
+
+
 class Writer:
     """Turns the document into HTML. ``file_url(id, kind)`` is the address of an attachment through the link, or
-    None for one the page may not show."""
+    None for one the page may not show. ``contacts`` are the contacts of the note as a guest sees them (NOTES-30 AC-7,
+    ``services/contacts.resolve``) by their reference, ``contact_photo(ref)`` the address of a contact's photo."""
 
-    def __init__(self, texts: dict[str, str], file_url: Callable[[str, str], str | None]) -> None:
+    def __init__(self, texts: dict[str, str], file_url: Callable[[str, str], str | None],
+                 contacts: dict[str, dict[str, Any]] | None = None,
+                 contact_photo: Callable[[str], str] | None = None) -> None:
         self.texts = texts
         self.file_url = file_url
+        self.contacts = contacts or {}
+        self.contact_photo = contact_photo
+
+    def contact_details(self, ref: str, found: dict[str, Any]) -> str:
+        """Picture, name, company, numbers and mail addresses of a contact, the numbers and addresses as links; while
+        nexfolk cannot be asked, the name and picture as kept and why. Never a way into nexfolk (AC-7)."""
+        parts: list[str] = []
+        if found.get("photo") and self.contact_photo is not None:
+            parts.append(f'<img class="face" src="{_e(self.contact_photo(ref))}" alt="" loading="lazy">')
+        lines = [f'<strong class="name">{_e(found.get("name") or "")}</strong>']
+        if found.get("company"):
+            lines.append(f'<span class="line">{_e(found["company"])}</span>')
+        for phone in found.get("phones") or []:
+            lines.append(f'<a class="line" href="{_e(_tel(phone["value"]))}">{_e(phone["value"])}</a>')
+        for mail in found.get("emails") or []:
+            target = safe_href("mailto:" + mail["value"])
+            if target:
+                lines.append(f'<a class="line" href="{_e(target)}">{_e(mail["value"])}</a>')
+        if found.get("state") == "fallback":
+            word = "contactGone" if found.get("reason") == "gone" else "contactUnreachable"
+            lines.append(f'<span class="line muted">{_e(self.texts[word])}</span>')
+        return "".join(parts) + f'<span class="lines">{"".join(lines)}</span>'
 
     def inline(self, nodes: list[dict[str, Any]]) -> str:
         out: list[str] = []
@@ -199,6 +238,14 @@ class Writer:
             href = safe_href(attrs.get("href"))
             if href is None:
                 return inner
+            ref = reference_of(href)
+            if ref is not None:
+                # A contact (NOTES-30 AC-7): the name with its details on hover or focus, no script, no nexfolk.
+                found = self.contacts.get(ref)
+                if found is None:
+                    return inner
+                return (f'<span class="contact" tabindex="0">{inner}<span class="pop" role="tooltip">'
+                        f"{self.contact_details(ref, found)}</span></span>")
             return f'<a href="{_e(href)}" rel="noopener noreferrer nofollow" target="_blank">{inner}</a>'
         return inner
 
@@ -278,6 +325,16 @@ class Writer:
 
     def card(self, attrs: dict[str, Any]) -> str:
         href = safe_href(attrs.get("href"))
+        ref = reference_of(href)
+        if ref is not None:
+            # A contact card (NOTES-30 AC-7): current details, else name and picture as the note keeps them.
+            found = self.contacts.get(ref)
+            if found is None:
+                found = {"name": attrs.get("title") or "", "state": "kept"}
+                picture = self.file_url(str(attrs.get("image") or ""), "view") if attrs.get("image") else None
+                face = f'<img class="face" src="{_e(picture)}" alt="" loading="lazy">' if picture else ""
+                return f'<div class="contact-card">{face}{self.contact_details(ref, found)}</div>'
+            return f'<div class="contact-card">{self.contact_details(ref, found)}</div>'
         title = attrs.get("title") or href or ""
         if not title:
             return ""
@@ -350,6 +407,16 @@ figure.small img{max-width:min(100%,280px)}figure.medium img{max-width:min(100%,
 .card img{width:96px;height:72px;object-fit:cover;border-radius:8px;flex:none}
 .card .text{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.4;min-width:0}
 .card .site{color:#61616f;font-size:12.5px}
+.contact{position:relative;border-bottom:1.5px dotted #8a6400;cursor:help;outline:none}
+.contact .pop{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:max-content;max-width:300px;
+ gap:10px;padding:10px 12px;border:1px solid #dcdce4;border-radius:12px;background:#fff;
+ box-shadow:0 8px 24px rgba(20,20,26,.12);font-size:14px;line-height:1.45;font-weight:400}
+.contact:hover .pop,.contact:focus .pop,.contact:focus-within .pop{display:flex}
+.contact-card{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #dcdce4;border-radius:12px;
+ background:#fff;font-size:14px;line-height:1.45}
+.face{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;display:block}
+.lines{display:flex;flex-direction:column;min-width:0}.lines .line{display:block;overflow-wrap:anywhere}
+.lines .muted{color:#61616f;font-size:12.5px}
 footer{margin-top:auto;padding:20px;font-size:12.5px;color:#61616f}
 main.gone{flex:1;width:100%;padding:48px 16px;display:flex;align-items:center;justify-content:center}
 main.gone div{width:100%;max-width:440px;padding:32px 28px;border-radius:16px;background:#fff;border:1px solid #dcdce4;
@@ -448,16 +515,19 @@ def _fill(text: str, name: str, value: str) -> str:
 
 
 def note_page(*, lang: str, texts: dict[str, str], title: str, document: dict[str, Any], owner: str,
-              expires_on: str, pdf_url: str, file_url: Callable[[str, str], str | None], nonce: str) -> str:
+              expires_on: str, pdf_url: str, file_url: Callable[[str, str], str | None], nonce: str,
+              contacts: dict[str, dict[str, Any]] | None = None,
+              contact_photo: Callable[[str], str] | None = None) -> str:
     """The note as the link shows it (AC-12): who shared it, read only, until when (``expires_on`` "" for a link without
     a last day), "Als PDF laden", the note, "Erstellt mit nexnotes"."""
     shown = title or texts["untitled"]
+    writer = Writer(texts, file_url, contacts, contact_photo)
     who = _fill(_e(texts["sharedBy"]), "name", f"<strong>{_e(owner)}</strong>")
     # A link without a last day (since the module teilen, 1.3.0) holds until it is revoked: no day to name.
     until = f' · {_fill(_e(texts["validUntil"]), "date", _e(day_text(expires_on, lang)))}' if expires_on else ""
     body = (f'<header>{_LOGO}<span class="who">{who} · {_e(texts["readOnly"])}{until}</span>'
             f'<a class="pdf" href="{_e(pdf_url)}" rel="nofollow">{_e(texts["pdf"])}</a></header>'
-            f'<article><h1>{_e(shown)}</h1>{Writer(texts, file_url).blocks(document.get("content") or [])}</article>'
+            f'<article><h1>{_e(shown)}</h1>{writer.blocks(document.get("content") or [])}</article>'
             f'<footer>{_e(texts["footer"])}</footer>')
     return _page(lang, f"{shown} · nexnotes", body, nonce, meta=_preview_meta(shown), script=has_code(document))
 

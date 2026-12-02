@@ -108,6 +108,11 @@ class StandardAdapter:
         ``probe("people.read")`` (JSON of the answer)."""
         raise NotImplementedError("APP: people")
 
+    def cards(self, answer: Any) -> list[dict[str, Any]]:
+        """APP, only for an app that grants ``cards.read`` (nexfolk, since 0.3.0, V64): the business cards in the answer
+        of ``probe("cards.read")`` (JSON of the answer)."""
+        raise NotImplementedError("APP: cards")
+
     def everything(self) -> str:
         """APP: all text the app keeps (its database as text), to look for tokens in it."""
         raise NotImplementedError("APP: everything")

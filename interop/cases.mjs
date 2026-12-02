@@ -109,6 +109,24 @@ export const CASES = {
     },
     { type: 'linkPreview', attrs: { href: 'https://example.org/' } },
   ),
+  // Contacts from nexfolk (NOTES-30): no node of their own, a link and a link card to the contact address (the
+  // contact's page in nexfolk, the reference nexnotes keeps in the fragment). Every reader of format 1 keeps them.
+  contact: doc(
+    p(
+      t('Ruf '),
+      t('Cleo Example', { type: 'link', attrs: { href: 'https://folk.example.com/?k=c0ffee00-0000-4000-8000-000000000001#nexnotes-contact=C0nt4ctR3f3r3nc3_00001' } }),
+      t(' an.'),
+    ),
+    {
+      type: 'linkPreview',
+      attrs: {
+        href: 'https://folk.example.com/?k=c0ffee00-0000-4000-8000-000000000001#nexnotes-contact=C0nt4ctR3f3r3nc3_00002',
+        title: 'Cleo Example',
+        site: 'nexfolk',
+        image: 'C0nt4ctPh0t0_000000001',
+      },
+    },
+  ),
   // Sketches and recordings (NOTES-18): blocks without content that name their attachments.
   drawing: doc(
     p(t('Ablauf:')),

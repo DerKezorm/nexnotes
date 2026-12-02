@@ -64,6 +64,7 @@ import { OutlineToggleContext, outlineFits, useOutlineShown, type OutlineToggle 
 import { TEXT_MAX, useTextWidth } from './textWidth'
 import { Toolbar } from './Toolbar'
 import { NoteViewTools } from './NoteViewTools'
+import { InsertMenu } from './InsertMenu'
 import { SharedToolsContext } from './sharedTools'
 
 type Props = {
@@ -585,6 +586,7 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
       data-testid="note-tools"
     >
       {toolsSlot && <NoteViewTools />}
+      {editor && <InsertMenu noteId={noteId} editor={editor} head={head} sealed={sealed} />}
       {editor && NOTE_HEAD_PARTS.map((Part, index) => <Part key={index} noteId={noteId} editor={editor} head={head} sealed={sealed} />)}
       {editor && canAttach && <AttachButton editor={editor} noteId={noteId} iconOnly={Boolean(toolsSlot)} />}
       <PresenceBar presence={presence} />
