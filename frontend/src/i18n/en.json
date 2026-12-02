@@ -684,10 +684,6 @@
     "emailTaken": "Address taken.",
     "linked": "Your account is linked to {{name}}.",
     "looks": {
-      "browser": "As the browser",
-      "byOperator": "(by the operator)",
-      "language": "Language",
-      "languageHint": "(on all your devices)",
       "paper": "Paper of new notes",
       "paperHint": "Each note can be changed later in its menu."
     },

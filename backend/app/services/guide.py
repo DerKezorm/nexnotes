@@ -79,8 +79,8 @@ def language_of(wanted: str | None) -> str:
 
 
 def account_language(db: Session, account: Account) -> str:
-    """The account's language, its browser's at the last sign-in, the instance's, else English."""
-    return language_of(mailer.language_for(db, account))
+    """The account's language, its browser's at the last sign-in, the server's, else English (as its mails go)."""
+    return language_of(mailer.mail_language(db, account.id))
 
 
 # --- The source ---------------------------------------------------------------------------------------------------

@@ -617,3 +617,31 @@ def test_forgot_password_never_mails_a_shared_address_or_none(bestand, post):
         antwort = browser().post("/api/auth/forgot", json={"name": eingabe})
         assert antwort.status_code in (202, 404, 405), antwort.text
     assert post == []
+
+
+def test_the_languages_of_1_0_1_stay_and_the_mails_speak_them(bestand, post):
+    """konten 1.2.0: nexnotes kept the browser's language at the account since 1.0.1 (``browser_language``); the
+    module takes that very column. A language an account chose stays, a kept browser language stays and the mails of
+    the account module speak it, and an account with neither gets the operator's language as before."""
+    from app.services import mailer
+
+    # What 1.0.1 wrote at a sign-in from a French browser (the fixture's sign-ins sent no header).
+    with engine.begin() as verbindung:
+        verbindung.exec_driver_sql("UPDATE accounts SET browser_language = 'fr' WHERE name = 'jonas'")
+    # Another start, as after the next update: it leaves the column as it is.
+    with TestClient(app, base_url=ADRESSE_DER_APP, headers=TAB):
+        pass
+    with SessionLocal() as db:
+        sprachen = {row.name: (row.language, row.browser_language) for row in db.query(Account)}
+        assert sprachen["betrieb"] == ("de", ""), "the language the operator chose at the setup of 1.0.1"
+        assert sprachen["jonas"] == ("", "fr")
+        assert sprachen["sam"] == ("", "")
+        ids = {row.name: row.id for row in db.query(Account)}
+        assert mailer.mail_language(db, ids["jonas"]) == "fr"
+        assert mailer.mail_language(db, ids["sam"]) == "de", "nothing kept: the operator's language, as before"
+    for name, satz in (("jonas", "Un lien pour un nouveau mot de passe"), ("sam", "Für dein Konto sam")):
+        post.clear()
+        brake.forget()
+        antwort = browser().post("/api/auth/forgot", json={"name": name})
+        assert antwort.status_code == 202, antwort.text
+        assert len(post) == 1 and satz in post[0]["text"], (name, post[0]["text"][:200] if len(post) else None)
