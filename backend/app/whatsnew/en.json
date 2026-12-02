@@ -13,6 +13,11 @@
         "body": "When you share a note or folder with somebody new, they get a mail in their language, with the right and a button that leads straight there. Changing a right or ending a share sends no mail. The mail is on from the start; whoever does not want it switches “When somebody shares something with you” off under Settings › My account › Notifications. The sharing happens all the same."
       },
       {
+        "title": "Mails in your language",
+        "where": "Settings › My account › Profile › Language",
+        "body": "Mails about your account, such as a new sign-in, a new password or a newly connected device, now come in your language. If you chose none, nexnotes keeps your browser’s language at every sign-in and writes in that one; the field Language in your profile then shows “As the browser”. Only when nexnotes does not know that either does the operator’s language count. An invitation goes out in the language of the person who invites."
+      },
+      {
         "title": "Link for guests, copied again",
         "where": "Note › Share … › Link for guests",
         "body": "The link to read without an account is now called “Link for guests” everywhere, also in the list “Links for guests” under Settings › My account › Security. You can copy its address again later instead of having to make a new link. It holds until you revoke it, or until a day you choose. Links from before keep working; only their address cannot be shown any more, and “New address” gives you one you can copy again."
@@ -31,7 +36,8 @@
     "smallTitle": "Also",
     "small": [
       "The page of a link for guests names no last day when the link holds until revoked.",
-      "The search field of the search and of the symbol picker has an X that empties it; Escape empties it too, a second Escape leaves the search."
+      "The search field of the search and of the symbol picker has an X that empties it; Escape empties it too, a second Escape leaves the search.",
+      "A language of your own under Settings › Server › General › Languages now also translates the cards that are the same in every nex app (devices, keys, log, backup …); the template to download carries their words."
     ]
   },
   "1.2.0": {

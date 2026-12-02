@@ -13,6 +13,11 @@
         "body": "Teilst du eine Notiz oder einen Ordner neu mit jemandem, bekommt die Person eine Mail in ihrer Sprache, mit dem Recht und einem Knopf, der direkt dorthin führt. Ein geändertes Recht oder das Beenden schickt keine Mail. Die Mail ist ab Werk an; wer sie nicht möchte, schaltet sie unter Einstellungen › Mein Konto › Benachrichtigungen bei „Wenn jemand etwas mit dir teilt“ ab. Geteilt wird trotzdem."
       },
       {
+        "title": "Mails in deiner Sprache",
+        "where": "Einstellungen › Mein Konto › Profil › Sprache",
+        "body": "Mails zu deinem Konto, etwa bei einer neuen Anmeldung, einem neuen Passwort oder einem neu verbundenen Gerät, kommen jetzt in deiner Sprache. Hast du keine gewählt, merkt sich nexnotes die Sprache deines Browsers bei jeder Anmeldung und schreibt in dieser; das Feld Sprache im Profil zeigt dann „Wie der Browser“. Erst wenn nexnotes auch die nicht kennt, gilt die Sprache des Betreibers. Eine Einladung geht in der Sprache der Person, die einlädt."
+      },
+      {
         "title": "Link für Gäste, wieder kopierbar",
         "where": "Notiz › Teilen … › Link für Gäste",
         "body": "Der Link zum Lesen ohne Konto heißt jetzt überall „Link für Gäste“, auch in der Liste „Links für Gäste“ unter Einstellungen › Mein Konto › Sicherheit. Seine Adresse kannst du später wieder kopieren, statt einen neuen Link anlegen zu müssen. Er gilt, bis du ihn widerrufst, oder bis zu einem Tag deiner Wahl. Links von vorher funktionieren weiter; nur ihre Adresse kann nexnotes nicht mehr zeigen, „Neue Adresse“ gibt dir eine, die du wieder kopieren kannst."
@@ -31,7 +36,8 @@
     "smallTitle": "Außerdem",
     "small": [
       "Die Seite eines Links für Gäste nennt keinen letzten Tag, wenn der Link bis zum Widerruf gilt.",
-      "Das Suchfeld der Suche und der Symbolwahl hat ein X zum Leeren; Escape leert es ebenso, ein zweites Escape verlässt die Suche."
+      "Das Suchfeld der Suche und der Symbolwahl hat ein X zum Leeren; Escape leert es ebenso, ein zweites Escape verlässt die Suche.",
+      "Eine eigene Sprache unter Einstellungen › Server › Allgemein › Sprachen übersetzt jetzt auch die Karten, die in jeder nex-App gleich sind (Geräte, Schlüssel, Log, Sicherung …); die Vorlage zum Herunterladen enthält ihre Wörter."
     ]
   },
   "1.2.0": {

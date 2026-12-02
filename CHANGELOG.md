@@ -3,23 +3,49 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
-## 1.3.0 – unreleased
+## 1.3.0 – 2026-12-02
 
-Sharing looks and works like in every nex app (the shared module teilen 0.1.0). What was shared stays shared.
+Sharing looks and works like in every nex app (the shared module teilen 0.1.3). What was shared stays shared. Mails
+about your account come in your language.
+
+### Sharing
 
 - **Share …** of a note or folder shows every account of the server with picture and name; the search narrows them by
   name or finds one by the whole email address. Choose **Read** or **Edit**, then tap the person; **Has access** lists
   the owner and everybody else with their right. Every change counts at once.
 - Nobody's email address is shown to others any more, also not on the routes of before (`email` stays, empty).
-- A new share mails the person, in their language, with a button to the note or folder.
+- A new share mails the person, in their language, with a button to the note or folder. The mail is on from the start;
+  each account switches it off under My account › Notifications (**When somebody shares something with you**);
+  sharing happens all the same. New route `PUT /api/me/share-mail` `{"on"}`, `share_mail` in `/api/auth/me`.
 - The read link is the dialog's **Link for guests**: its token is kept sealed, so the same address can be copied again;
-  it holds until revoked or until a chosen day. Links made before keep their address; **New address** replaces one
-  that cannot be shown.
+  it holds until revoked or until a chosen day, and its page names no last day when it holds until revoked. Links
+  made before keep their address; **New address** replaces one that cannot be shown. The list under My account ›
+  Security and the operator's switch are called **Links for guests**.
+- Leaving a note or folder that is in the trash works again.
 - New people are no longer invited from the dialog; it points to Settings › Server › Accounts.
 - New routes `/api/sharing/…` and `/api/app/1/sharing/…` (`hello.features` names `shares`). The routes of before
   (`/api/shares/…`, `/api/notes/{id}/read-link`, `/api/read-links`, the same under `/api/app/1`) keep their answers,
   `write` included; `/api/v1` and MCP still say `write`. The level `write` is stored as `edit` from this version on.
-- ui 1.4.0.
+
+### Mails in your language
+
+- The account keeps the language of the browser it last came with (setup, invitation, every sign-in). Mails about
+  the account (new sign-in, new password, new device, a share) go out in the account's own language, else its
+  browser's, else the operator's, else the operator's browser's, else English.
+- The field Language in the profile shows the language the account keeps, with **As the browser** as the first
+  choice.
+- An invitation mail goes out in the inviter's own language, then the language of the page, then the inviter's
+  browser's, then the operator's.
+
+### Also
+
+- The search field of the search and of the symbol picker is the one of every nex app: an X empties it and keeps the
+  focus, Escape empties it too, a second Escape leaves the search.
+- A language added under Server › General › Languages now also translates the cards every nex app shares (devices,
+  keys, log, backup, mail, connections, updates …), and the template to download carries their words under
+  `_module`.
+- Shared modules: konten 1.2.0, post 1.2.1, teilen 0.1.3, ui 1.5.0, sprachen 1.1.0, geraete 0.1.8, log 1.0.1,
+  mcp 1.1.6, schluessel 1.2.2, sicherung 1.0.6, updates 0.1.5, verbinden 0.2.2.
 
 ## 1.2.0 – 2026-11-27
 
