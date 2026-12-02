@@ -3,72 +3,11 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
-## Unreleased
+## 1.4.0 – 2026-12-02
 
-### Copying code
-
-- Every code block has a faint **Copy code** button at its top right. It shows while the pointer is over the block
-  (always on a touch screen), copies the block's text exactly as it stands and turns into a tick for a moment. It is
-  there in the editor, in notes shared to read, in versions of the history and on the page of a link for guests; never
-  in the PDF or on paper. Code inside a sentence has none. The page of a link for guests now carries one small script,
-  allowed by its nonce, when the note has a code block; any other page stays without a script.
-
-### Notes
-
-- Writing before, after and between pictures, files, videos, link and contact cards, sketches and recordings: the
-  arrow keys and a click beside a block (upper half before it, lower half after it) lead to a line there, or where
-  there is none to a honey bar that becomes a line as soon as you type or press Enter (also with a phone's keyboard).
-  Enter on a chosen block starts a line after it. Only the editor changes; the format of notes stays as it is.
-- **Duplicate** of a note takes its color along now, as it did its symbol and paper (and as MCP `duplicate_note` does).
-
-### AI tools (MCP)
-
-- `read_note` names the note's symbol, color, paper and `etag`.
-- New `replace_note`: the whole text anew on the state `read_note` gave (`etag`). If the note changed since, nothing is
-  written and no copy is made: read it again and try once more, as with `PUT /api/v1/notes/{id}/content`. Symbol,
-  folder, color, paper and the day it was made stay.
-- New `set_note_style`: symbol, color, paper and title of a note.
-- New `set_folder_style`: rename one of your folders or give it a symbol and a color.
-- New `duplicate_note`: a copy with symbol, color and paper, under a new title and in a folder of your choice; good for
-  notes made from a template note.
-- The same rights as before: locked notes stay closed, notes shared to read are not written, keys limited to folders
-  stay inside them; each new tool has its row under **Rights per tool**.
-
-### Folders
-
-- **Duplicate …** in the menu of a folder (sidebar, folder page, phone) copies it with every folder below it, symbols
-  and colors included, beside the original under a new name. With **Copy the notes too** (off unless ticked) the notes
-  come along, each with copies of its own attachments, so deleting the copy never touches the original. Locked notes
-  stay behind and are counted. The copy is always yours and is shared with nobody, also when the folder was shared
-  with you. New routes `POST /api/folders/{id}/duplicate` and `POST /api/app/1/folders/{id}/duplicate`
-  (`{"name", "notes"}`); `hello.features` names `folder_copy`.
-- A folder somebody shared with you has **Duplicate …** too, beside it under **Shared with me** and at the top of its
-  page. The copy lies at the top of your own folders.
-
-### Contacts from nexfolk
-
-- **Contact** beside **Link** in the toolbar of a note you may write (also in the bar above a phone's keyboard;
-  Ctrl+Alt+P, on a Mac ⌘+⌥+P) opens a search in your own nexfolk (name, company, mail or
-  phone; only the address books you gave nexnotes). A contact goes in **as name** (hover or put the cursor on it for
-  picture, name, company, phone and mail; phone and mail can be clicked; Ctrl or ⌘ and a click, or a click in a note
-  you only read, opens the contact in nexfolk) or **as card** with its picture.
-- The details always come current from nexfolk, read over the connection of whoever put the contact in, for everybody
-  who sees the note: members it is shared with (without a nexfolk of their own) and guests of a link (without a way
-  into nexfolk). Name and picture stay in the note when nexfolk cannot be reached.
-- A copy shows its contacts at once: **Duplicate** of a note, MCP `duplicate_note` and a folder duplicated with its
-  notes. A contact pasted into another note shows its details there when whoever pasted it may see it in another note
-  (new route `POST /api/notes/{id}/contacts/bind`, asked by the browser after a paste); otherwise it shows only its
-  name until whoever put it in opens that note. A copy shows the details only while whoever made it may still see the
-  original, so nobody reads a contact they could not see.
-- The page of a link for guests waits at most 3 seconds for nexfolk (all contacts together), then shows name and
-  picture as the note keeps them.
-- No new format: a contact is a link (and a link card) to the contact's page in nexfolk. The published iPhone app and
-  older pages show it as a link or a link card and keep it when they save.
-- PDF: the card with name and picture as the note keeps them. Markdown, `/api/v1` and MCP `read_note`: the name as a
-  link `[Name](…)`, which stays a contact when written back.
-- Needs nexfolk with the shared module verbinden 0.3.0 (purpose `cards.read`) and a connection made with one click under
-  My account › Connections. New routes `GET /api/contacts/status`, `GET /api/contacts/search`,
-  `POST|GET /api/notes/{id}/contacts`, `GET /api/notes/{id}/contacts/{ref}/photo`.
+Photos and videos from your own Immich go straight into a note, contacts from nexfolk show with their picture and
+details, every code block has a button to copy it, and a folder can be duplicated with everything in it. AI tools read
+and change a note's look and whole text. Your notes are not touched.
 
 ### From Immich
 
@@ -96,6 +35,97 @@ project uses semantic versioning.
   Manage (konten 1.3.0, on for every account; new column `accounts.immich_allowed`).
 - New routes `/api/immich/…` and, for the iPhone app later, `/api/app/1/immich/…` (reading and taking only;
   `hello.features` names `immich`). New table `immich_links`.
+
+### Contacts from nexfolk
+
+- **Contact** beside **Link** in the toolbar of a note you may write (also in the bar above a phone's keyboard;
+  Ctrl+Alt+P, on a Mac ⌘+⌥+P) opens a search in your own nexfolk (name, company, mail or
+  phone; only the address books you gave nexnotes). A contact goes in **as name** (hover or put the cursor on it for
+  picture, name, company, phone and mail; phone and mail can be clicked; Ctrl or ⌘ and a click, or a click in a note
+  you only read, opens the contact in nexfolk) or **as card** with its picture.
+- The details always come current from nexfolk, read over the connection of whoever put the contact in, for everybody
+  who sees the note: members it is shared with (without a nexfolk of their own) and guests of a link (without a way
+  into nexfolk). Name and picture stay in the note when nexfolk cannot be reached.
+- A copy shows its contacts at once: **Duplicate** of a note, MCP `duplicate_note` and a folder duplicated with its
+  notes. A contact pasted into another note shows its details there when whoever pasted it may see it in another note
+  (new route `POST /api/notes/{id}/contacts/bind`, asked by the browser after a paste); otherwise it shows only its
+  name until whoever put it in opens that note. A copy shows the details only while whoever made it may still see the
+  original, so nobody reads a contact they could not see.
+- The page of a link for guests waits at most 3 seconds for nexfolk (all contacts together), then shows name and
+  picture as the note keeps them.
+- No new format: a contact is a link (and a link card) to the contact's page in nexfolk. The published iPhone app and
+  older pages show it as a link or a link card and keep it when they save.
+- PDF: the card with name and picture as the note keeps them. Markdown, `/api/v1` and MCP `read_note`: the name as a
+  link `[Name](…)`, which stays a contact when written back.
+- Needs nexfolk with the shared module verbinden 0.3.0 (purpose `cards.read`) and a connection made with one click under
+  My account › Connections. New routes `GET /api/contacts/status`, `GET /api/contacts/search`,
+  `POST|GET /api/notes/{id}/contacts`, `GET /api/notes/{id}/contacts/{ref}/photo`.
+
+### Copying code
+
+- Every code block has a faint **Copy code** button at its top right. It shows while the pointer is over the block
+  (always on a touch screen), copies the block's text exactly as it stands and turns into a tick for a moment. It is
+  there in the editor, in notes shared to read, in versions of the history and on the page of a link for guests; never
+  in the PDF or on paper. Code inside a sentence has none. The page of a link for guests now carries one small script,
+  allowed by its nonce, when the note has a code block; any other page stays without a script.
+
+### Folders
+
+- **Duplicate …** in the menu of a folder (sidebar, folder page, phone) copies it with every folder below it, symbols
+  and colors included, beside the original under a new name. With **Copy the notes too** (off unless ticked) the notes
+  come along, each with copies of its own attachments, so deleting the copy never touches the original. Locked notes
+  stay behind and are counted. The copy is always yours and is shared with nobody, also when the folder was shared
+  with you. New routes `POST /api/folders/{id}/duplicate` and `POST /api/app/1/folders/{id}/duplicate`
+  (`{"name", "notes"}`); `hello.features` names `folder_copy`.
+- A folder somebody shared with you has **Duplicate …** too, beside it under **Shared with me** and at the top of its
+  page. The copy lies at the top of your own folders.
+
+### AI tools (MCP)
+
+- `read_note` names the note's symbol, color, paper and `etag`.
+- New `replace_note`: the whole text anew on the state `read_note` gave (`etag`). If the note changed since, nothing is
+  written and no copy is made: read it again and try once more, as with `PUT /api/v1/notes/{id}/content`. Symbol,
+  folder, color, paper and the day it was made stay.
+- New `set_note_style`: symbol, color, paper and title of a note.
+- New `set_folder_style`: rename one of your folders or give it a symbol and a color.
+- New `duplicate_note`: a copy with symbol, color and paper, under a new title and in a folder of your choice; good for
+  notes made from a template note.
+- The same rights as before: locked notes stay closed, notes shared to read are not written, keys limited to folders
+  stay inside them; each new tool has its row under **Rights per tool**.
+
+### Notes
+
+- Writing before, after and between pictures, files, videos, link and contact cards, sketches and recordings: the
+  arrow keys and a click beside a block (upper half before it, lower half after it) lead to a line there, or where
+  there is none to a honey bar that becomes a line as soon as you type or press Enter (also with a phone's keyboard).
+  Enter on a chosen block starts a line after it. Only the editor changes; the format of notes stays as it is.
+
+### Changed
+
+- **Duplicate** of a note takes its color along now, as it did its symbol and paper (and as MCP `duplicate_note` does).
+- Shared modules: immich 0.1.1 (new), konten 1.3.0, verbinden 0.3.0.
+
+### Fixed
+
+- Folding or unfolding the list column puts the focus on its button again also when the column is drawn late (a list
+  that loads first, a busy machine); before, the focus could stay on the page.
+- With nextasks connected, a note opened from a notification marks the changed line again; the mark got lost when the
+  note's text was drawn anew.
+
+### Update
+
+Nothing to do: pull the image and start it again. Before the update nexnotes makes a backup. At its first start it adds
+the new modules' parts to the database by itself: the column `accounts.immich_allowed` and the tables `immich_links`,
+`note_contacts` and `note_contact_notes`; nothing that is there changes. No new environment variables, ports or
+paths.
+
+- **Immich** is off from the start. To use it, switch on **Immich allowed** under Settings › Server › Connections,
+  card **Immich**, and enter the address of your Immich; every account may use it then, until you take the right
+  **Immich allowed** under Server › Accounts › Manage. Each person connects with an API key of their own.
+- **Contacts** need nexfolk 0.4.0 or later (with the shared module verbinden 0.3.0) and its address under Server ›
+  Connections › Other nex apps; each person then connects once under My account › Connections.
+- The published iPhone app keeps working unchanged; it shows a contact as a link or a link card and keeps it when it
+  saves.
 
 ## 1.3.0 – 2026-12-02
 

@@ -44,21 +44,23 @@ view at a time and installs from the browser as an app.*
 
 - **Notes that write themselves out of the way.** A new note starts with its title; formatting by toolbar, by
   Markdown as you type or by the bar at selected text: headings that fold, checklists that move what is done to the
-  bottom, tables, code, highlights, links that become a card. An outline beside long notes, a paper and a symbol per
-  note.
+  bottom, tables, code blocks with a button to copy them, highlights, links that become a card. An outline beside long
+  notes, a paper and a symbol per note.
 - **Live together.** Every note is a shared document (Yjs): people with access write at the same time, with their
   cursors and names, and nothing is ever overwritten.
 - **Order without effort.** An inbox for what has no place yet, folders and subfolders with symbol and colour,
   `#tags` written right in the text, pins and colours, and **smart folders** built from conditions (tag, folder, open
-  checklists, attachments, changed in the last days, shared with me, …).
+  checklists, attachments, changed in the last days, shared with me, …). A folder can be duplicated with every folder
+  below it, its notes on request, also one somebody shared with you.
 - **Four ways to show a list**: list, cards, compact and tiles, sorted and grouped by date per folder.
 - **Several notes at once**: tabs, Alt-click for a new tab, two notes side by side; the sidebar and the list fold
   away and give the note the whole width.
 - **Search** over titles, text, tags and the recognised text of attachments, from anywhere with Ctrl+K.
 - **Attachments**: photos, PDFs, videos and other files by dragging, pasting or choosing; pictures in three sizes, PDFs
-  to leaf through, videos that play in the note, a gallery of every attachment. **Text recognition** (Tesseract, nine
-  languages in the image) reads photos, scans and PDFs in the background. Sketches and voice recordings made in the
-  iPhone and iPad app show in the browser, the recording with its text running along.
+  to leaf through, videos that play in the note, a gallery of every attachment. **From Immich**: photos and videos
+  from your own [Immich](https://immich.app), taken into a note as a copy, once the operator allows it. **Text
+  recognition** (Tesseract, nine languages in the image) reads photos, scans and PDFs in the background. Sketches and
+  voice recordings made in the iPhone and iPad app show in the browser, the recording with its text running along.
 - **Sharing** a note or a folder with other accounts, to read or to edit, and **links for guests** for people without
   an account, valid until revoked or until a day of your choice; a mail tells whom you share with (each account can
   switch it off).
@@ -73,8 +75,8 @@ view at a time and installs from the browser as an app.*
 - **Connections**: the other nex apps connect in one click (see [Connecting nex apps](#connecting-nex-apps)): send
   a line or a whole checklist to [nextasks](https://github.com/DerKezorm/nextasks) as tasks, put a note into nexlore,
   let nextime make a note to an event, insert contacts from [nexfolk](https://github.com/DerKezorm/nexfolk). A [nexdeck](https://github.com/DerKezorm/nexdeck) card with pinned notes or a
-  checklist to tick off; an **MCP** endpoint for AI tools, with a key or by OAuth with the member's consent, and
-  rights per tool.
+  checklist to tick off; an **MCP** endpoint for AI tools that read, write and style notes and folders,
+  with a key or by OAuth with the member's consent, and rights per tool.
 - **An API** for programs and scripts under `/api/v1`, with its own description at `/api/v1/docs`, see
   [For programs](#for-programs).
 - **On the phone**: one view at a time, installable as a web app; on Android nexnotes appears in the share menu, and
@@ -93,7 +95,7 @@ An iPhone and iPad app for nexnotes is coming to the App Store.
 
 ## Connecting nex apps
 
-nexnotes works with three other nex apps. Each person connects their own account under
+nexnotes works with four other nex apps. Each person connects their own account under
 **Settings › My account › Connections**, card **Other nex apps**: **Connect with …** opens the other app, you agree
 once, and you are back, connected. No key to copy. The page where you agree says what each app may do; each may do
 only that. The card shows since when you are connected and when it was last used, and **Disconnect** ends it on both

@@ -1,4 +1,47 @@
 {
+  "1.4.0": {
+    "lead": "Fotos und Videos aus deinem eigenen Immich kommen direkt in eine Notiz, Kontakte aus nexfolk zeigen sich mit Bild, Telefon und Mail, und jeder Codeblock hat einen Knopf zum Kopieren. Ordner lassen sich samt Inhalt duplizieren. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Aus Immich",
+        "where": "Notiz › Anhängen › Aus Immich …",
+        "body": "Hast du dein eigenes Immich verbunden, holst du Fotos und Videos direkt von dort in eine Notiz: am Laptop über die Büroklammer und „Aus Immich …“, am Handy über „Aus Immich“ neben Foto, Datei und Link. Du blätterst in der Zeitleiste, springst zu einem Monat, siehst unter „Neu in Immich“ die letzten 48 Stunden, wählst ein Album oder suchst, und nimmst mehrere auf einmal. Jedes Foto kommt als Kopie in die Notiz und behält seinen Namen aus Immich; es bleibt, auch wenn du es dort löschst oder die Verbindung trennst. Verbinden kannst du unter Einstellungen › Mein Konto › Verbindungen mit einem API-Schlüssel aus deinem Immich; nexnotes nennt die nötigen Rechte und prüft den Schlüssel sofort. In einer gesperrten Notiz gibt es „Aus Immich“ nicht."
+      },
+      {
+        "title": "Kontakte aus nexfolk",
+        "where": "Notiz › Kontakt",
+        "body": "Neben „Link“ in der Leiste einer Notiz steht jetzt „Kontakt“, auch über der Tastatur des Handys (oder Strg+Alt+P, am Mac ⌘+⌥+P). Such in deinem nexfolk nach Name, Firma, Mail oder Telefon und füg den Kontakt „Als Name“ oder „Als Karte“ mit Bild ein. Zeigst du auf den Namen, siehst du Bild, Firma, Telefon und Mail; Telefon und Mail lassen sich anklicken, Strg oder ⌘ und ein Klick öffnet den Kontakt in nexfolk. Die Angaben kommen immer aktuell aus nexfolk, und alle, die die Notiz sehen, sehen sie auch: Personen, mit denen du sie teilst, und Gäste eines Links. Verbunden wird einmal unter Einstellungen › Mein Konto › Verbindungen; nexnotes darf dort nur die Visitenkarten der Adressbücher lesen, die du auswählst."
+      },
+      {
+        "title": "Code kopieren",
+        "where": "Notiz › Codeblock",
+        "body": "Jeder Codeblock hat oben rechts einen dezenten Knopf „Code kopieren“. Er erscheint, sobald der Zeiger über dem Block steht (auf einem Touchscreen immer), kopiert den Text genau so, wie er dasteht, und zeigt kurz einen Haken. Es gibt ihn im Editor, in Notizen, die du nur lesen darfst, in früheren Versionen und auf der Seite eines Links für Gäste, nicht aber im PDF und auf Papier."
+      },
+      {
+        "title": "Ordner duplizieren",
+        "where": "Ordner › Duplizieren …",
+        "body": "„Duplizieren …“ im Menü eines Ordners kopiert ihn mit allen Ordnern darunter, samt Symbolen und Farben, unter neuem Namen neben das Original. Mit „Notizen mitkopieren“ kommen auch die Notizen mit, jede mit eigenen Kopien ihrer Anhänge; die Kopie zu löschen berührt das Original nie. Gesperrte Notizen bleiben zurück, und nexnotes sagt, wie viele. Auch einen Ordner, den jemand mit dir geteilt hat, kannst du so duplizieren, unter „Mit mir geteilt“ und oben auf seiner Seite; die Kopie gehört dann dir allein und liegt oben bei deinen eigenen Ordnern."
+      },
+      {
+        "title": "Mehr für KI-Werkzeuge",
+        "where": "Einstellungen › Mein Konto › Verbindungen › KI-Werkzeuge (MCP)",
+        "body": "Ein verbundenes KI-Werkzeug sieht beim Lesen einer Notiz jetzt auch ihr Symbol, ihre Farbe und ihr Papier. Es kann den ganzen Text einer Notiz neu schreiben, ohne zu überschreiben, was inzwischen jemand anders geändert hat; Symbol, Ordner, Farbe und Papier bleiben dabei. Außerdem kann es Symbol, Farbe, Papier und Titel einer Notiz setzen, einen deiner Ordner umbenennen oder ihm Symbol und Farbe geben und eine Notiz samt Aussehen duplizieren, etwa eine Vorlage. Gesperrte Notizen bleiben zu, und jedes neue Werkzeug hat seine Zeile unter „Rechte je Werkzeug“."
+      },
+      {
+        "title": "Für den Betreiber",
+        "where": "Server › Verbindungen, Server › Konten",
+        "body": "Beim Update ist nichts zu tun: nexnotes legt vorher eine Sicherung an und ergänzt beim ersten Start die neuen Teile der Datenbank selbst; die veröffentlichte iPhone-App arbeitet unverändert weiter und zeigt Kontakte als Link. Immich ist ab Werk aus: Unter Server › Verbindungen schaltest du auf der Karte Immich „Immich erlaubt“ ein und trägst die Adresse deines Immich ein, nexnotes prüft sie beim Speichern. Dann darf jedes Konto Immich nutzen, bis du ihm das Recht „Immich erlaubt“ unter Server › Konten › Verwalten nimmst. Kontakte brauchen nexfolk ab Version 0.4.0, dessen Adresse du unter Server › Verbindungen › Andere nex-Apps einträgst.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "„Duplizieren“ einer Notiz nimmt jetzt auch ihre Farbe mit, wie schon Symbol und Papier.",
+      "Vor, nach und zwischen Bildern, Dateien, Karten, Skizzen und Aufnahmen kannst du jetzt schreiben: Die Pfeiltasten oder ein Klick neben den Block führen zu einer Zeile dort.",
+      "Nach dem Ein- oder Ausklappen der Listenspalte steht der Fokus wieder auf ihrem Knopf, auch wenn die Spalte erst spät erscheint.",
+      "Ist nextasks verbunden, ist die geänderte Zeile wieder markiert, wenn du eine Notiz aus einer Mitteilung öffnest."
+    ]
+  },
   "1.3.0": {
     "lead": "Teilen sieht jetzt in nexnotes so aus und funktioniert so wie in jeder nex-App: alle Personen des Servers mit Profilbild zum Antippen, und der Link für Gäste lässt sich jederzeit wieder kopieren. Was du schon geteilt hast, bleibt geteilt.",
     "sections": [

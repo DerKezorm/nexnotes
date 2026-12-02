@@ -1,4 +1,47 @@
 {
+  "1.4.0": {
+    "lead": "Photos and videos from your own Immich go straight into a note, contacts from nexfolk show with their picture, phone and mail, and every code block has a button to copy it. Folders can be duplicated with everything in them. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "From Immich",
+        "where": "Note › Attach › From Immich …",
+        "body": "Once your own Immich is connected, you take photos and videos from there straight into a note: on a laptop through the paperclip and “From Immich …”, on a phone through “From Immich” next to Photo, File and Link. You browse the timeline, jump to a month, see the last 48 hours under “New in Immich”, pick an album or search, and take several at once. Every photo comes into the note as a copy and keeps its name from Immich; it stays when you delete it there or disconnect. You connect under Settings › My account › Connections with an API key from your Immich; nexnotes names the permissions it needs and checks the key at once. A locked note has no “From Immich”."
+      },
+      {
+        "title": "Contacts from nexfolk",
+        "where": "Note › Contact",
+        "body": "Beside “Link” in the bar of a note there is now “Contact”, also above a phone’s keyboard (or Ctrl+Alt+P, on a Mac ⌘+⌥+P). Search your nexfolk by name, company, mail or phone and insert the contact “As name” or “As card” with its picture. Point at the name to see picture, company, phone and mail; phone and mail can be clicked, and Ctrl or ⌘ with a click opens the contact in nexfolk. The details always come current from nexfolk, and everybody who sees the note sees them too: people you share it with and guests of a link. You connect once under Settings › My account › Connections; nexnotes may only read the business cards of the address books you choose there."
+      },
+      {
+        "title": "Copy code",
+        "where": "Note › Code block",
+        "body": "Every code block has a faint “Copy code” button at its top right. It shows as soon as the pointer is over the block (always on a touch screen), copies the text exactly as it stands and shows a tick for a moment. It is there in the editor, in notes you may only read, in earlier versions and on the page of a link for guests, but not in the PDF or on paper."
+      },
+      {
+        "title": "Duplicate folders",
+        "where": "Folder › Duplicate …",
+        "body": "“Duplicate …” in the menu of a folder copies it with every folder below it, symbols and colors included, under a new name beside the original. With “Copy the notes too” the notes come along, each with copies of its own attachments; deleting the copy never touches the original. Locked notes stay behind, and nexnotes says how many. A folder somebody shared with you can be duplicated the same way, under “Shared with me” and at the top of its page; the copy is then yours alone and lies at the top of your own folders."
+      },
+      {
+        "title": "More for AI tools",
+        "where": "Settings › My account › Connections › AI tools (MCP)",
+        "body": "A connected AI tool reading a note now also sees its symbol, color and paper. It can write the whole text of a note anew without overwriting what somebody else changed in the meantime; symbol, folder, color and paper stay. It can also set the symbol, color, paper and title of a note, rename one of your folders or give it a symbol and a color, and duplicate a note with its look, a template for example. Locked notes stay closed, and every new tool has its row under “Rights per tool”."
+      },
+      {
+        "title": "For the operator",
+        "where": "Server › Connections, Server › Accounts",
+        "body": "Nothing to do for the update: nexnotes makes a backup first and adds the new parts of the database itself at its first start; the published iPhone app keeps working unchanged and shows contacts as links. Immich is off from the start: under Server › Connections you switch on “Immich allowed” on the card Immich and enter the address of your Immich, which nexnotes checks when it is saved. Every account may then use Immich, until you take its right “Immich allowed” under Server › Accounts › Manage. Contacts need nexfolk 0.4.0 or later, whose address you enter under Server › Connections › Other nex apps.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "“Duplicate” of a note now takes its color along, as it did its symbol and paper.",
+      "You can now write before, after and between pictures, files, cards, sketches and recordings: the arrow keys or a click beside the block lead to a line there.",
+      "After folding or unfolding the list column the focus is on its button again, also when the column shows late.",
+      "With nextasks connected, the changed line is marked again when you open a note from a notification."
+    ]
+  },
   "1.3.0": {
     "lead": "Sharing in nexnotes now looks and works like in every nex app: all people of the server with their profile pictures to tap, and the link for guests can be copied again at any time. What you already shared stays shared.",
     "sections": [
