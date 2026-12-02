@@ -53,6 +53,7 @@ from .routers import attachments as attachments_router
 from .routers import avatars as avatars_router
 from .routers import backups as backups_router
 from .routers import guide as guide_router
+from .routers import immich as immich_router
 from .routers import logs as logs_router
 from .routers import mcp as mcp_router
 from .routers import nexlore as nexlore_router
@@ -76,6 +77,7 @@ from .services import (
     backups,
     cleanup,
     geraete_store,
+    immich_store,
     locales,
     logs,
     oidc_store,
@@ -332,6 +334,11 @@ app.include_router(wasneu_api.router(viewer=whats_new_viewer))
 teilen_store.configure()
 app.include_router(shares_router.module_router("/api/sharing"))
 app.include_router(shares_router.module_router("/api/app/1/sharing"))
+# The shared module immich (NOTES-31): "Aus Immich" beside uploading, the cards under My account › Connections and
+# Server › Connections; connecting only in the browser, the iPhone app reads and takes (hello.features "immich").
+immich_store.configure()
+app.include_router(immich_router.module_router("/api/immich", setup=True))
+app.include_router(immich_router.module_router("/api/app/1/immich", setup=False))
 app.include_router(api_v1.router)
 app.include_router(api_v1_write.router)
 app.include_router(api_v1.docs_router)

@@ -310,6 +310,26 @@ async def receive(upload: Upload, chunks: AsyncIterator[bytes]) -> Path:
     return work
 
 
+def receive_chunks(upload: Upload, chunks: Iterable[bytes]) -> Path:
+    """``receive`` for bytes the server holds already (a photo or video copied from Immich, NOTES-31): the same work
+    file, counted the same way against the limit per file and the storage while it is written."""
+    root().mkdir(parents=True, exist_ok=True)
+    work = root() / f"{WORK_PREFIX}{secrets.token_hex(16)}"
+    received = 0
+    try:
+        with open(work, "wb") as sink:
+            for chunk in chunks:
+                received += len(chunk)
+                if received > upload.max_bytes:
+                    raise _too_large(upload.name, received, upload.max_bytes // MB)
+                _room_left(upload, received)
+                sink.write(chunk)
+    except BaseException:
+        work.unlink(missing_ok=True)
+        raise
+    return work
+
+
 def _write(path: Path, data: bytes) -> None:
     temporary = path.with_name(f"{WORK_PREFIX}{secrets.token_hex(8)}")
     temporary.write_bytes(data)

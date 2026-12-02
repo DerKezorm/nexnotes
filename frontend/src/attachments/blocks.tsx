@@ -38,6 +38,8 @@ export type BlockActions = {
 }
 
 const card = 'rounded-[12px] border border-ink-700 bg-ink-850'
+/** A file from Immich (NOTES-31) that did not come because Immich was away or busy: worth another try. */
+const AGAIN_FROM_IMMICH = new Set(['immich_unreachable', 'immich_timeout', 'immich_busy', 'immich_tls'])
 
 function Remove({ onRemove }: { onRemove?: () => void }) {
   const { t } = useTranslation()
@@ -88,6 +90,7 @@ function UploadCard({ upload, kind, onRemove }: { upload: Upload; kind: 'image' 
   const Icon = kind === 'image' ? ImageIcon : FileIcon
   const failed = upload.state === 'failed'
   const percent = Math.round(upload.progress * 100)
+  const again = upload.error === 'network' || (upload.source === 'immich' && AGAIN_FROM_IMMICH.has(upload.error ?? ''))
   const reason =
     upload.error === 'network'
       ? t('attachments.upload.broken')
@@ -95,7 +98,11 @@ function UploadCard({ upload, kind, onRemove }: { upload: Upload; kind: 'image' 
         ? t('attachments.upload.full')
         : upload.error === 'attachment_too_large'
           ? t('attachments.upload.tooLarge', { max: Number(upload.values?.max_mb ?? 0) })
-          : t('attachments.upload.failed')
+          : upload.error === 'immich_over_limit'
+            ? t('attachments.upload.tooLarge', { max: Math.round(Number(upload.values?.limit ?? 0) / (1024 * 1024)) })
+            : upload.source === 'immich'
+              ? t('attachments.upload.immichFailed')
+              : t('attachments.upload.failed')
   return (
     <div
       className={'flex items-center gap-3 p-3 ' + card + (failed ? ' border-bad-500' : '')}
@@ -111,7 +118,7 @@ function UploadCard({ upload, kind, onRemove }: { upload: Upload; kind: 'image' 
           <span className="truncate text-mist-100">{upload.name}</span>
           {!failed && (
             <span className="shrink-0 text-mist-500" data-testid="attachment-progress">
-              {upload.state === 'waiting' ? t('attachments.upload.waiting') : t('attachments.upload.progress', { percent })}
+              {upload.state === 'waiting' ? t('attachments.upload.waiting') : upload.source === 'immich' ? t('attachments.upload.fromImmich') : t('attachments.upload.progress', { percent })}
             </span>
           )}
           {failed && <span className="shrink-0 text-mist-500">{bytes(upload.size, i18n.language)}</span>}
@@ -120,13 +127,13 @@ function UploadCard({ upload, kind, onRemove }: { upload: Upload; kind: 'image' 
           <span className="text-[12.5px] text-bad-500">{reason}</span>
         ) : (
           <span className="flex h-[5px] rounded-full bg-ink-800" aria-hidden>
-            <span className="rounded-full bg-accent-500 transition-[width]" style={{ width: `${upload.state === 'waiting' ? 0 : percent}%` }} />
+            <span className={'rounded-full bg-accent-500 transition-[width]' + (upload.source === 'immich' && upload.state === 'uploading' ? ' animate-pulse' : '')} style={{ width: `${upload.state === 'waiting' ? 0 : upload.source === 'immich' ? 100 : percent}%` }} />
           </span>
         )}
       </span>
       {failed ? (
         <span className="flex shrink-0 gap-1">
-          {upload.error === 'network' && (
+          {again && (
             <button type="button" className="nn-btn nn-btn-ghost h-9 px-3 text-[13px]" onClick={() => retryUpload(upload.id)} data-testid="attachment-retry">
               {t('attachments.upload.retry')}
             </button>

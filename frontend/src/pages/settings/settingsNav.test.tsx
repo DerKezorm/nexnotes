@@ -268,7 +268,8 @@ describe('every card in its area (NOTES-2 AC-9)', () => {
     ['appearance', ['appearance', 'paper', 'lists', 'guide']],
     ['notifications', ['notify-ways', 'sharing']],
     ['general', ['limits', 'features', 'languages']],
-    ['server-connections', ['nex-apps', 'interfaces']],
+    // NOTES-31: the operator's card "Immich" after the other nex apps.
+    ['server-connections', ['nex-apps', 'immich', 'interfaces']],
     // The points of "Ready for the internet?" are boxes of their own in its card (here one, `ready-address`).
     ['sign-in', ['sign-in-ready', 'ready-address', 'sign-in', 'sign-in-providers', 'sign-in-authentik']],
     ['mail', ['mail']],
@@ -284,7 +285,8 @@ describe('every card in its area (NOTES-2 AC-9)', () => {
     ['appearance', ['appearance', 'paper', 'lists', 'guide']],
     ['notifications', ['notify-ways', 'sharing']],
     ['general', ['limits', 'features', 'languages']],
-    ['server-connections', ['nex-apps', 'interfaces']],
+    // NOTES-31: the operator's card "Immich" after the other nex apps.
+    ['server-connections', ['nex-apps', 'immich', 'interfaces']],
     ['sign-in', ['sign-in-ready', 'sign-in', 'sign-in-providers', 'sign-in-authentik']],
     ['mail', ['mail']],
     ['storage', ['storage', 'backups']],
@@ -323,7 +325,7 @@ describe('every card in its area (NOTES-2 AC-9)', () => {
     expect(heading()).toBe(title('server-connections'))
     expect(heading()).toBe('Connections')
     expect(current()).toEqual(['settings-nav-server-connections'])
-    expect(cards()).toEqual(['nex-apps', 'interfaces'])
+    expect(cards()).toEqual(['nex-apps', 'immich', 'interfaces'])
     expect($('settings-area-server-connections')!.textContent).toContain(areaText(KIT, 'server-connections', { app: 'nexnotes' })!.text)
     // Every switch of both cards is there: the other nex apps, the local network, API, MCP and the MCP settings.
     const area = $('settings-area-server-connections')!
