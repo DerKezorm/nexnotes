@@ -12,6 +12,7 @@ import { DrawingBlock } from '../sketches/DrawingBlock'
 import { RecordingBlock } from '../sketches/RecordingBlock'
 import type { LinkCard } from '../attachments/api'
 import type { ImageSize } from '../attachments/open'
+import { CodeBlock } from '../editor/CodeCopy'
 import { safeHref } from '../editor/extensions'
 import '../editor/editor.css'
 import type { ProseNode } from './api'
@@ -107,11 +108,7 @@ function draw(node: ProseNode, key: string, noteId: string): ReactNode {
     case 'blockquote':
       return <blockquote key={key}>{inner()}</blockquote>
     case 'codeBlock':
-      return (
-        <pre key={key}>
-          <code>{(node.content ?? []).map((child) => child.text ?? '').join('')}</code>
-        </pre>
-      )
+      return <CodeBlock key={key} text={(node.content ?? []).map((child) => child.text ?? '').join('')} />
     case 'horizontalRule':
       return <hr key={key} />
     case 'table':

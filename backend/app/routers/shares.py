@@ -156,9 +156,9 @@ def revoke_link(link_id: int, db: DbSession, account: Account) -> Response:
 _PRIVATE = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow"}
 
 
-def _html(text: str, nonce: str, status: int = 200) -> HTMLResponse:
+def _html(text: str, nonce: str, status: int = 200, *, script: bool = False) -> HTMLResponse:
     return HTMLResponse(text, status_code=status,
-                        headers={**_PRIVATE, "Content-Security-Policy": share_page.policy(nonce)})
+                        headers={**_PRIVATE, "Content-Security-Policy": share_page.policy(nonce, script=script)})
 
 
 def _gone(request: Request, *, slow: bool = False, wait: int = 0) -> HTMLResponse:
@@ -223,7 +223,7 @@ def read_page(token: str, request: Request) -> Response:
     page = share_page.note_page(lang=lang, texts=texts, title=data.title or note.title, document=data.document,
                                 owner=owner_name, expires_on=link.expires_on, pdf_url=f"/l/{token}/pdf",
                                 file_url=file_url, nonce=nonce)
-    return _html(page, nonce)
+    return _html(page, nonce, script=share_page.has_code(data.document))
 
 
 @router.get("/l/{token}/pdf", include_in_schema=False)

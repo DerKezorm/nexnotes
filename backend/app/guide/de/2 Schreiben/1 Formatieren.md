@@ -24,3 +24,7 @@ Markierst du Text, erscheint direkt daneben eine kleine Leiste mit dem Wichtigst
 | Strg+Z | rückgängig |
 
 Auf dem Mac nimmst du ⌘ statt Strg. Den Textmarker gibt es in fünf Farben: Honig, Grün, Blau, Rosa und Violett.
+
+## Code kopieren
+
+Codeblöcke (drei Backticks ``` am Zeilenanfang oder das Werkzeug „Code“ ohne Markierung) haben oben rechts einen kleinen Knopf **„Code kopieren“**. Er erscheint, wenn du mit der Maus über den Block fährst; auf Handy und Tablet ist er immer da. Ein Klick legt den Inhalt genau so in die Zwischenablage, wie er dasteht, ein kurzer Haken bestätigt es. Das geht auch in Notizen, die du nur lesen darfst, im Verlauf und auf der Seite eines Links für Gäste; im PDF und auf Papier steht der Knopf nicht.

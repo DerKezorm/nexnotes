@@ -1,7 +1,8 @@
 """The page of a read link (NOTES-13 AC-12, EC-5, EC-11; NOTES-22 AC-6): a note for somebody without an account.
 
-Drawn on the server as plain HTML, light, without a single script: the note's document (ProseMirror JSON, the same the
-export reads) becomes elements, every text and every attribute escaped. Links keep only the schemes a note allows
+Drawn on the server as plain HTML, light, without a script but the copy buttons' one of a note with a code block
+(NOTES-27, by its nonce, nothing else may run): the note's document (ProseMirror JSON, the same the export reads)
+becomes elements, every text and every attribute escaped. Links keep only the schemes a note allows
 (``schema.LINK_SCHEMES``) and open without telling the target where they came from. Pictures and files of the note go
 through the link itself (``/l/<token>/a/<id>``), and only those the note names today (``allowed``); nothing else of the
 server is named on the page: no id of a note, a folder or an account, only the owner's shown name (AC-12).
@@ -41,6 +42,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "file": "File",
         "picture": "Picture",
         "recording": "Recording",
+        "copyCode": "Copy code",
+        "codeCopied": "Code copied",
+        "copyFailed": "Copying did not work",
     },
     "de": {
         "sharedBy": "Geteilt von {name}",
@@ -57,6 +61,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "file": "Datei",
         "picture": "Bild",
         "recording": "Aufnahme",
+        "copyCode": "Code kopieren",
+        "codeCopied": "Code kopiert",
+        "copyFailed": "Kopieren hat nicht geklappt",
     },
 }
 
@@ -226,7 +233,12 @@ class Writer:
             return f"<blockquote>{self.blocks(children)}</blockquote>"
         if kind == s.CODE_BLOCK:
             text = "".join(_e(child.get("text", "")) for child in children if child.get("type") == s.TEXT)
-            return f"<pre><code>{text}</code></pre>"
+            # "Code kopieren" (NOTES-27): hidden until the page's one script shows it, so that a browser without
+            # scripts shows no button that does nothing.
+            label, done, failed = (_e(self.texts[key]) for key in ("copyCode", "codeCopied", "copyFailed"))
+            return (f'<div class="code"><pre><code>{text}</code></pre><button type="button" class="copy" hidden '
+                    f'aria-label="{label}" title="{label}" data-label="{label}" data-done="{done}" '
+                    f'data-failed="{failed}">{_COPY_ICONS}</button></div>')
         if kind == s.HORIZONTAL_RULE:
             return "<hr>"
         if kind == s.TABLE:
@@ -343,22 +355,80 @@ main.gone{flex:1;width:100%;padding:48px 16px;display:flex;align-items:center;ju
 main.gone div{width:100%;max-width:440px;padding:32px 28px;border-radius:16px;background:#fff;border:1px solid #dcdce4;
  display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 main.gone h1{margin:0;font-size:22px}main.gone p{margin:0;font-size:15px;line-height:1.55;color:#61616f}
-@media print{header,footer{display:none}body{background:#fff}article{padding:0}}
+.code{position:relative}
+.code .copy{position:absolute;top:7px;right:7px;width:28px;height:28px;display:inline-flex;align-items:center;
+ justify-content:center;border:1px solid #c9c9d3;border-radius:7px;background:#fff;color:#61616f;cursor:pointer;
+ opacity:0;transition:opacity .12s}
+.code .copy[hidden]{display:none}
+.code:hover .copy,.code .copy:focus-visible,.code .copy.done,.code .copy.failed{opacity:1}
+.code .copy:focus-visible{outline:2px solid #8a6400;outline-offset:1px}
+.code .copy .i-done,.code .copy.done .i-copy{display:none}.code .copy.done .i-done{display:inline}
+.code .copy.done{color:#8a6400;border-color:#f2c14e}.code .copy.failed{color:#b45309}
+@media (hover:none){.code .copy{opacity:1}}
+@media print{header,footer{display:none}body{background:#fff}article{padding:0}.code .copy{display:none}}
 """
 
+#: The two pictures of the copy button: the copy symbol and the tick (NOTES-27).
+_COPY_ICONS = (
+    '<svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" '
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="9" y="9" width="12" height="12" rx="2"/>'
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+    '</svg><svg class="i-done" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/>'
+    "</svg>"
+)
 
-def policy(nonce: str) -> str:
-    """The page's own policy: no script at all, pictures from here, its one style block (EC-4 of NOTES-10)."""
-    return (f"default-src 'none'; img-src 'self'; style-src 'nonce-{nonce}'; base-uri 'none'; form-action 'none'; "
-            "frame-ancestors 'none'")
+#: The page's only script, there only when the note has a code block (NOTES-27): it shows the copy buttons and copies
+#: a block's text, exactly as it stands; nothing else. It reaches nothing outside the page (``default-src 'none'``).
+_COPY_SCRIPT = (
+    "(function(){function old(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');"
+    "a.style.position='fixed';a.style.left='-9999px';document.body.appendChild(a);a.select();var ok=false;"
+    "try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}"
+    "Array.prototype.forEach.call(document.querySelectorAll('.code .copy'),function(b){var timer=null;b.hidden=false;"
+    "function show(state){b.classList.toggle('done',state==='done');b.classList.toggle('failed',state==='failed');"
+    "var l=state==='done'?b.dataset.done:state==='failed'?b.dataset.failed:b.dataset.label;"
+    "b.setAttribute('aria-label',l);b.title=l}"
+    "function said(ok){show(ok?'done':'failed');clearTimeout(timer);timer=setTimeout(function(){show('idle')},1500)}"
+    "b.addEventListener('click',function(){var t=b.parentNode.querySelector('code').textContent;"
+    "if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){said(true)},"
+    "function(){said(old(t))})}else{said(old(t))}})})})();"
+)
 
 
-def _page(lang: str, title: str, body: str, nonce: str, *, meta: str = "") -> str:
+def policy(nonce: str, *, script: bool = False) -> str:
+    """The page's own policy: pictures from here, its one style block (EC-4 of NOTES-10), and no script, except the
+    copy buttons' one of a note with a code block (``script``, NOTES-27), by its nonce alone."""
+    scripts = f"script-src 'nonce-{nonce}'; " if script else ""
+    return (f"default-src 'none'; img-src 'self'; style-src 'nonce-{nonce}'; {scripts}base-uri 'none'; "
+            "form-action 'none'; frame-ancestors 'none'")
+
+
+def has_code(document: dict[str, Any]) -> bool:
+    """Whether the note has a code block anywhere (then its page carries the copy buttons' script)."""
+    found = False
+
+    def walk(nodes: Any) -> None:
+        nonlocal found
+        for node in nodes if isinstance(nodes, list) else []:
+            if found or not isinstance(node, dict):
+                return
+            if node.get("type") == s.CODE_BLOCK:
+                found = True
+                return
+            walk(node.get("content"))
+
+    walk(document.get("content"))
+    return found
+
+
+def _page(lang: str, title: str, body: str, nonce: str, *, meta: str = "", script: bool = False) -> str:
+    tail = f'<script nonce="{nonce}">{_COPY_SCRIPT}</script>' if script else ""
     return (f'<!doctype html><html lang="{_e(lang)}"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             '<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">'
             f"<title>{_e(title)}</title>{meta}"
-            f'<style nonce="{nonce}">{_STYLE}</style></head><body>{body}</body></html>')
+            f'<style nonce="{nonce}">{_STYLE}</style></head><body>{body}{tail}</body></html>')
 
 
 def _preview_meta(title: str) -> str:
@@ -389,7 +459,7 @@ def note_page(*, lang: str, texts: dict[str, str], title: str, document: dict[st
             f'<a class="pdf" href="{_e(pdf_url)}" rel="nofollow">{_e(texts["pdf"])}</a></header>'
             f'<article><h1>{_e(shown)}</h1>{Writer(texts, file_url).blocks(document.get("content") or [])}</article>'
             f'<footer>{_e(texts["footer"])}</footer>')
-    return _page(lang, f"{shown} · nexnotes", body, nonce, meta=_preview_meta(shown))
+    return _page(lang, f"{shown} · nexnotes", body, nonce, meta=_preview_meta(shown), script=has_code(document))
 
 
 def preview_page(*, lang: str, title: str, nonce: str) -> str:

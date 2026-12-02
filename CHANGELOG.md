@@ -5,6 +5,14 @@ project uses semantic versioning.
 
 ## Unreleased
 
+### Copying code
+
+- Every code block has a faint **Copy code** button at its top right. It shows while the pointer is over the block
+  (always on a touch screen), copies the block's text exactly as it stands and turns into a tick for a moment. It is
+  there in the editor, in notes shared to read, in versions of the history and on the page of a link for guests; never
+  in the PDF or on paper. Code inside a sentence has none. The page of a link for guests now carries one small script,
+  allowed by its nonce, when the note has a code block; any other page stays without a script.
+
 ### AI tools (MCP)
 
 - `read_note` names the note's symbol, color, paper and `etag`.

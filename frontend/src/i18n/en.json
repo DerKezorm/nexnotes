@@ -323,6 +323,11 @@
       "change": "Change symbol",
       "title": "Symbol of the note",
       "remove": "Remove"
+    },
+    "code": {
+      "copy": "Copy code",
+      "copied": "Code copied",
+      "copyFailed": "Copying did not work"
     }
   },
   "errors": {

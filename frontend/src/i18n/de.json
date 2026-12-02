@@ -323,6 +323,11 @@
       "change": "Symbol ändern",
       "title": "Symbol der Notiz",
       "remove": "Entfernen"
+    },
+    "code": {
+      "copy": "Code kopieren",
+      "copied": "Code kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt"
     }
   },
   "errors": {
