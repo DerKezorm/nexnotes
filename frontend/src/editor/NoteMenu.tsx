@@ -21,6 +21,7 @@ import { ShareDialog } from '../shares/ShareDialog'
 import { NOTE_MENU_ITEMS } from './noteParts'
 import { paperOf } from './paper'
 import { PaperPicker } from './PaperPicker'
+import { useShareTerms } from '../shares/terms'
 
 export type NoteMenuOptions = {
   noteId: string
@@ -43,6 +44,7 @@ export type NoteMenuOptions = {
 
 export function useNoteMenu({ noteId, head, sealed, myId, title, onHead, onProblem, onDeleting, onDeleted, onShared }: NoteMenuOptions) {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   const navigate = useNavigate()
   const [dialog, setDialog] = useState<'share' | 'export' | null>(null)
   const mine = Boolean(head && head.owner?.id === myId)
@@ -95,7 +97,7 @@ export function useNoteMenu({ noteId, head, sealed, myId, title, onHead, onProbl
           }}
         >
           <Share2 className="h-4 w-4" aria-hidden />
-          {t('shares.menu')}
+          {terms.shareMenu}
         </button>
       )}
       {!sealed && (

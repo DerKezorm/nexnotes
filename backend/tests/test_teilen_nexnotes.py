@@ -158,6 +158,29 @@ def test_teilen_a_new_share_mails_once_with_a_button_to_the_thing(client, operat
     assert f"/notes/{note['id']}" in caught.queued[1].text and "Linsensuppe" in caught.queued[1].subject
 
 
+def test_teilen_the_mail_of_a_share_is_the_accounts_choice_on_until_switched_off(client, operator) -> None:
+    """teilen 0.1.3, decision 8: My account › Notifications holds the switch (``preferences["share_mail"]``); off, the
+    share holds without a mail; the other choices in ``preferences`` stay."""
+    anna = make_account("anna")
+    with new_client(anna) as her:
+        assert her.get("/api/auth/me").json()["share_mail"] is True
+        assert her.put("/api/me/paper", json={"paper": "lined"}).status_code == 200
+        assert her.put("/api/me/share-mail", json={"on": "no"}).status_code == 422
+        answer = her.put("/api/me/share-mail", json={"on": False})
+        assert answer.status_code == 200 and answer.json()["share_mail"] is False
+        assert answer.json()["paper"] == "lined"
+        assert her.get("/api/auth/me").json()["share_mail"] is False
+        family = make_folder(client, "Familie")
+        with catch_mail() as caught:
+            _put(client, "folder", family, anna.id, "read")
+        assert caught.queued == []
+        assert her.get(f"/api/shared-folders/{family}").status_code == 200
+        assert her.put("/api/me/share-mail", json={"on": True}).json()["share_mail"] is True
+        with catch_mail() as caught:
+            _put(client, "note", new_note(client, title="Linsensuppe")["id"], anna.id, "read")
+        assert [letter.to for letter in caught.queued] == ["anna@example.com"]
+
+
 def test_teilen_the_app_of_before_shares_with_write_and_hears_write(client, operator) -> None:
     anna = make_account("anna")
     device = paired(client)

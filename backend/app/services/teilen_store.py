@@ -68,6 +68,13 @@ def configure() -> None:
     ))
 
 
+def share_mail_of(account: Account) -> bool:
+    """Whether the account wants the mail "X hat Y mit dir geteilt" (teilen 0.1.3, decision 8): on until the person
+    switches it off under My account › Notifications (``preferences["share_mail"]``, only what it chose)."""
+    chosen = account.preferences if isinstance(account.preferences, dict) else {}
+    return chosen.get("share_mail") is not False
+
+
 def level_of(stored: str) -> str:
     """A share's level by the module's names: ``write`` of a database of before is ``edit``."""
     return EDIT if stored in (EDIT, WRITE) else READ
@@ -278,6 +285,10 @@ class TeilenStore:
         return self.base
 
     # --- Mail ---------------------------------------------------------------------------------------------------
+
+    def share_mail(self, account: Any) -> bool:
+        row = self.db.get(Account, account)
+        return True if row is None else share_mail_of(row)
 
     def _post_store(self) -> Any:
         from .post_store import PostStore

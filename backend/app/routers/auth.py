@@ -57,6 +57,7 @@ from ..services import (
     notes_list,
     settings_service,
     storage,
+    teilen_store,
     totp,
     updates,
 )
@@ -545,6 +546,8 @@ def me(account: Account, db: DbSession, request: Request) -> dict[str, Any]:
         "min_password": MIN_PASSWORD,
         # The paper new notes start on (NOTES-3 AC-17): the account's own, not in the operator's list of accounts.
         "paper": notes_service.default_paper(account),
+        # The mail "X hat Y mit dir geteilt" (teilen 0.1.3): on until the account switches it off.
+        "share_mail": teilen_store.share_mail_of(account),
         # How every list of notes looks (rows, cards, compact, tiles; which hints), on every device: `list_style`,
         # `list_hints` (on while any kind shows) and `list_hint_kinds`.
         **{f"list_{key}": value for key, value in notes_list.list_look(account).items()},
@@ -782,6 +785,21 @@ def set_default_paper(payload: PaperDefaultIn, account: Account, db: DbSession, 
     paper = notes_service.check_paper(payload.paper)
     preferences = dict(row.preferences) if isinstance(row.preferences, dict) else {}
     preferences["paper"] = paper
+    row.preferences = preferences
+    db.commit()
+    return me(row, db, request)
+
+
+class ShareMailIn(BaseModel):
+    on: StrictBool
+
+
+@router.put("/me/share-mail", summary="Whether the own account gets a mail when somebody shares with it")
+def set_share_mail(payload: ShareMailIn, account: Account, db: DbSession, request: Request) -> dict[str, Any]:
+    row = db.get(AccountRow, account.id)
+    assert row is not None
+    preferences = dict(row.preferences) if isinstance(row.preferences, dict) else {}
+    preferences["share_mail"] = payload.on
     row.preferences = preferences
     db.commit()
     return me(row, db, request)

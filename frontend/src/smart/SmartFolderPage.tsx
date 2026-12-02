@@ -31,6 +31,7 @@ import { asksAttachments, asksSharedWithMe, describe, smartName } from './condit
 import { useFolderName } from './folderName'
 import { SmartDeleteDialog, SmartMark } from './SmartMenu'
 import { useSmartFolders } from './store'
+import { useShareTerms } from '../shares/terms'
 
 /** The conditions as sentences, joined by "and" or "or" (the empty state, EC-2). */
 export function ConditionList({ folder }: { folder: SmartFolder }) {
@@ -89,6 +90,7 @@ function BrokenNote({ broken, folderId }: { broken: Broken[]; folderId: string }
 
 export function SmartFolderPage() {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const padding = useListPadding()
@@ -153,7 +155,7 @@ export function SmartFolderPage() {
       {folder && asksSharedWithMe(folder) && (
         <Link to="/shared" className="nn-btn nn-btn-ghost h-8 gap-1.5 px-2.5 text-[13px] font-normal" data-testid="smart-shared-page">
           <Users aria-hidden className="h-3.5 w-3.5" />
-          {t('smart.sharedPage')}
+          {terms.sharedWithMe}
         </Link>
       )}
       <button

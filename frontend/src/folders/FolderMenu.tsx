@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Menu } from '../components/Menu'
 import type { Folder } from './api'
+import { useShareTerms } from '../shares/terms'
 
 export type MenuAction = 'newSubfolder' | 'rename' | 'style' | 'move' | 'share' | 'notify' | 'export' | 'trash'
 
@@ -42,6 +43,7 @@ export function FolderMenu({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   return (
     <Menu anchor={anchor} onClose={onClose} label={t('folders.menu.label', { name: folder.name })} align="start" width={WIDTH} testId="folder-menu">
       {ENTRIES.map((entry) => {
@@ -65,7 +67,7 @@ export function FolderMenu({
           >
             <span className="flex items-center gap-2.5">
               <Icon aria-hidden className="h-4 w-4" strokeWidth={1.8} />
-              {t(`folders.menu.${entry.key}`)}
+              {entry.key === 'share' ? terms.shareMenu : t(`folders.menu.${entry.key}`)}
             </span>
             {entry.later && <span className="text-[11px] text-mist-500">{t(entry.later)}</span>}
           </button>

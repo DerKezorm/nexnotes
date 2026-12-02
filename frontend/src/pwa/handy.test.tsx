@@ -28,6 +28,7 @@ import { SmartEditor } from '../smart/SmartEditor'
 import { SmartFolderPage } from '../smart/SmartFolderPage'
 import { SmartSection } from '../smart/SmartSection'
 import { TagPage } from '../tags/TagPage'
+import { SHARE_TEXTS } from '../vendor/nexteilen'
 
 vi.mock('../editor/NoteEditor', () => ({ NoteEditor: ({ noteId }: { noteId: string }) => <p data-testid="editor">{noteId}</p> }))
 
@@ -225,7 +226,7 @@ describe('NOTES-23 AC-1 on a phone one view after the other', () => {
     expect(find('sidebar-all')?.getAttribute('href')).toBe('/')
     // What others shared is a fixed place again (23.11.2026): its tile leads to the page.
     expect(find('sidebar-shared')?.getAttribute('href')).toBe('/shared')
-    expect(find('sidebar-shared')!.textContent).toContain(t('shares.page.title'))
+    expect(find('sidebar-shared')!.textContent).toContain(SHARE_TEXTS[i18n.language === 'de' ? 'de' : 'en'].terms.sharedWithMe)
     expect(page.textContent).toContain('Haushalt')
     // "New note" large at the bottom right.
     const fab = page.querySelector<HTMLButtonElement>(`button[aria-label="${t('folders.page.newNote', { name: t('folders.inbox.name') })}"]`)

@@ -16,8 +16,8 @@ Notizen und ganze Ordner teilst du mit anderen Konten auf diesem Server. Über d
 ## Gut zu wissen
 
 - Geteiltes bleibt deins. Nur du entscheidest, wer es sieht; andere können es nicht weiterteilen.
-- Unter **„Hat Zugriff“** änderst du das Recht einer Person oder nimmst die Freigabe zurück.
-- Wer neu dazukommt, bekommt eine Mail mit einem Knopf, der direkt zur Notiz oder zum Ordner führt.
+- Unter **„Hat Zugriff“** änderst du das Recht einer Person oder entfernst sie.
+- Wer neu dazukommt, bekommt eine Mail mit einem Knopf, der direkt zur Notiz oder zum Ordner führt, außer er hat sie unter Einstellungen › Mein Konto › Benachrichtigungen abgeschaltet.
 - Ein geteilter Ordner teilt alles darin, auch Notizen, die später dazukommen.
 - Was andere mit dir teilen, findest du unter der Kachel **„Mit mir geteilt“** oben in der Seitenleiste.
 - Gibt es die Person noch nicht auf dem Server, legt der Betreiber ihr Konto unter Einstellungen › Server › Konten an.

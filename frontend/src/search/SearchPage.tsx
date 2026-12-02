@@ -11,8 +11,9 @@
  *   pages are loaded; the pages further down stay as they came.
  * - A search the server refuses (no tag in the tag filter, too many words, a phrase too long) says why.
  * - Keys: arrow down from the field into the list, Enter opens the first hit, Escape empties the field and then leaves.
+ *   The field is the kit's `SearchField` (ui 1.5.0): its X and Escape empty it, the count stands at its end.
  */
-import { Search, SearchX } from 'lucide-react'
+import { SearchX } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -21,6 +22,7 @@ import { ApiError } from '../api/client'
 import { problemText } from '../lib/errors'
 import { useListPadding, useListTitle } from '../notes/listPlace'
 import { PhoneListWays } from '../pwa/phone'
+import { SearchField } from '../vendor/nexui'
 import { PAGE, searchApi, type Hit } from './api'
 import { askable, hasFilters, readConditions, toQuery, withoutFilters, writeConditions, type SearchConditions } from './conditions'
 import { Filters } from './Filters'
@@ -194,10 +196,10 @@ export function SearchPage() {
         event.preventDefault()
         first.click()
       }
-    } else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape' && !conditions.q) {
+      // With words the field's own Escape empties it (ui SearchField); an empty field leaves the search.
       event.preventDefault()
-      if (conditions.q) change({ ...conditions, q: '' })
-      else leave()
+      leave()
     }
   }
 
@@ -209,28 +211,27 @@ export function SearchPage() {
     <div className={'flex min-h-full flex-col gap-3.5 ' + padding} data-testid="search-page">
       <PhoneListWays />
       <div className="flex max-w-[880px] items-center gap-2.5">
-        <label className="flex h-11 flex-1 items-center gap-2.5 rounded-xl border border-edge bg-ink-850 px-3.5 focus-within:border-accent-500 focus-within:shadow-[0_0_0_3px_rgb(242_193_78/0.30)] md:h-12">
-          <Search className="h-[18px] w-[18px] shrink-0 text-mist-500" strokeWidth={2} aria-hidden />
-          <input
-            ref={field}
-            type="search"
+        <div className="min-w-0 flex-1">
+          <SearchField
+            inputRef={field}
             autoFocus
             value={conditions.q}
             maxLength={500}
-            onChange={(event) => change({ ...conditions, q: event.target.value })}
+            onValue={(q) => change({ ...conditions, q })}
             onKeyDown={onFieldKey}
+            label={t('search.field')}
             placeholder={t('search.placeholder')}
-            aria-label={t('search.field')}
             enterKeyHint="search"
-            className="min-w-0 flex-1 bg-transparent text-base text-mist-100 outline-none placeholder:text-mist-600 md:text-[17px] [&::-webkit-search-cancel-button]:hidden"
-            data-testid="search-field"
+            testId="search-field"
+            end={
+              current && (
+                <span className="hidden shrink-0 text-[12.5px] text-mist-500 md:inline" data-testid="search-count" aria-live="polite">
+                  {t('search.count', { count: current.total })}
+                </span>
+              )
+            }
           />
-          {current && (
-            <span className="hidden shrink-0 text-[12.5px] text-mist-500 md:inline" data-testid="search-count" aria-live="polite">
-              {t('search.count', { count: current.total })}
-            </span>
-          )}
-        </label>
+        </div>
         <button type="button" className="h-11 px-1 text-base text-accent-400 md:hidden" onClick={leave} data-testid="search-done">
           {t('search.done')}
         </button>

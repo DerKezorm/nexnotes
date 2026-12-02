@@ -584,7 +584,7 @@ describe('NOTES-7 smart folders', () => {
     smart = [...smart, { id: 'p3', name: 'Von anderen', preset: '', icon: 'people', color: '', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }], position: 2 }]
     await render('/smart/p3')
     expect($('smart-shared-page')!.getAttribute('href')).toBe('/shared')
-    expect($('smart-shared-page')!.textContent).toBe('Freigaben verwalten')
+    expect($('smart-shared-page')!.textContent).toBe('Mit mir geteilt')
     expect(await viewEntry('list-mode-gallery')).toBeNull()
   })
 

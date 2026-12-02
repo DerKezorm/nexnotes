@@ -4,12 +4,12 @@
  * to the first and last, Enter in the search takes the only match. The chosen one stays marked, also when the search
  * hides it.
  */
-import { Search } from 'lucide-react'
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { findSymbols } from '../lib/symbolLook'
 import { SYMBOL_GROUPS, type SymbolEntry } from '../lib/symbols'
+import { SearchField } from '../vendor/nexui'
 
 export function SymbolPicker({ value, onChange, color }: { value: string; onChange: (name: string) => void; color?: string }) {
   const { t } = useTranslation()
@@ -78,12 +78,10 @@ export function SymbolPicker({ value, onChange, color }: { value: string; onChan
 
   return (
     <div>
-      <label className="relative mb-2 block">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-mist-500" aria-hidden />
-        <input
-          type="search"
+      <div className="mb-2">
+        <SearchField
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onValue={setQuery}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
               // Enter takes the only match instead of sending the form.
@@ -91,12 +89,10 @@ export function SymbolPicker({ value, onChange, color }: { value: string; onChan
               if (found.length === 1) onChange(found[0].name)
             }
           }}
-          placeholder={t('symbols.search')}
-          aria-label={t('symbols.search')}
-          className="nn-field pl-8"
-          data-testid="symbol-search"
+          label={t('symbols.search')}
+          testId="symbol-search"
         />
-      </label>
+      </div>
       <div ref={grid} className="nn-scroll h-60 overflow-y-auto p-1.5" role="radiogroup" aria-label={t('folders.style.icon')} onKeyDown={move} data-testid="symbol-grid">
         {searching ? (
           found.length > 0 ? (

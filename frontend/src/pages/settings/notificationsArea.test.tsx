@@ -2,13 +2,17 @@
 /**
  * Mein Konto › Benachrichtigungen (plan "Einstellungen", E57): nexnotes notifies through the bell of shared notes, so
  * the area has the kit's "Auf welchem Weg" with this browser (off and on, a test notification), the account's
- * browsers (this one marked, another one removed on the server), and the iPhone and iPad under Verbindungen; no mail.
+ * browsers (this one marked, another one removed on the server), and the iPhone and iPad under Verbindungen; no mail
+ * there. After them the card "Teilen" with the one mail nexnotes sends a person, when somebody shares with it (the
+ * module teilen's `ShareMailRow`, 0.1.3: on until switched off).
  */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import i18n from '../../i18n'
+import { AuthProvider } from '../../state/auth'
+import { NexuiLanguage } from '../../vendor/nexui'
 
 const state = vi.hoisted(() => ({ here: 'on' as string, stopped: 0 }))
 vi.mock('../../notify/browser', () => ({
@@ -112,5 +116,62 @@ describe('the area Benachrichtigungen (E57)', () => {
     await show()
     expect(find('notify-probe')).toBeNull()
     expect(find('notify-browser-on')).not.toBeNull()
+  })
+
+  it('has the switch of the mail when somebody shares, on from the start, saved for the account at once', async () => {
+    const me = { id: 3, name: 'anna', display_name: 'Anna', role: 'member', sign_in: 'password', email: 'anna@example.com', language: '', two_factor: false, mail: true }
+    const sent: unknown[] = []
+    let chosen: boolean | undefined
+    const inner = vi.mocked(fetch)
+    vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit = {}) => {
+      const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      if (path === '/api/setup') return json({ needs_setup: false, signed_in: true })
+      if (path === '/api/auth/me') return json(chosen === undefined ? me : { ...me, share_mail: chosen })
+      if (path === '/api/me/share-mail') {
+        const body = JSON.parse(String(init.body)) as { on: boolean }
+        sent.push(body)
+        chosen = body.on
+        return json({ ...me, share_mail: chosen })
+      }
+      return inner(path, init)
+    }))
+    await act(async () =>
+      root.render(
+        <AuthProvider>
+          <NexuiLanguage language="de">
+            <NotificationsArea />
+          </NexuiLanguage>
+        </AuthProvider>,
+      ),
+    )
+    for (let i = 0; i < 8; i++) await act(async () => undefined)
+    const card = box.querySelector<HTMLElement>('[data-card="sharing"]')!
+    expect(card.textContent).toContain('Teilen')
+    const check = find('share-mail') as HTMLInputElement
+    // A server of before says nothing: on.
+    expect(check.checked).toBe(true)
+    expect(card.textContent).toContain('Wenn jemand etwas mit dir teilt')
+    await act(async () => check.click())
+    await act(async () => undefined)
+    expect(sent).toEqual([{ on: false }])
+    expect((find('share-mail') as HTMLInputElement).checked).toBe(false)
+    await act(async () => find('share-mail')!.click())
+    await act(async () => undefined)
+    expect(sent).toEqual([{ on: false }, { on: true }])
+    expect((find('share-mail') as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('says why no mail comes while the server has no mail server', async () => {
+    const me = { id: 3, name: 'anna', display_name: 'Anna', role: 'member', sign_in: 'password', email: 'anna@example.com', language: '', two_factor: false, mail: false }
+    const inner = vi.mocked(fetch)
+    vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit = {}) => {
+      const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      if (path === '/api/setup') return json({ needs_setup: false, signed_in: true })
+      if (path === '/api/auth/me') return json(me)
+      return inner(path, init)
+    }))
+    await act(async () => root.render(<AuthProvider><NotificationsArea /></AuthProvider>))
+    for (let i = 0; i < 8; i++) await act(async () => undefined)
+    expect(box.querySelector('[data-card="sharing"]')?.textContent).toContain('noch kein Mailserver')
   })
 })

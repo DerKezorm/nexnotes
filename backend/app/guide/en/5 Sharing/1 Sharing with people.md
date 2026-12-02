@@ -16,8 +16,8 @@ Share notes and whole folders with other accounts on this server. In the menu of
 ## Good to know
 
 - What you share stays yours. Only you decide who sees it; others cannot share it further.
-- Under **"Has access"** you change a person's right or take the share back.
-- Somebody new gets a mail with a button that leads straight to the note or folder.
+- Under **"Has access"** you change a person's right or remove them.
+- Somebody new gets a mail with a button that leads straight to the note or folder, unless they switched it off under Settings › My account › Notifications.
 - A shared folder shares everything in it, including notes added later.
 - What others share with you is behind the tile **"Shared with me"** at the top of the sidebar.
 - If the person is not on the server yet, the operator makes their account under Settings › Server › Accounts.

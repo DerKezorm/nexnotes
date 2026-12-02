@@ -17,6 +17,7 @@ import { FolderPage } from '../../folders/pages'
 import { forgetFolders } from '../../folders/store'
 import i18n from '../../i18n'
 import { accountChanged } from '../../state/account'
+import { SHARE_TEXTS } from '../../vendor/nexteilen'
 import { NoteList } from '../NoteList'
 import { DEFAULT_VIEW, type ListItem, type ListStyle, type ListView } from './api'
 import { forgetCollapsed } from './collapsed'
@@ -380,7 +381,8 @@ describe('NOTES-6 list and tiles', () => {
     await click(byText('Actions for “Geschenkideen”'))
     const menu = document.querySelector<HTMLElement>('[data-testid="note-item-menu"]')!
     const words = [...menu.querySelectorAll('[role="menuitem"]')].map((entry) => entry.textContent?.trim())
-    const tr = (key: string) => i18n.t(key)
+    // "Share …" is the module teilen's word (terms.shareMenu, 0.1.3), the rest nexnotes' own.
+    const tr = (key: string) => (key === 'shares.menu' ? SHARE_TEXTS[i18n.language === 'de' ? 'de' : 'en'].terms.shareMenu : i18n.t(key))
     const at = (word: string) => words.indexOf(word)
     for (const key of ['shares.menu', 'editor.duplicate', 'export.menu', 'history.menu', 'editor.delete']) expect(words, key).toContain(tr(key))
     // In the order of the note menu, after pinning and the tabs.

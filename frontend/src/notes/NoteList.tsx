@@ -48,6 +48,7 @@ import { useTouch } from './list/useTouch'
 import { viewSummary } from './list/summary'
 import { ViewMenu } from './list/ViewMenu'
 import { Window } from './list/Window'
+import { useShareTerms } from '../shares/terms'
 
 export type NoteListProps = {
   /** Only the notes of this folder; all notes (own and shared) when left out. */
@@ -105,6 +106,7 @@ export function NoteList({ folderId, selectedId: chosenId, onOpen, hrefFor, head
   const location = useLocation()
   const selectedId = chosenId ?? noteOf(location.pathname, location.search) ?? undefined
   const { t, i18n } = useTranslation()
+  const sharedWithMe = useShareTerms().sharedWithMe
   const lang = i18n.language
   const navigate = useNavigate()
   const tree = useFolders()
@@ -133,12 +135,12 @@ export function NoteList({ folderId, selectedId: chosenId, onOpen, hrefFor, head
   const folderOf = useCallback(
     (item: ListItem): RowFolder | null => {
       if (!all) return null
-      if (item.owner) return { name: t('noteList.sharedFolder'), color: 'var(--color-mist-500)' }
+      if (item.owner) return { name: sharedWithMe, color: 'var(--color-mist-500)' }
       if (tree.inbox?.id === item.folder_id) return { name: t('notes.inbox'), color: 'var(--color-mist-500)' }
       const folder = tree.byId.get(item.folder_id)
       return folder ? { name: folder.name, color: colorOf(folder.color) } : { name: '', color: 'var(--color-ink-600)' }
     },
-    [all, t, tree],
+    [all, sharedWithMe, t, tree],
   )
 
   const opener = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {

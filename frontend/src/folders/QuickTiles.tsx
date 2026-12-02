@@ -17,6 +17,7 @@ import { draggedNow, droppedFrom, endDrag } from './actions'
 import { accepts, drop } from './drop'
 import { useFolders } from './store'
 import { TILE_COLORS, TITLE_CHECK_COLORS } from './tileColors'
+import { useShareTerms } from '../shares/terms'
 
 type TileProps = {
   to: string
@@ -74,6 +75,7 @@ function Tile({ to, shows, testId, title, count, label, Icon, colors, onNavigate
 
 export function QuickTiles({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   const tree = useFolders()
   const [over, setOver] = useState(false)
   const inbox = tree.inbox
@@ -133,9 +135,9 @@ export function QuickTiles({ onNavigate }: { onNavigate?: () => void }) {
         to="/shared"
         shows={(path) => path === '/shared' || path.startsWith('/shared/')}
         testId="sidebar-shared"
-        title={t('shares.page.title')}
+        title={terms.sharedWithMe}
         count={places ? places.shared : null}
-        label={label(t('shares.page.title'), places ? places.shared : null)}
+        label={label(terms.sharedWithMe, places ? places.shared : null)}
         Icon={Users}
         colors={TILE_COLORS.shared}
         onNavigate={onNavigate}

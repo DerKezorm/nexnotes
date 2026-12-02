@@ -430,7 +430,7 @@
     "link_expiry_too_late": "Wähle ein früheres Datum.",
     "person_not_found": "Diese Person ist kein Mitglied dieses Servers.",
     "share_inbox": "Den Eingang kannst du nicht teilen.",
-    "share_links_off": "Links zum Lesen hat der Betreiber abgeschaltet.",
+    "share_links_off": "Links für Gäste hat der Betreiber abgeschaltet.",
     "share_locked": "Eine gesperrte Notiz lässt sich nicht teilen.",
     "share_self": "Mit dir selbst kannst du nicht teilen.",
     "vault_missing": "Es gibt noch keinen Tresor. Er entsteht beim ersten Sperren einer Notiz.",
@@ -543,7 +543,6 @@
       "rename": "Umbenennen",
       "style": "Symbol und Farbe …",
       "move": "Verschieben …",
-      "share": "Teilen …",
       "notify": "Mitteilungen …",
       "export": "Exportieren",
       "exportLater": "kommt mit dem Export",
@@ -767,7 +766,6 @@
     "pinned": "angeheftet",
     "shared": "geteilt",
     "sharedCount": "geteilt mit {{count}}",
-    "sharedFolder": "Mit mir geteilt",
     "sharedFrom": "von {{name}}",
     "sharedWith": "geteilt mit {{name}}",
     "sort": {
@@ -923,8 +921,6 @@
       "own": "Titel stehen nur bei deinen eigenen Notizen.",
       "remove": "Weg: {{titles}}"
     },
-    "shareLinks": "Teilen per Link",
-    "shareLinksHint": "Mitglieder dürfen Lese-Links für Personen ohne Konto anlegen.",
     "trash": "Papierkorb leeren nach",
     "untitled": "Ohne Titel",
     "uploadMax": "Größte Datei je Anhang (MB)",
@@ -961,7 +957,9 @@
     "notifications": {
       "ways": "Mitteilungen kommen, wenn andere eine geteilte Notiz ändern, an der du die Glocke eingeschaltet hast. Welche Notizen und Ordner melden, stellst du an ihrer Glocke ein.",
       "probeSent": "Probemeldung geschickt. Sie erscheint gleich in diesem Browser.",
-      "since": "seit {{when}}"
+      "since": "seit {{when}}",
+      "shareMailNoServer": "Auf diesem Server ist noch kein Mailserver eingerichtet; bis dahin kommt keine Mail.",
+      "shareMailNoAddress": "Dein Konto hat keine Mail-Adresse; trag sie unter Profil ein, dann kommt die Mail."
     }
   },
   "setup": {
@@ -1483,7 +1481,6 @@
     "picture": "Seite des Anhangs"
   },
   "shares": {
-    "menu": "Teilen …",
     "level": {
       "read": "lesen",
       "edit": "bearbeiten"
@@ -1493,9 +1490,6 @@
       "revoke": "Link widerrufen"
     },
     "links": {
-      "title": "Links zum Lesen",
-      "text": "Links, mit denen jemand ohne Konto eine deiner Notizen lesen kann.",
-      "none": "Du hast keine Links zum Lesen.",
       "expired": "abgelaufen am {{date}}",
       "untilRevoked": "gilt, bis du ihn widerrufst"
     },
@@ -1508,16 +1502,13 @@
     "ownerGone": "„{{title}}“ ist nicht mehr da: das Konto von {{name}} wurde gelöscht.",
     "nowRead": "{{name}} hat dein Recht geändert: du kannst diese Notiz jetzt nur noch lesen.",
     "page": {
-      "title": "Mit mir geteilt",
-      "text": "Notizen und Ordner, die andere dir freigegeben haben. Sie gehören weiter ihnen.",
+      "text": "Notizen und Ordner, die andere mit dir teilen. Sie gehören weiter ihnen.",
       "from": "von {{name}}",
       "folder_one": "Ordner · {{count}} Notiz",
       "folder_other": "Ordner · {{count}} Notizen",
       "note": "Notiz",
       "changed": "geändert {{date}}",
-      "leave": "Verlassen",
       "dismiss": "Ausblenden",
-      "empty": "Noch hat niemand etwas mit dir geteilt.",
       "back": "Zurück zu „Mit mir geteilt“"
     },
     "move": {
@@ -1758,7 +1749,6 @@
       "unnamed": "ohne Namen",
       "gone": "Gelöscht: {{name}}"
     },
-    "sharedPage": "Freigaben verwalten",
     "menu": "Aktionen für „{{name}}“",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",

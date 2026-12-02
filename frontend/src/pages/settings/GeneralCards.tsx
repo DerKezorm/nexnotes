@@ -14,6 +14,7 @@ import type { Fetcher } from '../../vendor/nexsprachen/sprachen'
 import { Button, Card, CheckboxRow, Field, Segment, SelectField } from '../../vendor/nexui'
 import { Outcome } from './Outcome'
 import type { Server } from './ServerCards'
+import { useShareTerms } from '../../shares/terms'
 
 /** The limits (NOTES-1 AC-6): the largest attachment, how long the history and the trash keep things. */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -115,12 +116,13 @@ export function LimitsCard({ server }: { server: Server }) {
  */
 export function FeaturesCard({ server }: { server: Server }) {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   const s = server.settings
   if (!s) return null
   return (
     <Card id="features" icon="SlidersHorizontal" title={t('server.features')} subtitle={t('server.featuresHint')}>
       <CheckboxRow label={t('server.linkPreviews')} hint={t('server.linkPreviewsHint')} checked={s.link_previews} onChange={(link_previews) => void server.save({ link_previews })} testId="feature-link-previews" />
-      <CheckboxRow label={t('server.shareLinks')} hint={t('server.shareLinksHint')} checked={s.share_links} onChange={(share_links) => void server.save({ share_links })} testId="feature-share-links" />
+      <CheckboxRow label={terms.guestLinksAllowed} hint={terms.guestLinksAllowedHint} checked={s.share_links} onChange={(share_links) => void server.save({ share_links })} testId="feature-share-links" />
       <Outcome problem={server.problem} />
     </Card>
   )

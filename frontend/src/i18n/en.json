@@ -430,7 +430,7 @@
     "link_expiry_too_late": "Choose an earlier date.",
     "person_not_found": "This person is not a member of this server.",
     "share_inbox": "The inbox cannot be shared.",
-    "share_links_off": "The operator switched read links off.",
+    "share_links_off": "The operator switched links for guests off.",
     "share_locked": "A locked note cannot be shared.",
     "share_self": "You cannot share with yourself.",
     "vault_missing": "There is no vault yet. It comes with the first note you lock.",
@@ -543,7 +543,6 @@
       "rename": "Rename",
       "style": "Symbol and color …",
       "move": "Move …",
-      "share": "Share …",
       "notify": "Notifications …",
       "export": "Export",
       "exportLater": "comes with export",
@@ -767,7 +766,6 @@
     "pinned": "pinned",
     "shared": "shared",
     "sharedCount": "shared with {{count}}",
-    "sharedFolder": "Shared with me",
     "sharedFrom": "from {{name}}",
     "sharedWith": "shared with {{name}}",
     "sort": {
@@ -923,8 +921,6 @@
       "own": "Titles are named only for your own notes.",
       "remove": "Removed: {{titles}}"
     },
-    "shareLinks": "Sharing by link",
-    "shareLinksHint": "Members may make read links for people without an account.",
     "trash": "Empty the trash after",
     "untitled": "Untitled",
     "uploadMax": "Largest file per attachment (MB)",
@@ -961,7 +957,9 @@
     "notifications": {
       "ways": "Notifications come when others change a shared note whose bell you switched on. Which notes and folders notify, you set at their bell.",
       "probeSent": "Test notification sent. It shows in this browser in a moment.",
-      "since": "since {{when}}"
+      "since": "since {{when}}",
+      "shareMailNoServer": "This server has no mail server yet; until it has one, no mail goes out.",
+      "shareMailNoAddress": "Your account has no mail address; add it under Profile and the mail will come."
     }
   },
   "setup": {
@@ -1483,7 +1481,6 @@
     "picture": "Page of the attachment"
   },
   "shares": {
-    "menu": "Share …",
     "level": {
       "read": "read",
       "edit": "edit"
@@ -1493,9 +1490,6 @@
       "revoke": "Revoke link"
     },
     "links": {
-      "title": "Read links",
-      "text": "Links that let somebody without an account read one of your notes.",
-      "none": "You have no read links.",
       "expired": "expired on {{date}}",
       "untilRevoked": "until you revoke it"
     },
@@ -1508,16 +1502,13 @@
     "ownerGone": "“{{title}}” is not here any more: the account of {{name}} was deleted.",
     "nowRead": "{{name}} changed your right: you can only read this note now.",
     "page": {
-      "title": "Shared with me",
       "text": "Notes and folders others shared with you. They stay theirs.",
       "from": "from {{name}}",
       "folder_one": "Folder · {{count}} note",
       "folder_other": "Folder · {{count}} notes",
       "note": "Note",
       "changed": "changed {{date}}",
-      "leave": "Leave",
       "dismiss": "Dismiss",
-      "empty": "Nobody has shared anything with you yet.",
       "back": "Back to “Shared with me”"
     },
     "move": {
@@ -1758,7 +1749,6 @@
       "unnamed": "without a name",
       "gone": "Deleted: {{name}}"
     },
-    "sharedPage": "Manage shares",
     "menu": "Actions for “{{name}}”",
     "moveUp": "Move up",
     "moveDown": "Move down",

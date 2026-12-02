@@ -266,7 +266,7 @@ describe('every card in its area (NOTES-2 AC-9)', () => {
     ['profile', ['profile', 'sign-out']],
     ['security', ['security']],
     ['appearance', ['appearance', 'paper', 'lists', 'guide']],
-    ['notifications', ['notify-ways']],
+    ['notifications', ['notify-ways', 'sharing']],
     ['general', ['limits', 'features', 'languages']],
     ['server-connections', ['nex-apps', 'interfaces']],
     // The points of "Ready for the internet?" are boxes of their own in its card (here one, `ready-address`).
@@ -282,7 +282,7 @@ describe('every card in its area (NOTES-2 AC-9)', () => {
 
   it.each([
     ['appearance', ['appearance', 'paper', 'lists', 'guide']],
-    ['notifications', ['notify-ways']],
+    ['notifications', ['notify-ways', 'sharing']],
     ['general', ['limits', 'features', 'languages']],
     ['server-connections', ['nex-apps', 'interfaces']],
     ['sign-in', ['sign-in-ready', 'sign-in', 'sign-in-providers', 'sign-in-authentik']],

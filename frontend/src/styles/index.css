@@ -321,7 +321,8 @@
  * A finger's size on a phone and a tablet (NOTES-23 AC-7): every button, link and field is at least 44 px to tap. In
  * `:where()`, so the rule weighs nothing beside the classes of an element and only lifts what is smaller; the text of
  * a note keeps its lines, and a link inside a line of text stays in it (an inline box takes no height). A checkbox of a
- * checklist keeps its look and gets an invisible area around it instead.
+ * checklist keeps its look and gets an invisible area around it instead. The kit's search field (ui 1.5.0) grows as a
+ * whole, so its field and its X fit inside its border.
  */
 @media (max-width: 767px), (pointer: coarse) {
   :where(
@@ -337,7 +338,8 @@
       [role='tab'],
       [role='radio'],
       [role='option'],
-      summary
+      summary,
+      [data-part='search-field']
     ):not(.ProseMirror *) {
     min-height: 44px;
   }

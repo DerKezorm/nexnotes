@@ -59,8 +59,9 @@ view at a time and installs from the browser as an app.*
   to leaf through, videos that play in the note, a gallery of every attachment. **Text recognition** (Tesseract, nine
   languages in the image) reads photos, scans and PDFs in the background. Sketches and voice recordings made in the
   iPhone and iPad app show in the browser, the recording with its text running along.
-- **Sharing** a note or a folder with other accounts, to read or to write, and **read links** for people without an
-  account, each with a last day, revocable at once.
+- **Sharing** a note or a folder with other accounts, to read or to edit, and **links for guests** for people without
+  an account, valid until revoked or until a day of your choice; a mail tells whom you share with (each account can
+  switch it off).
 - **Notifications** for a shared note or folder: who changed what, bundled once nobody has written for two minutes,
   in every browser that allowed them (Web Push) and in the iOS app.
 - **The vault** for secrets: a locked note is encrypted on the device before it leaves it (end to end). Neither the
@@ -85,7 +86,7 @@ view at a time and installs from the browser as an app.*
   any number of OpenID Connect providers side by side.
 - **For the operator**: backups at a time of day of your choice, to download, upload and restore; a log in four
   levels; a page that says what nexnotes takes on the disk; a check whether the server is ready for the internet;
-  switches for read links, link previews, the API, MCP, connections with other nex apps and password sign-in.
+  switches for links for guests, link previews, the API, MCP, connections with other nex apps and password sign-in.
 - **Languages**: English and German, plus languages of your own as JSON files.
 
 An iPhone and iPad app for nexnotes is coming to the App Store.
@@ -158,7 +159,7 @@ Put nexnotes behind a reverse proxy with TLS before you use it from anywhere but
       NEXNOTES_TRUSTED_PROXIES: 172.16.0.0/12
 ```
 
-- `NEXNOTES_PUBLIC_URL` is the address people use. Invitation links, read links and the redirect address of the
+- `NEXNOTES_PUBLIC_URL` is the address people use. Invitation links, links for guests and the redirect address of the
   sign-in providers carry it. It can also be set in the settings; the setting there wins.
 - `NEXNOTES_TRUSTED_PROXIES` names the proxy (addresses or networks, comma separated). Only from there does nexnotes
   believe `X-Forwarded-For` and `X-Forwarded-Proto`. Without it every sign-in seems to come from the proxy, so the

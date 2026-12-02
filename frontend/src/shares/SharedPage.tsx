@@ -22,9 +22,11 @@ import { FolderBell } from '../notify/NotifyBell'
 import { PhoneListWays } from '../pwa/phone'
 import { sharesApi, sharesChanged, type SharedFolder, type ShareNotice, type WithMeItem } from './api'
 import { noticeText, useWithMe } from './withMe'
+import { useShareTerms } from './terms'
 
 function Row({ item, onLeave }: { item: WithMeItem; onLeave: () => void }) {
   const { t, i18n } = useTranslation()
+  const terms = useShareTerms()
   const folder = item.kind === 'folder'
   const meta = [
     folder ? t('shares.page.folder', { count: item.notes ?? 0 }) : t('shares.page.note'),
@@ -47,7 +49,7 @@ function Row({ item, onLeave }: { item: WithMeItem; onLeave: () => void }) {
         {t(`shares.level.${item.level}`)}
       </span>
       <button type="button" className="nn-btn nn-btn-ghost h-[34px]" onClick={onLeave} data-testid="shared-leave">
-        {t('shares.page.leave')}
+        {terms.leave}
       </button>
     </div>
   )
@@ -55,8 +57,9 @@ function Row({ item, onLeave }: { item: WithMeItem; onLeave: () => void }) {
 
 export function SharedPage() {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   const padding = useListPadding()
-  useListTitle(t('shares.page.title'))
+  useListTitle(terms.sharedWithMe)
   const { data, problem, reload } = useWithMe()
   const [trouble, setTrouble] = useState('')
 
@@ -80,7 +83,7 @@ export function SharedPage() {
     <div className={'flex min-h-full flex-col gap-4 ' + padding} data-testid="shared-page">
       <PhoneListWays />
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">{t('shares.page.title')}</h1>
+        <h1 className="text-2xl font-bold">{terms.sharedWithMe}</h1>
         <p className="text-[13.5px] text-mist-400">{t('shares.page.text')}</p>
       </div>
       <Problem text={problem || trouble} />
@@ -94,7 +97,7 @@ export function SharedPage() {
       ))}
       {data && data.groups.length === 0 && (
         <p className="text-sm text-mist-500" data-testid="shared-empty">
-          {t('shares.page.empty')}
+          {terms.sharedWithMeNone}
         </p>
       )}
       {data?.groups.map((group) => (
@@ -115,11 +118,12 @@ export function SharedPage() {
 /** A folder somebody shared (or one below it): its name, whose it is, the right, its folders and its notes. */
 export function SharedFolderPage() {
   const { t } = useTranslation()
+  const terms = useShareTerms()
   const id = useParams().id ?? ''
   const padding = useListPadding()
   const [folder, setFolder] = useState<SharedFolder | null>(null)
   const [problem, setProblem] = useState('')
-  useListTitle(folder?.name ?? t('shares.page.title'))
+  useListTitle(folder?.name ?? terms.sharedWithMe)
   useEffect(() => {
     setFolder(null)
     sharesApi.folder(id).then(
@@ -144,9 +148,9 @@ export function SharedFolderPage() {
   // The head every list has: "Mit mir geteilt" as the path, the folder's name and count, whose it is and the right,
   // the bell; its folders between the head and the notes.
   const crumb = (
-    <nav aria-label={t('shares.page.title')} className="flex min-w-0 items-center gap-1">
+    <nav aria-label={terms.sharedWithMe} className="flex min-w-0 items-center gap-1">
       <Link to="/shared" className="text-mist-500 hover:text-accent-400 hover:underline">
-        {t('shares.page.title')}
+        {terms.sharedWithMe}
       </Link>
       <span aria-hidden>›</span>
       <span aria-current="page" className="sr-only">
@@ -177,7 +181,7 @@ export function SharedFolderPage() {
     ) : undefined
   return (
     <div className={'flex min-h-full flex-col gap-3 ' + padding} data-testid="shared-folder-page">
-      <PhoneListWays to="/shared" label={t('shares.page.title')} />
+      <PhoneListWays to="/shared" label={terms.sharedWithMe} />
       <NoteList
         folderId={folder.id}
         heading={folder.name}

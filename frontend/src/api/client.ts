@@ -149,6 +149,8 @@ export type Me = {
   passkeys_can_add?: boolean
   /** The paper new notes start on (NOTES-3 AC-17). */
   paper?: string
+  /** The mail "X hat Y mit dir geteilt" (teilen 0.1.3): on until the account switches it off. */
+  share_mail?: boolean
   /** How every list of notes looks, on every device: list, cards, compact or tiles (`notes/list/look.ts`). */
   list_style?: string
   /** Whether rows carry any of their hints (the one switch of servers before the kinds). */
@@ -451,6 +453,7 @@ export const authApi = {
   me: () => api<Me>('/api/auth/me'),
   language: (language: string) => api<Me>('/api/me/language', { method: 'PUT', body: { language } }),
   paper: (paper: string) => api<Me>('/api/me/paper', { method: 'PUT', body: { paper } }),
+  shareMail: (on: boolean) => api<Me>('/api/me/share-mail', { method: 'PUT', body: { on } }),
   listLook: (change: { style?: string; hints?: boolean; hint_kinds?: { checklist?: boolean; attachments?: boolean; tags?: boolean } }) => api<Me>('/api/me/list-look', { method: 'PUT', body: change }),
   avatar: (picture: Blob) => api<Me>('/api/auth/avatar', { method: 'PUT', raw: picture }),
   removeAvatar: () => api<Me>('/api/auth/avatar', { method: 'DELETE' }),

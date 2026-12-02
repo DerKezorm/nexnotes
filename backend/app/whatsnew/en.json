@@ -1,6 +1,6 @@
 {
   "1.3.0": {
-    "lead": "Sharing in nexnotes now looks and works like in every nex app: all people of the server with their profile pictures to tap, and the read link can be copied again at any time. What you already shared stays shared.",
+    "lead": "Sharing in nexnotes now looks and works like in every nex app: all people of the server with their profile pictures to tap, and the link for guests can be copied again at any time. What you already shared stays shared.",
     "sections": [
       {
         "title": "People with their pictures",
@@ -9,13 +9,13 @@
       },
       {
         "title": "A mail when you share",
-        "where": "Share …",
-        "body": "When you share a note or folder with somebody new, they get a mail in their language, with the right and a button that leads straight there. Changing a right or ending a share sends no mail."
+        "where": "Share … · Settings › My account › Notifications",
+        "body": "When you share a note or folder with somebody new, they get a mail in their language, with the right and a button that leads straight there. Changing a right or ending a share sends no mail. The mail is on from the start; whoever does not want it switches “When somebody shares something with you” off under Settings › My account › Notifications. The sharing happens all the same."
       },
       {
         "title": "Link for guests, copied again",
         "where": "Note › Share … › Link for guests",
-        "body": "The link to read without an account is now called “Link for guests”. You can copy its address again later instead of having to make a new link. It holds until you revoke it, or until a day you choose. Links from before keep working; only their address cannot be shown any more, and “New address” gives you one you can copy again."
+        "body": "The link to read without an account is now called “Link for guests” everywhere, also in the list “Links for guests” under Settings › My account › Security. You can copy its address again later instead of having to make a new link. It holds until you revoke it, or until a day you choose. Links from before keep working; only their address cannot be shown any more, and “New address” gives you one you can copy again."
       },
       {
         "title": "New people",
@@ -25,12 +25,13 @@
       {
         "title": "For the operator",
         "where": "Settings › Server › General",
-        "body": "Nothing to do: before the update nexnotes makes a backup, every share, read link and connected device stays, and the published iPhone app shares as before. The switch “Sharing by link” also covers the links for guests."
+        "body": "Nothing to do: before the update nexnotes makes a backup, everything shared, every link for guests and connected device stays, and the published iPhone app shares as before. The switch “Sharing by link” is now called “Links for guests” and works as before."
       }
     ],
     "smallTitle": "Also",
     "small": [
-      "The page of a read link names no last day when the link holds until revoked."
+      "The page of a link for guests names no last day when the link holds until revoked.",
+      "The search field of the search and of the symbol picker has an X that empties it; Escape empties it too, a second Escape leaves the search."
     ]
   },
   "1.2.0": {

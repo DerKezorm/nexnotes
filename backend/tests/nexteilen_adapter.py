@@ -29,6 +29,8 @@ class Adapter(StandardAdapter):
     prefix = "/api/sharing"
     app_prefix: str | None = "/api/app/1/sharing"
     hello: str | None = "/api/app/1/hello"
+    #: The page's sources and the guide of the server (its pages and their file names speak to people).
+    words_places: tuple[str, ...] = ("frontend/src", "backend/app/guide")
 
     def start(self) -> None:
         from app.db import SessionLocal
@@ -142,6 +144,12 @@ class Adapter(StandardAdapter):
 
         with SessionLocal() as db:
             settings_service.save(db, {"share_links": allowed})
+
+    def switch_share_mail(self, role: str, on: bool) -> None:
+        # My account › Notifications: the switch of the mail of a share, through nexnotes' own route.
+        response = self.client(role).put("/api/me/share-mail", json={"on": on})
+        assert response.status_code == 200, response.text
+        assert response.json()["share_mail"] is on
 
     def block(self, role: str) -> None:
         from app.db import SessionLocal

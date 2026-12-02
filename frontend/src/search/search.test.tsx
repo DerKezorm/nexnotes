@@ -629,6 +629,30 @@ describe('NOTES-9 search page', () => {
     expect(where).toBe('/notes/n3')
   })
 
+  it('NOTES-9 the field is the kit\'s search field: its X empties it and keeps the focus, Escape on an empty field leaves', async () => {
+    await render('/')
+    await press(window, '/')
+    await answered()
+    expect(where).toBe('/search')
+    const field = $('search-field') as HTMLInputElement
+    expect(field.closest('[data-part="search-field"]')).not.toBeNull()
+    expect(box.querySelector('[data-part="search-clear"]')).toBeNull()
+    await type('rechn')
+    await answered()
+    // The count of hits stands at the end of the field.
+    expect(field.closest('[data-part="search-field"]')!.contains($('search-count'))).toBe(true)
+    field.focus()
+    const clear = box.querySelector<HTMLElement>('[data-part="search-clear"]')!
+    expect(clear.getAttribute('aria-label')).toBe('Suche leeren')
+    await click(clear)
+    expect(($('search-field') as HTMLInputElement).value).toBe('')
+    expect(document.activeElement).toBe($('search-field'))
+    expect(where).toBe('/search')
+    await press($('search-field')!, 'Escape')
+    await settle()
+    expect(where).not.toBe('/search')
+  })
+
   it('NOTES-9 the sidebar field leads to the search and marks it while open', async () => {
     await render('/')
     expect($('sidebar-search')!.textContent).toContain('Suchen')
