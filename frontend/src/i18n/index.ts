@@ -19,6 +19,17 @@ import { initReactI18next } from 'react-i18next'
 
 import { kontenVariables } from '../vendor/nexkonten/konten'
 import { ownLanguages, type LanguageOption } from '../vendor/nexsprachen/languages'
+import { languageForModules, SPRACHEN_TEXTS, withModules } from '../vendor/nexsprachen/sprachen'
+import { DEVICE_TEXTS } from '../vendor/nexgeraete/geraete'
+import { LOG_TEXTS } from '../vendor/nexlog/log'
+import { MCP_TEXTS } from '../vendor/nexmcp/mcp'
+import { POST_TEXTS } from '../vendor/nexpost/mailserver'
+import { KEY_TEXTS } from '../vendor/nexschluessel/schluessel'
+import { SICHERUNG_TEXTS } from '../vendor/nexsicherung/sicherung'
+import { SHARE_TEXTS } from '../vendor/nexteilen/teilen'
+import { NEXUI_TEXTS } from '../vendor/nexui/texts'
+import { UPDATES_TEXTS } from '../vendor/nexupdates/updates'
+import { VERBINDEN_TEXTS } from '../vendor/nexverbinden/verbinden'
 import kontenDe from '../vendor/nexkonten/konten.de.json'
 import kontenEn from '../vendor/nexkonten/konten.en.json'
 import { postVariables } from '../vendor/nexpost/post'
@@ -57,8 +68,34 @@ export const own = ownLanguages({ base: '/api/locales' })
 /** The languages nexnotes ships, code and name in itself, in the order of `SHIPPED`. */
 export const BUILT_IN = Object.entries(SHIPPED).map(([code, entry]) => ({ code, name: entry.name }))
 
-/** The English texts, for the template the card "Sprachen" hands out (the server has none). */
+/** nexnotes' English texts as i18next has them (without the modules' words, see `templateTexts`). */
 export const TEMPLATE_TEXTS = en
+
+/** The English tables of every module that takes its words through `ownTexts` (ui 1.4.0, sprachen 1.1.0), by the
+ * name the module gives there. Every such module belongs here: `nexsprachen.module.test.ts` looks through `vendor/`
+ * and finds one that is missing. */
+export function moduleTables(): Record<string, unknown> {
+  return {
+    ui: NEXUI_TEXTS.en,
+    geraete: DEVICE_TEXTS.en,
+    log: LOG_TEXTS.en,
+    mcp: MCP_TEXTS.en,
+    post: POST_TEXTS.en,
+    schluessel: KEY_TEXTS.en,
+    sicherung: SICHERUNG_TEXTS.en,
+    sprachen: SPRACHEN_TEXTS.en,
+    teilen: SHARE_TEXTS.en,
+    updates: UPDATES_TEXTS.en,
+    verbinden: VERBINDEN_TEXTS.en,
+  }
+}
+
+/** The template the card "Sprachen" hands out (the server has none): the English texts and, under `_module`, the
+ * words of every module. Before sprachen 1.1.0 the modules were missing, and an added language showed their cards
+ * (devices, log, keys, backup, the kit's own words …) in English whatever the file said. */
+export function templateTexts(): Record<string, unknown> {
+  return withModules(en, moduleTables())
+}
 
 /** Shipped texts first, the operator's file on top. False when there is nothing for this code at all. */
 async function loadTexts(code: string): Promise<boolean> {
@@ -99,7 +136,10 @@ export function browserLanguage(): string {
 // The shipped languages at once, so the first picture is never raw keys; an added one follows from the server.
 const first = storedLanguage() ?? browserLanguage()
 // `<html lang>` follows every switch, however it comes: hyphenation (`.nn-wrap`) and the screen reader go by it.
+// The modules take the operator's words of that language first (`_module` of its file, sprachen 1.1.0), so whatever
+// draws anew already reads them.
 i18n.on('languageChanged', (code: string) => {
+  languageForModules(code, i18n.getResourceBundle(code, 'translation'))
   document.documentElement.lang = code
 })
 i18n.use(initReactI18next).init({

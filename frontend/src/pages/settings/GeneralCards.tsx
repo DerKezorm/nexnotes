@@ -4,11 +4,11 @@
  * "Schnittstellen" (the module schluessel's, placed by `SettingsAreas`), "Sprachen" (the module sprachen's). And Server › Text recognition, nexnotes' own
  * area: the languages it reads as a segment of several. Built only from the ui kit.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { tabId } from '../../api/client'
-import { own, TEMPLATE_TEXTS } from '../../i18n'
+import { own, templateTexts } from '../../i18n'
 import { LanguagesCard as SharedLanguagesCard } from '../../vendor/nexsprachen/LanguagesCard'
 import type { Fetcher } from '../../vendor/nexsprachen/sprachen'
 import { Button, Card, CheckboxRow, Field, Segment, SelectField } from '../../vendor/nexui'
@@ -136,9 +136,10 @@ const sprachenFetch: Fetcher = (path, init) => {
 }
 
 /** The operator's own languages (NOTES-22 AC-5): the card of the module sprachen (E51), the template made on the page
- * from the English texts; after a change the menus ask the server again. */
+ * from the English texts and the words of every module (sprachen 1.1.0); after a change the menus ask the server again. */
 export function LanguagesCard() {
-  return <SharedLanguagesCard app="nexnotes" base="/api/locales" template={TEMPLATE_TEXTS} onChange={own.forget} fetcher={sprachenFetch} />
+  const template = useMemo(() => templateTexts(), [])
+  return <SharedLanguagesCard app="nexnotes" base="/api/locales" template={template} onChange={own.forget} fetcher={sprachenFetch} />
 }
 
 /** The languages text recognition reads (NOTES-1 AC-8, NOTES-11): German and English from the start. */

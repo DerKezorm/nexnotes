@@ -8,8 +8,8 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import i18n, { own, TEMPLATE_TEXTS } from '../../i18n'
-import { NexuiLanguage } from '../../vendor/nexui'
+import i18n, { own, TEMPLATE_TEXTS, templateTexts } from '../../i18n'
+import { NEXUI_TEXTS, NexuiLanguage, ownTexts } from '../../vendor/nexui'
 import { LanguagesCard } from './GeneralCards'
 
 let root: Root
@@ -66,5 +66,20 @@ describe('the card "Sprachen" of nexnotes', () => {
 
   it('hands out nexnotes English texts as the template', () => {
     expect(TEMPLATE_TEXTS).toMatchObject({ settings: { title: 'Settings' } })
+  })
+
+  it('hands out the words of every module with the template (sprachen 1.1.0)', () => {
+    const template = templateTexts()
+    expect(template).toMatchObject({ settings: { title: 'Settings' }, _module: { ui: { copy: 'Copy' } } })
+    expect(Object.keys(template._module as object)).toContain('teilen')
+  })
+
+  it('an added language reaches the modules when the page takes it, and leaves them with the next one', async () => {
+    i18n.addResourceBundle('nl', 'translation', { _module: { ui: { copy: 'Kopiëren' } } }, true, true)
+    await i18n.changeLanguage('nl')
+    expect(ownTexts('ui', NEXUI_TEXTS.en).copy).toBe('Kopiëren')
+    await i18n.changeLanguage('de')
+    expect(ownTexts('ui', NEXUI_TEXTS.de).copy).toBe('Kopieren')
+    i18n.removeResourceBundle('nl', 'translation')
   })
 })
