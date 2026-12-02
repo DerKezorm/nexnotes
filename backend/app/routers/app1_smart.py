@@ -21,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from ..db import SessionLocal
 from ..errors import error
 from ..models_smart import SmartFolder
-from ..services import appsync, notes, notes_list, search, smart_folders
+from ..services import appsync, notes, notes_list, search, smart_folders, symbols
 from .app1 import Device
 
 logger = logging.getLogger("nexnotes.app")
@@ -61,7 +61,7 @@ class NewSmart(BaseModel):
     preset: str | None = Field(default=None, max_length=32)
     match: Literal["all", "any"] = "all"
     conditions: Conditions | None = None
-    icon: str | None = Field(default=None, max_length=32)
+    icon: symbols.AppIconOrNone = Field(default=None, max_length=32)
     color: str | None = Field(default=None, max_length=16)
 
 
@@ -111,7 +111,7 @@ class SmartPatch(BaseModel):
     name: str | None = Field(default=None, max_length=10_000)
     match: Literal["all", "any"] | None = None
     conditions: Conditions | None = None
-    icon: str | None = Field(default=None, max_length=32)
+    icon: symbols.AppIconOrNone = Field(default=None, max_length=32)
     color: str | None = Field(default=None, max_length=16)
 
 

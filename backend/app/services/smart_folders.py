@@ -62,7 +62,7 @@ PRESET_NAMES: dict[str, tuple[str, ...]] = {
 #: The names of the fixed places beside the smart folders, in every language: no smart folder may take one (EC-6).
 RESERVED_NAMES: tuple[str, ...] = ("Mit mir geteilt", "Shared with me")
 #: The symbol of a smart folder unless its owner picks another (as a folder's ``DEFAULT_FOLDER_ICON``).
-DEFAULT_ICON = "filter"
+DEFAULT_ICON = "funnel"
 #: The symbols the presets come with: those of the sidebar's entries they took the place of.
 PRESET_ICONS: dict[str, str] = {
     OPEN_TASKS: DEFAULT_ICON,

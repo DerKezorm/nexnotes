@@ -1,8 +1,11 @@
 /**
- * The twelve colors a folder can carry (NOTES-4 AC-10); its symbols are those of `lib/symbols.ts`. The server knows the
- * same keys (`FOLDER_COLORS` in `backend/app/services/folders.py`); a test there reads this file and compares.
+ * The twelve colors a folder can carry (NOTES-4 AC-10); its symbols are those of the kit's catalogue (ui 1.6.0,
+ * `vendor/nexui`, lucide names). The server knows the same keys (`FOLDER_COLORS` in `backend/app/services/folders.py`); a test there reads this file and compares.
  */
+import type { TFunction } from 'i18next'
+
 import { hexOf, readableColor } from '../lib/color'
+import type { ColorChoice } from '../vendor/nexui'
 
 export type FolderColor = { key: string; hex: string }
 
@@ -28,4 +31,15 @@ export function colorOf(key: string): string {
   const own = key.startsWith('#') ? hexOf(key) : null
   if (own) return readableColor(own)
   return HEX.get(key) ?? 'var(--color-mist-500)'
+}
+
+/** The twelve as the fixed colors of the kit's `ColorField` and `SymbolColorDialog`, named in the page's language. */
+export function colorChoices(t: TFunction): ColorChoice[] {
+  return FOLDER_COLORS.map((color) => ({ value: color.key, fill: color.hex, label: t(`folders.colors.${color.key}`) }))
+}
+
+/** Where this browser keeps the own colors used last, per account (where `lib/devicePref` kept them before ui 1.6.0;
+ *  0 before the account is known, as there). */
+export function recentColorsKey(account: number | null): string {
+  return `nexnotes.folder.colors.${account ?? 0}`
 }

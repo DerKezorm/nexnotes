@@ -19,7 +19,7 @@ import { refreshSmartFolders } from './store'
 export type SmartAction = 'edit' | 'up' | 'down' | 'delete'
 
 /** The symbol a smart folder falls back to without one of its own. */
-const SMART_SYMBOL = 'filter'
+const SMART_SYMBOL = 'funnel'
 
 /** A smart folder's look: its symbol in its color, as a folder's (`FolderMark`), the filter when it has none. */
 export function SmartMark({ folder, size = 14 }: { folder: Pick<SmartFolder, 'icon' | 'color'>; size?: number }) {

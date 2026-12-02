@@ -22,7 +22,13 @@ from .config import get_settings
 from .db import SessionLocal, init_db
 from .deps import require_operator, whats_new_viewer
 from .errors import detail
-from .middleware import ForwardedProtoMiddleware, GuardMiddleware, RequestContextMiddleware, unhandled_error
+from .middleware import (
+    ForwardedProtoMiddleware,
+    GuardMiddleware,
+    RequestContextMiddleware,
+    SymbolNamesMiddleware,
+    unhandled_error,
+)
 from .routers import (
     about,
     api_v1,
@@ -266,6 +272,8 @@ app = FastAPI(
     redoc_url=None,
 )
 # Added last, runs first: the request id and headers wrap everything, the guard sits inside it.
+# Innermost: the symbols' short names of the published iPhone app (1.5.0) are translated next to the routes.
+app.add_middleware(SymbolNamesMiddleware)
 app.add_middleware(GuardMiddleware)
 app.add_middleware(RequestContextMiddleware)
 # Outermost: the scheme a trusted proxy reports is known before anything looks at the request.

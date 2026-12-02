@@ -778,7 +778,8 @@ _FOLDER = {"type": "string", "maxLength": 36, "description": "The id of a folder
 _MARKDOWN = {"type": "string", "maxLength": s.MAX_MARKDOWN,
              "description": "Markdown: headings, lists, checklists ('- [ ] milk'), bold, italic, links, tables."}
 
-_ICON = {"type": "string", "enum": ["", *SYMBOLS], "description": "A symbol of the app's list, or '' for none."}
+_ICON = {"type": "string", "enum": ["", *SYMBOLS],
+         "description": "A symbol of the app's list (a lucide name such as 'list-checks'), or '' for none."}
 _NOTE_COLOR = {"type": "string", "maxLength": 16,
                "description": "One of " + ", ".join(folders.FOLDER_COLORS) + ", or '' for none."}
 

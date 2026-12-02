@@ -1,5 +1,5 @@
 ---
-icon: chat
+icon: message-circle
 ---
 # Gleichzeitig schreiben
 

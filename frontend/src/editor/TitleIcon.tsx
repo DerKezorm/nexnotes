@@ -1,8 +1,9 @@
 /**
  * The symbol before the title of an open note (NOTES-3 AC-18). Without one, a pale "Choose a symbol" always holds its
  * place, as large as a symbol, and grows clearer when pointed at or focused (fourth review: the empty place said
- * nothing, and a touch screen never points); with one, the symbol itself is the button. Both open the picker of the
- * folders, with "Remove" for a note that has one. Who may only read sees no placeholder.
+ * nothing, and a touch screen never points); with one, the symbol itself is the button. Both open the kit's picker
+ * (ui 1.6.0, the same as the folders'), with "Remove" for a note that has one; a click on a symbol takes it at once.
+ * Who may only read sees no placeholder.
  */
 import { SmilePlus } from 'lucide-react'
 import { useState } from 'react'
@@ -10,8 +11,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '../components/Dialog'
 import { NoteIcon } from '../components/NoteIcon'
-import { SymbolPicker } from '../components/SymbolPicker'
 import { colorOf } from '../folders/palette'
+import { SymbolPicker } from '../vendor/nexui'
 
 export function TitleIcon({ icon, color, editable, onChange }: { icon: string; color: string; editable: boolean; onChange: (icon: string) => void }) {
   const { t } = useTranslation()
@@ -48,6 +49,7 @@ export function TitleIcon({ icon, color, editable, onChange }: { icon: string; c
           <div className="space-y-3" data-testid="note-icon-dialog">
             <SymbolPicker
               value={icon}
+              hideLabel
               color={color ? colorOf(color) : undefined}
               onChange={(name) => {
                 setOpen(false)

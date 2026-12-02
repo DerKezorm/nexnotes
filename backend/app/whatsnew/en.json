@@ -1,4 +1,18 @@
 {
+  "1.5.0": {
+    "lead": "You now choose symbols and colors the way the other nex apps do, from the same 260 symbols. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "Symbol and color",
+        "where": "Folder › Symbol and color …",
+        "body": "The dialog “Symbol and color” is now the same as in nextasks and the other nex apps: on top you see how the folder will look, below it the color and the symbol. Nothing changes before “Save”; “Cancel” leaves everything as it was. The search finds a symbol in English and in German, and the own colors you used last are still there. You get the same choice when you make a folder, for smart folders and for the symbol before a note’s title."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Symbols now have the names of the lucide symbol set every nex app uses, such as “list-checks” instead of “checklist”. At its first start nexnotes renames your stored symbols once, after a backup; you see the same symbols as before, in the iPhone app too. Whoever talks to nexnotes through the API or an AI tool uses the new names."
+    ]
+  },
   "1.4.0": {
     "lead": "Photos and videos from your own Immich go straight into a note, contacts from nexfolk show with their picture, phone and mail, and every code block has a button to copy it. Folders can be duplicated with everything in them. Your notes stay as they are.",
     "sections": [

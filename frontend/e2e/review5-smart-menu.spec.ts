@@ -122,7 +122,7 @@ test('fifth review: a smart folder takes a symbol and a color in the editor and 
   await page.goto('/smart/new')
   await page.getByTestId('smart-name').fill(`Look ${stamp}`)
   await page.getByTestId('smart-kind').first().selectOption('pinned')
-  await expect(page.getByTestId('smart-look-preview').locator('svg')).toHaveAttribute('data-symbol', 'filter')
+  await expect(page.getByTestId('smart-look-preview').locator('svg')).toHaveAttribute('data-symbol', 'funnel')
   await page.getByTestId('smart-look').locator('summary').click()
   await page.getByTestId('smart-look').locator('[role="radio"][data-symbol="star"]').click()
   await page.getByTestId('smart-look').locator('button[data-color="#4ade80"]').click()

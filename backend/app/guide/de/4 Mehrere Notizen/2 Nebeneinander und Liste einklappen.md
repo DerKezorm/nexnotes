@@ -1,5 +1,5 @@
 ---
-icon: desktop
+icon: monitor
 ---
 # Nebeneinander und Liste einklappen
 

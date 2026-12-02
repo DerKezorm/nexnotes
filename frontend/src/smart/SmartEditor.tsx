@@ -262,7 +262,7 @@ export function SmartEditor() {
   const [name, setName] = useState(handed?.name ?? '')
   const [match, setMatch] = useState<Match>('all')
   // Symbol and color as a folder's (fifth review): the filter and no color unless another is picked.
-  const [look, setLook] = useState({ icon: 'filter', color: '' })
+  const [look, setLook] = useState({ icon: 'funnel', color: '' })
   // Each row keeps its own key: taking one out leaves the others as they are (what is typed into them stays).
   const keys = useRef(0)
   const keyed = (list: Condition[]) => list.map((condition) => ({ key: ++keys.current, condition }))
@@ -287,7 +287,7 @@ export function SmartEditor() {
         setLoaded(folder)
         setName(smartName(folder, t))
         setMatch(folder.match)
-        setLook({ icon: folder.icon ?? 'filter', color: folder.color ?? '' })
+        setLook({ icon: folder.icon ?? 'funnel', color: folder.color ?? '' })
         setRows(keyed(folder.conditions.length ? folder.conditions : [blank('tag')]))
       })
       .catch((error) => setProblem(problemText(error)))

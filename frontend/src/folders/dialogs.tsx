@@ -10,13 +10,13 @@ import { useTranslation } from 'react-i18next'
 import { Check } from '../components/Check'
 import { Dialog } from '../components/Dialog'
 import { NoteIcon } from '../components/NoteIcon'
-import { SymbolPicker } from '../components/SymbolPicker'
 import { problemText } from '../lib/errors'
+import { useAccountId } from '../state/auth'
+import { ColorField, SymbolColorDialog, SymbolPicker } from '../vendor/nexui'
 import { foldersApi, type Folder, type Impact } from './api'
 import { DEFAULT_SYMBOL, FolderMark } from './FolderMark'
 import { mayMoveNotes, notesMoved } from './actions'
-import { ColorField } from './ColorField'
-import { colorOf } from './palette'
+import { colorChoices, colorOf, recentColorsKey } from './palette'
 import { flatten, refreshFolders, revealFolder, setFolderOpen, subtreeOf, useFolders } from './store'
 import { showNotice } from './notice'
 
@@ -80,16 +80,15 @@ export function NameDialog({ title, initial, onSave, onClose }: { title: string;
 
 type Look = { icon: string; color: string }
 
-/** The color and the symbol of a folder, for the dialog "Symbol and color" and for a new folder. */
+/** The color and the symbol of a folder, for a new folder and a smart folder: the kit's fields (ui 1.6.0) with the
+ *  twelve colors of the folders and the own colors this browser used last for the account. */
 export function LookFields({ look, onChange }: { look: Look; onChange: (change: Partial<Look>) => void }) {
   const { t } = useTranslation()
+  const account = useAccountId()
   return (
     <>
-      <ColorField value={look.color} onChange={(color) => onChange({ color })} />
-      <fieldset>
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-mist-500 uppercase">{t('folders.style.icon')}</legend>
-        <SymbolPicker value={look.icon} onChange={(icon) => onChange({ icon })} color={look.color ? colorOf(look.color) : undefined} />
-      </fieldset>
+      <ColorField value={look.color} onChange={(color) => onChange({ color })} colors={colorChoices(t)} none recentKey={recentColorsKey(account)} />
+      <SymbolPicker value={look.icon} onChange={(icon) => onChange({ icon })} color={look.color ? colorOf(look.color) : undefined} />
     </>
   )
 }
@@ -146,37 +145,43 @@ export function NewFolderDialog({ title, onSave, onClose }: { title: string; onS
   )
 }
 
+/** "Symbol und Farbe" of a folder (AC-10): the kit's dialog; nothing is stored before "Speichern" (ui 1.6.0). */
 export function StyleDialog({ folder, onClose }: { folder: Folder; onClose: () => void }) {
   const { t } = useTranslation()
-  const [look, setLook] = useState({ icon: folder.icon || DEFAULT_SYMBOL, color: folder.color })
+  const account = useAccountId()
   const [problem, setProblem] = useState('')
-  const choose = async (change: { icon?: string; color?: string }) => {
-    const before = look
-    setLook({ ...look, ...change })
+  const [busy, setBusy] = useState(false)
+  const save = async ({ symbol, color }: { symbol: string; color: string }) => {
+    const change: { icon?: string; color?: string } = {}
+    if (symbol !== (folder.icon || DEFAULT_SYMBOL)) change.icon = symbol
+    if (color !== folder.color) change.color = color
+    if (Object.keys(change).length === 0) return onClose()
+    setBusy(true)
+    setProblem('')
     try {
       await foldersApi.change(folder.id, change)
       void refreshFolders()
+      onClose()
     } catch (error) {
-      setLook(before)
       setProblem(problemText(error))
+      setBusy(false)
     }
   }
   return (
-    <Dialog title={t('folders.style.title')} onClose={onClose}>
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm text-mist-300" data-testid="look-preview">
-          <FolderMark folder={look} size={18} />
-          <span className="truncate">{folder.name}</span>
-        </div>
-        <LookFields look={look} onChange={(change) => void choose(change)} />
-        <Problem text={problem} />
-        <div className="flex justify-end">
-          <button type="button" className="nn-btn nn-btn-accent" onClick={onClose}>
-            {t('common.done')}
-          </button>
-        </div>
-      </div>
-    </Dialog>
+    <SymbolColorDialog
+      value={{ symbol: folder.icon || DEFAULT_SYMBOL, color: folder.color }}
+      colors={colorChoices(t)}
+      none
+      recentKey={recentColorsKey(account)}
+      title={t('folders.style.title')}
+      name={folder.name}
+      fallback={DEFAULT_SYMBOL}
+      busy={busy}
+      error={problem || undefined}
+      onSave={(look) => void save(look)}
+      onClose={onClose}
+      testId="folder-style"
+    />
   )
 }
 

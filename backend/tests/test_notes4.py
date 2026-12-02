@@ -465,8 +465,10 @@ def test_notes4_ac10_the_page_knows_the_same_colours_and_symbols() -> None:
     source = (ROOT / "frontend" / "src" / "folders" / "palette.ts").read_text(encoding="utf-8")
     colors = dict(re.findall(r"\{ key: '([a-z-]+)', hex: '(#[0-9a-f]{6})' \}", source))
     assert colors == folder_service.FOLDER_COLORS
-    symbols = (ROOT / "frontend" / "src" / "lib" / "symbols.ts").read_text(encoding="utf-8")
-    icons = re.findall(r"\{ name: '([a-z0-9-]+)', icon: \w+, group: '\w+', words: '[^']*' \}", symbols)
+    # The catalogue of the kit (ui 1.6.0), which the page draws and picks from.
+    symbols = (ROOT / "frontend" / "src" / "vendor" / "nexui" / "symbolCatalogue.ts").read_text(encoding="utf-8")
+    icons = re.findall(r"\{ name: '([a-z0-9-]+)', icon: \w+, group: '\w+', words: '[^']*'(?:, was: '[a-z0-9-]+')? \}",
+                       symbols)
     assert tuple(icons) == folder_service.FOLDER_ICONS == SYMBOLS
     assert len(SYMBOLS) == len(set(SYMBOLS)) >= 250
 

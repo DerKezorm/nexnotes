@@ -9,7 +9,7 @@ Ordner legst du mit **+** neben „Ordner“ in der Seitenleiste an. Ordner dür
 
 ## Symbol und Farbe
 
-Jeder Ordner trägt ein Symbol, ab Werk den Ordner. Über **„…“ › Symbol und Farbe** wählst du eines von über 250 Symbolen (mit Suche) und eine von zwölf Farben oder eine eigene als `#rrggbb`. So findest du „Rezepte“ oder „Urlaub“ auf einen Blick.
+Jeder Ordner trägt ein Symbol, ab Werk den Ordner. Über **„…“ › Symbol und Farbe** wählst du eines von 260 Symbolen (mit Suche auf Deutsch und Englisch) und eine von zwölf Farben oder eine eigene als `#rrggbb`; oben siehst du gleich, wie der Ordner aussehen wird, übernommen wird mit **Speichern**. So findest du „Rezepte“ oder „Urlaub“ auf einen Blick.
 
 ## Ordnen
 

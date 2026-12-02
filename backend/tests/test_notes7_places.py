@@ -38,7 +38,7 @@ def old_preset(owner_id: int, folder_id: str, name: str = "", position: int = 3)
         db.add(SmartFolder(id=folder_id, owner_id=owner_id, name=name,
                            name_key=name.casefold() if name else "\x1fpreset:shared_with_me",
                            preset="shared_with_me", match="all", conditions=[{"kind": "shared", "op": "with_me"}],
-                           icon="people", color="", position=position))
+                           icon="users", color="", position=position))
         db.commit()
 
 

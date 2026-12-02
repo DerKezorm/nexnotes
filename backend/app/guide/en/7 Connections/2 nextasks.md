@@ -1,5 +1,5 @@
 ---
-icon: check
+icon: circle-check
 ---
 # nextasks
 

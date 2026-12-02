@@ -1,5 +1,5 @@
 ---
-icon: desktop
+icon: monitor
 ---
 # Side by side and folding the list
 

@@ -3,6 +3,36 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.5.0 – unreleased
+
+Symbols and colors are chosen the way every nex app chooses them, from one catalogue of 260 symbols (the shared kit
+ui 1.6.0). Stored symbols are renamed to lucide names once, after a backup. Your notes are not touched.
+
+### Symbol and color
+
+- The dialog **Symbol and color** of a folder is the kit's `SymbolColorDialog`: the look on top, the color (the twelve
+  folder colors, **No color**, own colors as `#rrggbb` and the ones used last on this browser, kept where they were),
+  the symbol with search in the page's language, German and English. Nothing is stored before **Save**; **Cancel**
+  leaves everything as it was (before, every click was stored at once and the dialog had **Done** only).
+- **New folder**, the smart folder's editor and the symbol before a note's title use the kit's `ColorField` and
+  `SymbolPicker`; every symbol is drawn by `SymbolMark`. nexnotes' own picker, color field and symbol lists are gone,
+  and so are the names of the symbols in its language files (they come with the kit).
+- The marks of nextasks' areas and lists read nextasks' own names through the kit (`symbolFromAppName`).
+
+### Symbol names
+
+- A symbol is stored and spoken as the **lucide name** of the catalogue (`list-checks`, `book-open`, `funnel`). 89 of
+  nexnotes' 260 short names were different; two of them (`book`, the open book, and `phone`, the smartphone) are lucide
+  names that draw something else. The first start of 1.5.0 renames them in notes, folders and smart folders, once
+  (setting `symbol_names`), after a backup of the update kind; a database with nothing to rename is only marked. A
+  backup of an older version is renamed at the start that swaps it in.
+- `/api/v1`, MCP (`set_note_style`, `set_folder_style`, the `enum` of their `icon`) and the browser take and give
+  lucide names only. The guide's folders and notes carry lucide names; the PDF draws them as before
+  (`export_icons.json` under the new names).
+- The published iPhone app keeps its short names: `/api/app/1` translates what it sends and every `icon` it gets
+  (nextasks' names stay nextasks'), unless the app says `X-Nex-Symbols: lucide`; `hello.features` names
+  `lucide_symbols` for an app that does.
+
 ## 1.4.0 – 2026-12-02
 
 Photos and videos from your own Immich go straight into a note, contacts from nexfolk show with their picture and

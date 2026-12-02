@@ -1,5 +1,5 @@
 ---
-icon: note
+icon: notebook-pen
 ---
 # New note, title and inbox
 

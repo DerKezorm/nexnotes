@@ -40,7 +40,18 @@ from ..models import OPERATOR, ApiToken, Note
 from ..models import Account as AccountRow
 from ..notedoc import schema as s
 from ..notedoc.room import Access
-from ..services import appsync, devices, folders, geraete_store, logs, notes, notes_list, settings_service, shares
+from ..services import (
+    appsync,
+    devices,
+    folders,
+    geraete_store,
+    logs,
+    notes,
+    notes_list,
+    settings_service,
+    shares,
+    symbols,
+)
 from ..services.devices import Caller, Refusal
 from ..services.geraete_config import CONFIG as DEVICES
 from ..services.geraete_config import clock
@@ -72,7 +83,7 @@ WAIT_RECHECK = 5.0
 SYNC_NOTES = 50
 #: The parts of the interface beyond 0.4 this server has (``hello``): an app tells an older server by their absence.
 FEATURES = ("smart_folders", "history", "trash", "gallery", "texts", "import", "sharing", "shares", "live", "notify",
-            "locked_import", "nextasks", "folder_copy", "immich")
+            "locked_import", "nextasks", "folder_copy", "immich", "lucide_symbols")
 
 
 def _bearer(request: Request) -> str | None:
@@ -276,7 +287,7 @@ class NewNote(BaseModel):
     folder_id: str | None = Field(default=None, max_length=64)
     update: str = Field(max_length=4 * s.MAX_UPDATE)
     paper: str | None = Field(default=None, max_length=16)
-    icon: str | None = Field(default=None, max_length=64)
+    icon: symbols.AppIconOrNone = Field(default=None, max_length=64)
     color: str | None = Field(default=None, max_length=16)
     pinned: bool | None = None
     created_at: datetime | None = None
@@ -376,7 +387,7 @@ async def create(found: Device, body: NewNote, response: Response) -> dict[str, 
 
 class NotePatch(BaseModel):
     paper: str | None = Field(default=None, max_length=16)
-    icon: str | None = Field(default=None, max_length=64)
+    icon: symbols.AppIconOrNone = Field(default=None, max_length=64)
     color: str | None = Field(default=None, max_length=16)
     folder_id: str | None = Field(default=None, max_length=64)
     pinned: bool | None = None

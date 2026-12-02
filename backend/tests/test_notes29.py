@@ -226,14 +226,14 @@ def test_notes29_ac6_a_folder_shared_with_me_is_copied_to_my_top_and_is_mine(cli
     from .test_notes13 import share
 
     kitchen = folder(as_anna, "Küche")
-    hers = folder(as_anna, "Rezepte", kitchen, icon="food")
+    hers = folder(as_anna, "Rezepte", kitchen, icon="utensils")
     inner = folder(as_anna, "Kuchen", hers)
     new_note(as_anna, title="Apfelkuchen", markdown="Äpfel", folder_id=inner)
     share(as_anna, "folder", hers, operator, "read")
     done = duplicate(client, hers, "Meine Rezepte", with_notes=True)
     assert done.status_code == 201, done.text
     copy = done.json()["folder"]
-    assert copy["parent_id"] is None and copy["icon"] == "food"
+    assert copy["parent_id"] is None and copy["icon"] == "utensils"
     with SessionLocal() as db:
         made = db.get(Folder, copy["id"])
         assert made.owner_id == operator.id

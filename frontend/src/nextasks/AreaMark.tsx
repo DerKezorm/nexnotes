@@ -1,15 +1,14 @@
 /**
  * The mark of an area or a list of nextasks in "Bereiche und Listen": its symbol in its colour as nextasks stores them
- * (as nextime draws it), a line drawing without a tile. The names are nextasks' own (`lib/symbols.ts` holds the same
- * list); an unknown name draws a list, none the symbol of tasks. An own colour `#rrggbb` is held readable in both looks.
+ * (as nextime draws it), a line drawing without a tile. The names are nextasks' own short names, which the kit's
+ * catalogue translates (ui 1.6.0, `symbolFromAppName`); an unknown name draws a list, none the symbol of tasks. An own
+ * colour `#rrggbb` is held readable in both looks.
  */
 import { List, ListChecks, type LucideIcon } from 'lucide-react'
 import { createElement } from 'react'
 
 import { hexOf, readableColor } from '../lib/color'
-import { SYMBOLS } from '../lib/symbols'
-
-const BY_NAME = new Map(SYMBOLS.map((entry) => [entry.name, entry.icon]))
+import { symbolFromAppName, symbolIcon } from '../vendor/nexui'
 
 /** nextasks' own list colours, by the names of its data model. */
 const HEX: Record<string, string> = {
@@ -28,7 +27,7 @@ const HEX: Record<string, string> = {
 
 function symbolOf(name: string | undefined): LucideIcon {
   if (!name) return ListChecks
-  return BY_NAME.get(name) ?? List
+  return symbolIcon(symbolFromAppName(name, 'nextasks')) ?? List
 }
 
 function colorOf(name: string | undefined): string | null {

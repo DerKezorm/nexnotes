@@ -126,7 +126,7 @@ beforeEach(async () => {
   items = [
     item('a', {
       title: 'Einkauf Samstag',
-      icon: 'basket',
+      icon: 'shopping-basket',
       color: 'green',
       preview: 'Milch, Tomaten',
       tasks: { done: 3, total: 8 },
@@ -176,7 +176,7 @@ describe('the looks of the lists', () => {
       const link = shown.querySelector<HTMLElement>(`[data-testid="${LINK[style]}"]`) ?? (shown.matches(`[data-testid="${LINK[style]}"]`) ? shown : null)
       expect(link, style).not.toBeNull()
       expect(shown.textContent, style).toContain('Einkauf Samstag')
-      expect(shown.querySelector('[data-testid="note-icon"]')!.getAttribute('data-icon'), style).toBe('basket')
+      expect(shown.querySelector('[data-testid="note-icon"]')!.getAttribute('data-icon'), style).toBe('shopping-basket')
       expect(shown.textContent, style).toContain(time)
       expect(shown.querySelector('[data-testid="note-preview"]')!.textContent, style).toContain('Milch, Tomaten')
       expect(shown.querySelector('[data-testid="note-color"]'), style).not.toBeNull()

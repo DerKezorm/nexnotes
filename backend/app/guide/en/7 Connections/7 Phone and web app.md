@@ -1,5 +1,5 @@
 ---
-icon: phone
+icon: smartphone
 ---
 # Phone and web app
 

@@ -1,4 +1,18 @@
 {
+  "1.5.0": {
+    "lead": "Symbole und Farben wählst du jetzt so wie in den anderen nex-Apps, aus denselben 260 Symbolen. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Symbol und Farbe",
+        "where": "Ordner › Symbol und Farbe …",
+        "body": "Das Fenster „Symbol und Farbe“ ist jetzt dasselbe wie in nextasks und den anderen nex-Apps: oben siehst du, wie der Ordner aussehen wird, darunter Farbe und Symbol. Übernommen wird erst mit „Speichern“, „Abbrechen“ lässt alles, wie es war. Die Suche findet ein Symbol auf Deutsch und auf Englisch, und deine zuletzt benutzten eigenen Farben sind weiter da. Dieselbe Auswahl hast du beim Anlegen eines Ordners, bei intelligenten Ordnern und für das Symbol vor dem Titel einer Notiz."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Symbole heißen jetzt überall wie in der Symbolsammlung lucide, die alle nex-Apps nutzen, etwa „list-checks“ statt „checklist“. Beim ersten Start benennt nexnotes deine gespeicherten Symbole einmal um und legt vorher eine Sicherung an; du siehst dieselben Symbole wie zuvor, auch in der iPhone-App. Wer nexnotes über die API oder ein KI-Werkzeug anspricht, nimmt die neuen Namen."
+    ]
+  },
   "1.4.0": {
     "lead": "Fotos und Videos aus deinem eigenen Immich kommen direkt in eine Notiz, Kontakte aus nexfolk zeigen sich mit Bild, Telefon und Mail, und jeder Codeblock hat einen Knopf zum Kopieren. Ordner lassen sich samt Inhalt duplizieren. Deine Notizen bleiben, wie sie sind.",
     "sections": [

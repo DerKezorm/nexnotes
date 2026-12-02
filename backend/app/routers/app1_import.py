@@ -23,7 +23,7 @@ from sqlalchemy.exc import IntegrityError
 from ..db import SessionLocal
 from ..errors import error
 from ..models import Folder
-from ..services import folders, notes, vault
+from ..services import folders, notes, symbols, vault
 from .app1 import Device, NewNote, _out, _utc, check_note_color, finish_new, make_note
 
 logger = logging.getLogger("nexnotes.app")
@@ -39,7 +39,7 @@ class ImportFolder(BaseModel):
     id: str = Field(min_length=1, max_length=64)
     name: str = Field(max_length=1000)
     parent_id: str | None = Field(default=None, max_length=64)
-    icon: str = Field(default="", max_length=64)
+    icon: symbols.AppIcon = Field(default="", max_length=64)
     color: str = Field(default="", max_length=16)
 
 
@@ -122,7 +122,7 @@ class LockedNote(BaseModel):
     #: The vault's epoch the device sealed with (a new password meanwhile: ``409 vault_changed``).
     epoch: int
     paper: str | None = Field(default=None, max_length=16)
-    icon: str | None = Field(default=None, max_length=64)
+    icon: symbols.AppIconOrNone = Field(default=None, max_length=64)
     color: str | None = Field(default=None, max_length=16)
     pinned: bool | None = None
     created_at: datetime | None = None

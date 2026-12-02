@@ -110,7 +110,7 @@ test('NOTES-23 AC-1 NOTES-7 on a phone the page "Folders" has the section "Smart
   const section = phone.getByTestId('folders-smart')
   await expect(section.getByRole('heading', { name: 'Smart' })).toBeVisible()
   await expect(section.getByTestId('folders-smart-folder')).toHaveText(['Open checklists›', 'Recently edited›', 'Attachments›'])
-  await expect(section.locator('[data-testid="folders-smart-folder"] svg[data-symbol="people"]')).toHaveCount(0)
+  await expect(section.locator('[data-testid="folders-smart-folder"] svg[data-symbol="users"]')).toHaveCount(0)
   await expect(section.locator('[data-testid="folders-smart-folder"] svg[data-symbol="paperclip"]')).toHaveCount(1)
   await expect(section.getByTestId('folders-smart-new')).toHaveAttribute('href', '/smart/new')
   // "Shared with me" is the tile at the top of the page (since 23.11.2026), leading to the page of shares.

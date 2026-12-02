@@ -1,5 +1,5 @@
 ---
-icon: note
+icon: notebook-pen
 ---
 # Neue Notiz, Titel und Eingang
 

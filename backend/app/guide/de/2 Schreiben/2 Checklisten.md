@@ -1,5 +1,5 @@
 ---
-icon: checklist
+icon: list-checks
 ---
 # Checklisten
 

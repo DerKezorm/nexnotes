@@ -108,9 +108,19 @@ def init_db() -> None:
     from .services import shares
 
     shares.migrate(engine, owed)
+    # 1.5.0, ui 1.6.0: the stored symbols become lucide names, once, with a backup before.
+    from .services import symbols
+
+    symbols.migrate(engine, backup=_backup_before_symbols)
     if owed:
         with engine.begin() as connection:
             connection.execute(text("DELETE FROM settings WHERE key = :key"), {"key": OWED})
+
+
+def _backup_before_symbols() -> None:
+    from .services import backups
+
+    backups.create(kind=backups.UPDATE, note="before renaming symbols")
 
 
 #: The setting that names the columns (``table.column``) whose one-time migrations have not run yet: written in one

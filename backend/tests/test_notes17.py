@@ -400,11 +400,11 @@ def test_notes17_ac5_tags_keep_their_hash_and_the_properties_stand_at_the_top(cl
     note_id = new_note(client, "Markt", "#einkauf am Anfang\n\nMilch für #haushalt und (#bio)")
     assert client.put(f"/api/notes/{note_id}/pin", json={"pinned": True}).status_code == 200
     assert client.put(f"/api/notes/{note_id}/color", json={"color": "green"}).status_code == 200
-    assert client.put(f"/api/notes/{note_id}/icon", json={"icon": "basket"}).status_code == 200
+    assert client.put(f"/api/notes/{note_id}/icon", json={"icon": "shopping-basket"}).status_code == 200
     front, body = front_and_body(markdown_of(client, note_id))
     stored_note = notes_of(note_id)
     assert front["title"] == '"Markt"'
-    assert front["pinned"] == "true" and front["color"] == '"green"' and front["icon"] == '"basket"'
+    assert front["pinned"] == "true" and front["color"] == '"green"' and front["icon"] == '"shopping-basket"'
     assert front["created"] == stored_note.created_at.isoformat(timespec="seconds")
     assert front["updated"] == stored_note.updated_at.isoformat(timespec="seconds")
     assert "pinned_at" in front

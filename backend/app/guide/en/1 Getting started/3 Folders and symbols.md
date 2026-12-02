@@ -9,7 +9,7 @@ Make folders with **+** next to "Folders" in the sidebar. Folders can live in fo
 
 ## Symbol and colour
 
-Every folder carries a symbol, the folder by default. Under **"…" › Symbol and color** you pick one of more than 250 symbols (with search) and one of twelve colours, or your own as `#rrggbb`. So you spot "Recipes" or "Holidays" at a glance.
+Every folder carries a symbol, the folder by default. Under **"…" › Symbol and color** you pick one of 260 symbols (with search in English and German) and one of twelve colours, or your own as `#rrggbb`; on top you see at once how the folder will look, and **Save** takes it. So you spot "Recipes" or "Holidays" at a glance.
 
 ## Arranging
 

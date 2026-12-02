@@ -141,7 +141,7 @@ def test_notes26_ac1_a_new_account_gets_the_guide_in_its_language(guide_on, clie
     assert _guide_jobs() == 0
     top = _top(paula.id)
     assert [folder.name for folder in top] == [name]
-    assert top[0].icon == "book" and top[0].color == "honey"
+    assert top[0].icon == "book-open" and top[0].color == "honey"
     topics = _children(top[0].id)
     source = guide.load(language)
     assert [folder.name for folder in topics] == [topic.name for topic in source.folders]

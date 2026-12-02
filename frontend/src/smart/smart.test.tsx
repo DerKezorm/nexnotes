@@ -91,7 +91,7 @@ function answer(call: Call): Response {
     const name = String(body?.name ?? '')
     const there = taken(name)
     if (there) return reply(409, { detail: { code: 'smart_folder_exists', message: 'x', name: there.name || 'Offene Checklisten' } })
-    const folder: SmartFolder = { id: `s${++made}`, name: name.trim(), preset: '', icon: String(body?.icon ?? 'filter'), color: String(body?.color ?? ''), match: (body?.match as 'all' | 'any') ?? 'all', conditions: body?.conditions as Condition[], position: smart.length }
+    const folder: SmartFolder = { id: `s${++made}`, name: name.trim(), preset: '', icon: String(body?.icon ?? 'funnel'), color: String(body?.color ?? ''), match: (body?.match as 'all' | 'any') ?? 'all', conditions: body?.conditions as Condition[], position: smart.length }
     smart = [...smart, folder]
     return reply(201, folder)
   }
@@ -235,7 +235,7 @@ const PRESET_CONDITIONS: Record<Exclude<Preset, ''>, Condition[]> = {
   attachments: [{ kind: 'attachment', type: 'any' }],
 }
 
-const PRESET_ICONS: Record<Exclude<Preset, ''>, string> = { open_tasks: 'filter', recent: 'filter', attachments: 'paperclip' }
+const PRESET_ICONS: Record<Exclude<Preset, ''>, string> = { open_tasks: 'funnel', recent: 'funnel', attachments: 'paperclip' }
 
 function preset(id: string, kind: Exclude<Preset, ''>, position: number): SmartFolder {
   return { id, name: '', preset: kind, icon: PRESET_ICONS[kind], color: '', match: 'all', conditions: PRESET_CONDITIONS[kind], position }
@@ -398,7 +398,7 @@ describe('NOTES-7 smart folders', () => {
         { kind: 'tag', op: 'has', key: 'bad', label: 'bad' },
         { kind: 'date', field: 'updated', period: 'week' },
       ],
-      icon: 'filter',
+      icon: 'funnel',
       color: '',
     })
     expect(where).toBe('/smart/s1')
@@ -429,7 +429,7 @@ describe('NOTES-7 smart folders', () => {
   })
 
   it('NOTES-7 EC-6 the same name twice: the tag page and the editor say so', async () => {
-    smart = [...smart, { id: 'x', name: '#einkauf', preset: '', icon: 'filter', color: '', match: 'all', conditions: [], position: 2 }]
+    smart = [...smart, { id: 'x', name: '#einkauf', preset: '', icon: 'funnel', color: '', match: 'all', conditions: [], position: 2 }]
     await render('/tags/einkauf')
     await settle(100)
     // In the head's "…" of the tag.
@@ -449,14 +449,14 @@ describe('NOTES-7 smart folders', () => {
   })
 
   it('NOTES-7 AC-6 editing keeps the folder, deleting asks once and goes without the trash', async () => {
-    smart = [...smart, { id: 's7', name: 'Rezepte', preset: '', icon: 'filter', color: '', match: 'all', conditions: [{ kind: 'tag', op: 'has', key: 'rezept', label: 'rezept' }], position: 2 }]
+    smart = [...smart, { id: 's7', name: 'Rezepte', preset: '', icon: 'funnel', color: '', match: 'all', conditions: [{ kind: 'tag', op: 'has', key: 'rezept', label: 'rezept' }], position: 2 }]
     await render('/smart/s7/edit')
     await settle(60)
     expect(($('smart-name') as HTMLInputElement).value).toBe('Rezepte')
     expect(($('smart-tag') as HTMLInputElement).value).toBe('#rezept')
     await typeInto($('smart-name'), 'Rezepte zum Ausprobieren')
     await click($('smart-save'))
-    expect(posted('/api/smart-folders/s7', 'PUT')[0].body).toEqual({ name: 'Rezepte zum Ausprobieren', match: 'all', conditions: [{ kind: 'tag', op: 'has', key: 'rezept', label: 'rezept' }], icon: 'filter', color: '' })
+    expect(posted('/api/smart-folders/s7', 'PUT')[0].body).toEqual({ name: 'Rezepte zum Ausprobieren', match: 'all', conditions: [{ kind: 'tag', op: 'has', key: 'rezept', label: 'rezept' }], icon: 'funnel', color: '' })
     expect(where).toBe('/smart/s7')
     await settle(60)
     await click($('smart-more'))
@@ -479,7 +479,7 @@ describe('NOTES-7 smart folders', () => {
     await choose($('smart-period'), 'month')
     await click($('smart-save'))
     // Unchanged, the name stays the preset's: the next language shows its own.
-    expect(posted('/api/smart-folders/p2', 'PUT')[0].body).toEqual({ name: '', match: 'all', conditions: [{ kind: 'date', field: 'updated', period: 'month' }], icon: 'filter', color: '' })
+    expect(posted('/api/smart-folders/p2', 'PUT')[0].body).toEqual({ name: '', match: 'all', conditions: [{ kind: 'date', field: 'updated', period: 'month' }], icon: 'funnel', color: '' })
     act(() => root?.unmount())
     box.remove()
     await i18n.changeLanguage('en')
@@ -496,7 +496,7 @@ describe('NOTES-7 smart folders', () => {
     expect(keys).toContain('tiles')
     const links = $$('sidebar-smart-folder')
     expect(links.map((link) => link.textContent)).toEqual(['Offene Checklisten', 'Zuletzt bearbeitet', 'Anhänge'])
-    expect(links.map((link) => link.querySelector('[data-symbol]')!.getAttribute('data-symbol'))).toEqual(['filter', 'filter', 'paperclip'])
+    expect(links.map((link) => link.querySelector('[data-symbol]')!.getAttribute('data-symbol'))).toEqual(['funnel', 'funnel', 'paperclip'])
     // Deleted, it is gone like any other smart folder.
     act(() => root?.unmount())
     box.remove()
@@ -521,7 +521,7 @@ describe('NOTES-7 smart folders', () => {
     await previewed()
     expect(posted('/api/smart-folders/preview').at(-1)!.body!.conditions).toEqual([{ kind: 'shared', op: 'with_me' }, { kind: 'attachment', type: 'pdf' }])
     await click($('smart-save'))
-    expect(posted('/api/smart-folders')[0].body).toEqual({ name: 'Von anderen', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }, { kind: 'attachment', type: 'pdf' }], icon: 'filter', color: '' })
+    expect(posted('/api/smart-folders')[0].body).toEqual({ name: 'Von anderen', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }, { kind: 'attachment', type: 'pdf' }], icon: 'funnel', color: '' })
   })
 
   it('NOTES-7 AC-4 "Anhänge" opens as the gallery of its notes\' attachments, beside list and tiles, and an entry opens its note', async () => {
@@ -581,7 +581,7 @@ describe('NOTES-7 smart folders', () => {
   })
 
   it('NOTES-7 AC-1 a smart folder "Geteilt: mit mir geteilt" leads to the page of what others shared (owners, rights, leaving)', async () => {
-    smart = [...smart, { id: 'p3', name: 'Von anderen', preset: '', icon: 'people', color: '', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }], position: 2 }]
+    smart = [...smart, { id: 'p3', name: 'Von anderen', preset: '', icon: 'users', color: '', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }], position: 2 }]
     await render('/smart/p3')
     expect($('smart-shared-page')!.getAttribute('href')).toBe('/shared')
     expect($('smart-shared-page')!.textContent).toBe('Mit mir geteilt')
@@ -589,13 +589,13 @@ describe('NOTES-7 smart folders', () => {
   })
 
   it('NOTES-7 AC-8 the section "Intelligent" stands after the folders, with the filter symbol, in the order dragged', async () => {
-    smart = [...smart, { id: 's3', name: 'Drei', preset: '', icon: 'filter', color: '', match: 'all', conditions: [{ kind: 'pinned' }], position: 2 }]
+    smart = [...smart, { id: 's3', name: 'Drei', preset: '', icon: 'funnel', color: '', match: 'all', conditions: [{ kind: 'pinned' }], position: 2 }]
     await render('/')
     const keys = SIDEBAR_SECTIONS.map((section) => section.key)
     expect(keys.indexOf('smart')).toBe(keys.indexOf('folders') + 1)
     expect($('sidebar-smart')!.querySelector('h2')!.textContent).toBe('Intelligent')
     const links = $$('sidebar-smart-folder')
-    expect(links.map((link) => link.querySelector('[data-symbol]')!.getAttribute('data-symbol'))).toEqual(['filter', 'filter', 'filter'])
+    expect(links.map((link) => link.querySelector('[data-symbol]')!.getAttribute('data-symbol'))).toEqual(['funnel', 'funnel', 'funnel'])
     // Alt + arrow down moves the first one down.
     await press(links[0], 'ArrowDown', { altKey: true })
     expect(posted('/api/smart-folders/order', 'PUT')[0].body).toEqual({ ids: ['p2', 'p1', 's3'] })
@@ -621,7 +621,7 @@ describe('NOTES-7 smart folders', () => {
   })
 
   it('NOTES-7 EC-2 when nothing fits it says so and shows the conditions', async () => {
-    smart = [...smart, { id: 's4', name: 'Leer', preset: '', icon: 'filter', color: '', match: 'any', conditions: [{ kind: 'tag', op: 'has', key: 'rezept', label: 'rezept' }, { kind: 'folder', op: 'tree', id: 'f1' }, { kind: 'date', field: 'updated', period: 'week' }], position: 2 }]
+    smart = [...smart, { id: 's4', name: 'Leer', preset: '', icon: 'funnel', color: '', match: 'any', conditions: [{ kind: 'tag', op: 'has', key: 'rezept', label: 'rezept' }, { kind: 'folder', op: 'tree', id: 'f1' }, { kind: 'date', field: 'updated', period: 'week' }], position: 2 }]
     await render('/smart/s4')
     const empty = $('smart-empty')!
     expect(empty.textContent).toContain('Gerade passt keine Notiz')
@@ -792,12 +792,12 @@ describe('the symbol and color of a smart folder (fifth review)', () => {
     items = [item('n1', { tasks: { done: 0, total: 1 } })]
     await render('/smart/new')
     const preview = () => $('smart-look-preview')!.querySelector('svg')!
-    expect(preview().getAttribute('data-symbol')).toBe('filter')
+    expect(preview().getAttribute('data-symbol')).toBe('funnel')
     const look = $('smart-look')!
     // The same parts as the folder's dialog: the symbol grid and the color swatches.
     expect(look.querySelector('[data-testid="symbol-grid"]')).not.toBeNull()
     await click(look.querySelector('[role="radio"][data-symbol="star"]'))
-    await click(look.querySelector('button[data-color="#4ade80"]'))
+    await click(look.querySelector('button[data-color="green"]'))
     expect(preview().getAttribute('data-symbol')).toBe('star')
     expect(preview().style.color).toBe('rgb(74, 222, 128)')
     await typeInto($('smart-name'), 'Sterne')

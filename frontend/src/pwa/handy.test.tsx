@@ -54,8 +54,8 @@ function phone(width = PHONE_WIDTH) {
 
 let signedIn = true
 const SMART = [
-  { id: 's-open', name: '', preset: 'open_tasks', icon: 'filter', color: '', match: 'all', conditions: [{ kind: 'tasks', op: 'open' }], position: 0 },
-  { id: 's-shared', name: 'Von anderen', preset: '', icon: 'people', color: '', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }], position: 1 },
+  { id: 's-open', name: '', preset: 'open_tasks', icon: 'funnel', color: '', match: 'all', conditions: [{ kind: 'tasks', op: 'open' }], position: 0 },
+  { id: 's-shared', name: 'Von anderen', preset: '', icon: 'users', color: '', match: 'all', conditions: [{ kind: 'shared', op: 'with_me' }], position: 1 },
   { id: 's-files', name: '', preset: 'attachments', icon: 'paperclip', color: '', match: 'all', conditions: [{ kind: 'attachment', type: 'any' }], position: 2 },
   { id: 's-own', name: 'Rezepte offen', preset: '', match: 'all', conditions: [{ kind: 'pinned' }], position: 3 },
 ]
@@ -210,7 +210,7 @@ describe('NOTES-23 AC-1 on a phone one view after the other', () => {
     const rows = [...section.querySelectorAll<HTMLAnchorElement>('[data-testid="folders-smart-folder"]')]
     expect(rows.map((row) => row.textContent)).toEqual([t('smart.preset.open_tasks') + '›', 'Von anderen›', t('smart.preset.attachments') + '›', 'Rezepte offen›'])
     expect(rows.map((row) => row.getAttribute('href'))).toEqual(['/smart/s-open', '/smart/s-shared', '/smart/s-files', '/smart/s-own'])
-    expect(rows.map((row) => row.querySelector('[data-symbol]')!.getAttribute('data-symbol'))).toEqual(['filter', 'people', 'paperclip', 'filter'])
+    expect(rows.map((row) => row.querySelector('[data-symbol]')!.getAttribute('data-symbol'))).toEqual(['funnel', 'users', 'paperclip', 'funnel'])
     expect(find('folders-smart-new')!.getAttribute('href')).toBe('/smart/new')
     await click(rows[1])
     expect(where()).toBe('/smart/s-shared')

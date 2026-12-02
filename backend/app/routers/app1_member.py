@@ -20,7 +20,7 @@ from ..db import SessionLocal
 from ..errors import error
 from ..models import Account as AccountRow
 from ..models import Folder, utcnow
-from ..services import appsync, avatars, folder_copy, folders, nextasks, notes, notes_list, shares, tags
+from ..services import appsync, avatars, folder_copy, folders, nextasks, notes, notes_list, shares, symbols, tags
 from ..services.inbox import inbox_for
 from ..services.nextasks import NextasksError
 from .app1 import Device, account_out
@@ -48,7 +48,7 @@ class NewFolder(BaseModel):
     id: str = Field(min_length=1, max_length=64)
     name: str = Field(max_length=1000)
     parent_id: str | None = Field(default=None, max_length=64)
-    icon: str = Field(default="", max_length=64)
+    icon: symbols.AppIcon = Field(default="", max_length=64)
     color: str = Field(default="", max_length=16)
 
 
@@ -83,7 +83,7 @@ def create_folder(found: Device, body: NewFolder, response: Response) -> dict[st
 
 class FolderPatch(BaseModel):
     name: str | None = Field(default=None, max_length=1000)
-    icon: str | None = Field(default=None, max_length=64)
+    icon: symbols.AppIconOrNone = Field(default=None, max_length=64)
     color: str | None = Field(default=None, max_length=16)
     parent_id: str | None = Field(default=None, max_length=64)
 

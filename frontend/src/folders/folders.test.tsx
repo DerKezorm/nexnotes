@@ -259,7 +259,12 @@ describe('the folder tree of the sidebar (NOTES-4)', () => {
     click(button('Green'))
     click(button('Star'))
     await settle()
-    expect(changes().map((call) => call.body)).toEqual([{ color: 'green' }, { icon: 'star' }])
+    // Nothing is stored before "Save" (ui 1.6.0); then both at once.
+    expect(changes()).toEqual([])
+    click(button('Save'))
+    await settle()
+    expect(changes().map((call) => call.body)).toEqual([{ icon: 'star', color: 'green' }])
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
     await act(async () => {
       folders = folders.map((f) => (f.parent_id === null ? { ...f, position: ['r', 'h', 'a'].indexOf(f.id) } : f))
     })
@@ -433,51 +438,61 @@ describe('NOTES-4 AC-10 a color of its own', () => {
 
   it('NOTES-4 AC-10 the chosen color carries a check mark, focus alone does not; the preview shows the choice', async () => {
     const dialog = await styleOf('Haushalt')
-    const chosen = [...dialog.querySelectorAll('[aria-pressed="true"][data-color]')]
+    const chosen = [...dialog.querySelectorAll('[aria-checked="true"][data-color]')]
     expect(chosen.map((one) => one.getAttribute('aria-label'))).toEqual(['Honey'])
     expect(dialog.querySelectorAll('[data-testid="color-chosen"]')).toHaveLength(1)
     expect(preview(dialog).style.color).toBe('rgb(242, 193, 78)')
     // Focus on another color is no choice: no check mark, the preview stays.
     act(() => button('Green', dialog).focus())
-    expect(button('Green', dialog).getAttribute('aria-pressed')).toBe('false')
+    expect(button('Green', dialog).getAttribute('aria-checked')).toBe('false')
     expect(button('Green', dialog).querySelector('[data-testid="color-chosen"]')).toBeNull()
     click(button('Green', dialog))
     await settle()
     expect(preview(dialog).style.color).toBe('rgb(74, 222, 128)')
     expect(button('Green', dialog).querySelector('[data-testid="color-chosen"]')).not.toBeNull()
+    // "Cancel" leaves the folder as it was.
+    click(button('Cancel', dialog))
+    await settle()
+    expect(changes()).toEqual([])
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
   it('NOTES-4 AC-10 an own color as #rrggbb or from the picker is saved, shown readable and kept at hand', async () => {
     const dialog = await styleOf('Haushalt')
     const hex = dialog.querySelector<HTMLInputElement>('[data-testid="color-hex"]')!
-    // Not a color: said at the field, nothing sent.
+    const rgb = (value: string) => `rgb(${[1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16)).join(', ')})`
+    // Not a color: said at the field.
     type(hex, '#fff')
     key(hex, 'Enter')
     await settle()
-    expect(dialog.querySelector('#color-hex-wrong')!.textContent).toBe('Enter the color as #rrggbb, for example #1e3a8a.')
-    expect(changes()).toEqual([])
+    expect(dialog.querySelector('[role="alert"]')!.textContent).toContain('#rrggbb')
     type(hex, '#1E3A8A')
     key(hex, 'Enter')
     await settle()
-    expect(changes().map((call) => call.body)).toEqual([{ color: '#1e3a8a' }])
-    // The preview follows at once, lighter than the dark blue so that it reads on dark backgrounds too.
-    const shown = readableColor('#1e3a8a')
-    expect(shown).not.toBe('#1e3a8a')
-    const rgb = (value: string) => `rgb(${[1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16)).join(', ')})`
-    expect(preview(dialog).style.color).toBe(rgb(shown))
+    expect(preview(dialog).style.color).toBe(rgb('#1e3a8a'))
     // The system's picker: its result counts when it closes.
     const picker = dialog.querySelector<HTMLInputElement>('[data-testid="color-picker"]')!
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(picker, '#c81e1e')
     act(() => void picker.dispatchEvent(new Event('change', { bubbles: true })))
     await settle()
-    expect(changes().map((call) => call.body)).toEqual([{ color: '#1e3a8a' }, { color: '#c81e1e' }])
     expect(preview(dialog).style.color).toBe('rgb(200, 30, 30)')
-    // Both own colors stay at hand, the last one first, and one click takes one again.
-    const own = [...dialog.querySelectorAll<HTMLElement>('[data-color^="#"]')].filter((one) => one.getAttribute('aria-label')!.startsWith('Own color'))
+    // Both own colors stay at hand, the last one first, and one click takes one again; nothing stored yet.
+    const own = [...dialog.querySelectorAll<HTMLElement>('button[data-color^="#"]')]
     expect(own.map((one) => one.dataset.color)).toEqual(['#c81e1e', '#1e3a8a'])
     click(own[1])
     await settle()
-    expect(changes().at(-1)!.body).toEqual({ color: '#1e3a8a' })
+    expect(changes()).toEqual([])
+    click(button('Save', dialog))
+    await settle()
+    expect(changes().map((call) => call.body)).toEqual([{ color: '#1e3a8a' }])
+    // Kept for the account in this browser where nexnotes kept them before ui 1.6.0, the one taken last first.
+    const kept = Object.keys(localStorage).filter((name) => name.startsWith('nexnotes.folder.colors.'))
+    expect(kept).toHaveLength(1)
+    expect(JSON.parse(localStorage.getItem(kept[0])!)).toEqual(['#1e3a8a', '#c81e1e'])
+    // The folder's mark: lighter than the dark blue so that it reads on dark backgrounds too.
+    const shown = readableColor('#1e3a8a')
+    expect(shown).not.toBe('#1e3a8a')
+    expect((row('Haushalt').querySelector('svg[data-symbol]') as SVGElement).style.color).toBe(rgb(shown))
   })
 })
 

@@ -1,5 +1,5 @@
 ---
-icon: filter
+icon: funnel
 ---
 # Intelligente Ordner
 

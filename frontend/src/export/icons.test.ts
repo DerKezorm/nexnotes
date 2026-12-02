@@ -7,7 +7,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { SYMBOLS } from '../lib/symbols'
+import { SYMBOLS } from '../vendor/nexui'
 
 type Files = {
   readFileSync: (file: string, encoding: string) => string
