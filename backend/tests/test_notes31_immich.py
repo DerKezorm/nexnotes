@@ -1,7 +1,8 @@
 """NOTES-31 "Aus Immich": a photo or video of the person's own Immich becomes an attachment of a note the way an upload
-does (module immich 0.1.0, ``services/immich_store.py``). The module's contract runs in ``tests/neximmich``; here what
+does (module immich 0.1.1, ``services/immich_store.py``). The module's contract runs in ``tests/neximmich``; here what
 is nexnotes' own: the way of ``POST /api/attachments`` (place and camera data, the view and the preview, videos), the
-limit, the storage, locked notes, the copy that stays, the right of konten 1.3.0, the account that goes."""
+limit, the storage, locked notes, the copy that stays, the name from Immich, the right of konten 1.3.0, the account
+that goes."""
 
 from __future__ import annotations
 
@@ -122,6 +123,26 @@ def test_notes31_ac7_a_video_is_taken_as_an_uploaded_one_is(client, operator, im
     uploaded = upload(client, note["id"], clip.original, "CLIP.MP4").json()
     assert taken.json()["kind"] == uploaded["kind"] == "video"
     assert taken.json()["duration_ms"] == uploaded["duration_ms"]
+
+
+def test_notes31_ac10_a_photo_keeps_its_name_from_immich_never_immich_s_id(client, operator, immich):
+    """immich 0.1.1: the attachment is named as the photo is in Immich (``originalFileName``); a photo Immich knows only
+    by its id is named after when it was taken, never ``072a6a4c-889f-…``."""
+    named = _photo(png(40, 30), "IMG_1234.PNG", "image/png")
+    nameless = _photo(png(40, 30), "", "image/png")
+    nameless.name = f"{nameless.id}.PNG"
+    _open(client, immich)
+    _connect(client, immich, named, nameless)
+    listed = {entry["id"]: entry["name"] for entry in client.get("/api/immich/timeline").json()["assets"]}
+    assert listed == {named.id: "IMG_1234.PNG", nameless.id: "IMG_20261120_100000.PNG"}
+    note = new_note(client, title="Namen")
+    for asset, name in ((named, "IMG_1234.PNG"), (nameless, "IMG_20261120_100000.PNG")):
+        row = _take(client, asset, note["id"]).json()
+        assert row["name"] == name
+        assert client.get(f"/api/attachments/{row['id']}").json()["name"] == name
+        with SessionLocal() as db:
+            assert db.scalar(select(Attachment.name).where(Attachment.id == row["id"])) == name
+        assert nameless.id[:8] not in row["name"]
 
 
 def test_notes31_ac8_the_copy_stays_when_immich_is_gone_or_disconnected(client, operator, immich):

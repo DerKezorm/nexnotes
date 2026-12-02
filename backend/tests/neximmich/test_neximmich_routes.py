@@ -207,6 +207,29 @@ def test_a_photo_taken_is_kept_like_an_upload_of_the_person(app: Any, immich: Fa
     assert immich.calls(f"/api/assets/{photo.id}/original") + immich.calls(f"/api/assets/{photo.id}/thumbnail") >= 1
 
 
+def test_a_file_taken_keeps_its_name_from_immich_never_immich_s_id(app: Any, immich: FakeImmich) -> None:
+    """0.1.1: the file keeps Immich's original name (``originalFileName``), in the form preview or mail with the ending
+    of what came (``IMG_1234.jpg``); a name that is only an id of Immich gives way to when it was taken."""
+    _open(app, immich)
+    named = _photo(name="IMG_1234.PNG")
+    nameless = _photo()
+    nameless.name = f"{nameless.id}.PNG"
+    _connect(app, immich, named, nameless)
+    timeline = app.client("member").get(f"{app.prefix}/timeline").json()["assets"]
+    listed = {entry["id"]: entry["name"] for entry in timeline}
+    assert listed == {named.id: "IMG_1234.PNG", nameless.id: "IMG_20261120_100000.PNG"}
+    form = _config(app).forms[0]
+    ending = {"original": ".PNG", "mail": ".jpg", "preview": ".png"}[form]
+    for asset, stem in ((named, "IMG_1234"), (nameless, "IMG_20261120_100000")):
+        target = app.target("member")
+        taken = app.client("member").post(f"{app.prefix}/assets/{asset.id}/take", json={"form": form, "target": target})
+        assert taken.status_code in (200, 201), taken.text
+        kept = app.kept_name("member", target, taken.json())
+        if kept is not None:
+            assert kept == stem + ending
+            assert asset.id not in kept and asset.id[:8] not in kept
+
+
 def test_larger_than_the_limit_is_refused_before_anything_is_loaded(app: Any, immich: FakeImmich) -> None:
     _open(app, immich)
     if "original" not in _config(app).forms:

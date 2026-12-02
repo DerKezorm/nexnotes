@@ -1,4 +1,4 @@
-// Vorlage neximmich 0.1.0
+// Vorlage neximmich 0.1.1
 // @vitest-environment jsdom
 /**
  * Immich in the app (plan "Immich – Modul"): the person's card under Mein Konto › Verbindungen in each of its states
@@ -7,7 +7,9 @@
  * key page, the rights and the rights a key lacks, "Trennen" after asking; the operator's card under
  * Server › Verbindungen; the dialog "Aus Immich" with videos and their length, what is larger than the app takes greyed
  * out with size and limit, several chosen at once, the choice "Für Mail" and "Original", the people of Immich and the
- * person a contact's name names. Copied once by bauplaene/immich/tools/sync.py to `frontend/src/neximmich.test.tsx`;
+ * person a contact's name names. Since 0.1.1: the mark of Immich in both cards, the dialog's fixed head and foot with
+ * only the tiles scrolling between them, the size and the limit of a tile too large on two whole lines, and its name.
+ * Copied once by bauplaene/immich/tools/sync.py to `frontend/src/neximmich.test.tsx`;
  * then the app's file. Fill in the places marked APP.
  */
 import { act } from 'react'
@@ -16,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { NexuiLanguage } from './vendor/nexui'
 import { ImmichCard } from './vendor/neximmich/ImmichCard'
+import { ImmichMark } from './vendor/neximmich/ImmichMark'
 import { ImmichOperatorCard } from './vendor/neximmich/ImmichOperatorCard'
 import { ImmichPicker } from './vendor/neximmich/ImmichPicker'
 import { IMMICH_TEXTS, formatDuration, overLimit, personNamed } from './vendor/neximmich/immich'
@@ -207,6 +210,76 @@ describe('the card under Server › Verbindungen (neximmich 0.1.0)', () => {
     expect(text()).toContain('Immich 1.140.1')
     expect(byTest('immich-saved')?.textContent).toBe(de.operator.saved)
     expect(byTest('immich-accounts')?.getAttribute('href')).toBe('/settings/accounts')
+  })
+})
+
+describe('the mark of Immich in both cards (neximmich 0.1.1)', () => {
+  it('shows Immich\'s windmill on a neutral tile in the person\'s card and the operator\'s card', async () => {
+    await show(<ImmichCard app={APP} request={request} base={BASE} />)
+    const own = document.querySelector('[data-card="immich"] [data-part="card-mark"] [data-part="immich-mark"]')
+    expect(own).not.toBeNull()
+    expect(own?.querySelectorAll('path').length).toBe(5)
+    expect(own?.closest('[aria-hidden]')).not.toBeNull()
+    await act(async () => root.unmount())
+    root = createRoot(box)
+    await show(<ImmichOperatorCard request={request} base={BASE} />)
+    expect(document.querySelector('[data-part="card-mark"] [data-part="immich-mark"]')).not.toBeNull()
+  })
+
+  it('has a light and a dark tile', async () => {
+    await show(
+      <>
+        <ImmichMark dark={false} />
+        <ImmichMark dark />
+      </>,
+    )
+    const marks = document.querySelectorAll('[data-part="immich-mark"]')
+    const [light, dark] = [marks.item(0), marks.item(1)]
+    expect(light.getAttribute('data-theme')).toBe('light')
+    expect(dark.getAttribute('data-theme')).toBe('dark')
+    expect(light.querySelector('rect')?.getAttribute('fill')).not.toBe(dark.querySelector('rect')?.getAttribute('fill'))
+  })
+})
+
+describe('the dialog "Aus Immich": fixed head and foot (neximmich 0.1.1)', () => {
+  it('keeps the head and the foot outside the part that scrolls, which holds only the tiles', async () => {
+    await show(<ImmichPicker request={request} base={BASE} app={APP} info={PICKER} onPick={() => undefined} onClose={() => undefined} />)
+    const layout = byTest('immich-layout') as HTMLElement
+    const parts = Array.from(layout.children).map((child) => child.getAttribute('data-testid'))
+    expect(parts).toEqual(['immich-head', 'immich-scroll', 'immich-foot'])
+    const [head, scroll, foot] = ['immich-head', 'immich-scroll', 'immich-foot'].map((id) => byTest(id) as HTMLElement) as [HTMLElement, HTMLElement, HTMLElement]
+    expect(layout.className).toMatch(/\bflex-col\b/)
+    expect(layout.className).toMatch(/\bh-\[min\(/)
+    expect(scroll.className.split(' ')).toEqual(expect.arrayContaining(['min-h-0', 'flex-1', 'overflow-y-auto']))
+    expect(head.className.split(' ')).toContain('shrink-0')
+    expect(foot.className.split(' ')).toContain('shrink-0')
+    expect(foot.className).not.toMatch(/\bsticky\b/)
+    expect(scroll.contains(byTest('immich-tiles'))).toBe(true)
+    expect(scroll.querySelector('h3')?.textContent).toBeTruthy()
+    for (const part of ['immich-copies', 'immich-count', 'immich-cancel', 'immich-take']) {
+      expect(foot.contains(byTest(part)), part).toBe(true)
+      expect(scroll.contains(byTest(part)), part).toBe(false)
+    }
+    expect(byTest('immich-copies')?.textContent).toBe(de.picker.copies.replace('{app}', APP))
+    expect(head.contains(byTest('immich-ways'))).toBe(true)
+    expect(head.contains(byTest('immich-month'))).toBe(true)
+    await click(byTest('immich-way-search'))
+    expect(head.contains(byTest('immich-search'))).toBe(true)
+    expect(scroll.contains(byTest('immich-search'))).toBe(false)
+  })
+
+  it('writes the size and the limit of a tile too large whole, on two lines, and names both', async () => {
+    await show(<ImmichPicker request={request} base={BASE} info={PICKER} onPick={() => undefined} onClose={() => undefined} />)
+    const large = byTest(`immich-asset-${LARGE.id}`) as HTMLButtonElement
+    const badge = large.querySelector('[data-testid="immich-too-large"]') as HTMLElement
+    expect(badge.querySelector('[data-part="size"]')?.textContent).toBe('5 MB')
+    expect(badge.querySelector('[data-part="limit"]')?.textContent).toBe(de.picker.tooLargeLimit.replace('{limit}', '3 MB'))
+    expect(badge.className).not.toMatch(/\btruncate\b/)
+    expect(large.getAttribute('title')).toBe(de.picker.tooLarge.replace('{size}', '5 MB').replace('{limit}', '3 MB'))
+    const label = large.getAttribute('aria-label') ?? ''
+    expect(label).toContain('5 MB')
+    expect(label).toContain('3 MB')
+    expect(label).not.toBe(large.getAttribute('title'))
   })
 })
 

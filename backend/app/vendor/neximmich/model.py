@@ -49,10 +49,11 @@ class Fetched:
     """A photo or video copied from Immich (decision 5), for the app to keep through its own way of uploading
     (decision 6). ``file`` is open for reading at its start; the module closes it after ``Store.take``.
 
-    ``name`` is the file's name in Immich (with the ending of the form: ``.jpg`` for ``mail``), ``mime`` what Immich
-    says it is (the app decides by the content, as for an upload), ``kind`` ``image`` or ``video``, ``form`` the form
-    chosen, ``taken_at`` when it was taken (ISO, or ""), ``faces`` the faces on it where the app has people and the key
-    may read them (else empty)."""
+    ``name`` is the file's own name in Immich (``originalFileName``, ``IMG_1234.HEIC``; since 0.1.1 never Immich's id,
+    see ``browse.file_name``), with the ending of the form for ``preview`` and ``mail`` (``IMG_1234.jpg``): the app
+    keeps the file under this name, as an upload under its own. ``mime`` what Immich says it is (the app decides by
+    the content, as for an upload), ``kind`` ``image`` or ``video``, ``form`` the form chosen, ``taken_at`` when it was
+    taken (ISO, or ""), ``faces`` the faces on it where the app has people and the key may read them (else empty)."""
 
     asset: str
     name: str

@@ -65,11 +65,6 @@ def faces(connection: Connection, asset: str) -> dict[str, Any]:
     return {"faces": [face.json() for face in browse.faces(connection, asset)]}
 
 
-def _stem(name: str, asset: str) -> str:
-    stem = name.rsplit(".", 1)[0] if "." in name else name
-    return stem or f"immich-{asset[:8]}"
-
-
 def _as_jpeg(file: Any) -> Any:
     """The large picture as a JPEG (the form ``mail``: HEIC or WebP do not arrive everywhere). Needs Pillow, which
     every app with mail has; without it the picture stays as it came."""
@@ -124,7 +119,7 @@ def take(store: Store, viewer: Viewer, connection: Connection, asset: str, form:
     # storage): nothing is fetched in vain.
     admit = getattr(store, "admit", None)
     if admit is not None:
-        admit(viewer, target, shown["name"] or f"immich-{asset[:8]}", size if original else None)
+        admit(viewer, target, shown["name"] if original else browse.file_name(info, ".jpg"), size if original else None)
     path = f"/api/assets/{asset}/original" if original else f"/api/assets/{asset}/thumbnail"
     most = (limit if limit is not None else MAX_ORIGINAL) if original else MAX_PREVIEW
     sink: Any = tempfile.SpooledTemporaryFile(max_size=IN_MEMORY)  # noqa: SIM115 (closed below)
@@ -140,7 +135,7 @@ def take(store: Store, viewer: Viewer, connection: Connection, asset: str, form:
         mime = answer.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         if original:
             mime = str(info.get("originalMimeType") or mime or "application/octet-stream")[:100]
-            name = shown["name"] or f"immich-{asset[:8]}"
+            name = shown["name"]
         else:
             if form == "mail":
                 sink = _as_jpeg(sink)
@@ -148,7 +143,7 @@ def take(store: Store, viewer: Viewer, connection: Connection, asset: str, form:
             else:
                 sink.seek(0)
                 mime = pictures.KINDS.get(pictures.sniff(sink.read(16)) or "", mime)
-            name = _stem(shown["name"], asset) + ENDINGS.get(mime, "")
+            name = browse.file_name(info, ENDINGS.get(mime, ""))
         sink.seek(0, io.SEEK_END)
         length = sink.tell()
         sink.seek(0)

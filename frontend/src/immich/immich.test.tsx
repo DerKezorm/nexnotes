@@ -25,6 +25,7 @@ import i18n from '../i18n'
 import { AreaContent } from '../pages/settings/SettingsAreas'
 import type { ImmichAsset, ImmichState } from '../vendor/neximmich'
 import { forgetImmich } from './api'
+import { ImmichAccountCard } from './Cards'
 import { attachFromImmich } from './attach'
 import './register'
 
@@ -184,6 +185,31 @@ describe('NOTES-31 AC-3 "Aus Immich" beside "Anhängen"', () => {
     expect(byTest('immich-picker')).not.toBeNull()
   })
 
+  it('NOTES-31 AC-12 the dialog keeps its head and foot, only the tiles scroll, and a tile too large says size and limit whole', async () => {
+    answer = (path) =>
+      path.startsWith('/api/immich/timeline')
+        ? json({ assets: [PHOTO, CLIP, { ...PHOTO, id: '3e0a0fb7-7f7b-4c6f-8d3b-b03cae4f5d6b', size: 223 * 1024 * 1024, name: 'BIG.HEIC' }], next: null })
+        : null
+    await mount()
+    await click(byTest('attach'))
+    await click(byTest('attach-menu-immich'))
+    const scroll = byTest('immich-scroll') as HTMLElement
+    const foot = byTest('immich-foot') as HTMLElement
+    expect(scroll.className.split(' ')).toEqual(expect.arrayContaining(['min-h-0', 'flex-1', 'overflow-y-auto']))
+    expect(scroll.contains(byTest('immich-tiles'))).toBe(true)
+    for (const part of ['immich-copies', 'immich-count', 'immich-cancel', 'immich-take']) {
+      expect(foot.contains(byTest(part)), part).toBe(true)
+      expect(scroll.contains(byTest(part)), part).toBe(false)
+    }
+    expect(byTest('immich-copies')?.textContent).toContain('nexnotes')
+    const big = byTest('immich-asset-3e0a0fb7-7f7b-4c6f-8d3b-b03cae4f5d6b') as HTMLButtonElement
+    expect(big.disabled).toBe(true)
+    const badge = big.querySelector('[data-testid="immich-too-large"]') as HTMLElement
+    expect(badge.querySelector('[data-part="size"]')?.textContent).toBe('223 MB')
+    expect(badge.querySelector('[data-part="limit"]')?.textContent).toBe('Limit 100 MB')
+    expect(big.getAttribute('aria-label')).toContain('larger than the limit of 100 MB')
+  })
+
   it('NOTES-31 AC-3 EC-4 a locked note and a connection switched off offer no Immich', async () => {
     await mount(false)
     expect(byTest('attach')?.getAttribute('aria-haspopup')).toBeNull()
@@ -274,5 +300,19 @@ describe('NOTES-31 AC-1 AC-2 the cards in the settings', () => {
     await settle()
     expect(byTest('immich-operator')).not.toBeNull()
     expect(asked.some((call) => call.path === '/api/immich/admin')).toBe(true)
+    expect(byTest('immich-operator')?.querySelector('[data-part="immich-mark"]')).not.toBeNull()
+  })
+
+  it('NOTES-31 AC-11 both cards show the mark of Immich, not a photo symbol', async () => {
+    const box = document.createElement('div')
+    document.body.appendChild(box)
+    await act(async () => {
+      root = createRoot(box)
+      root.render(<ImmichAccountCard />)
+    })
+    await settle()
+    const mark = document.querySelector('[data-card="immich"] [data-part="card-mark"] [data-part="immich-mark"]')
+    expect(mark).not.toBeNull()
+    expect(mark?.querySelectorAll('path')).toHaveLength(5)
   })
 })

@@ -58,6 +58,11 @@ class StandardAdapter:
         """What the app's table holds of the role's connection (sealed), or ""."""
         raise NotImplementedError
 
+    def kept_name(self, role: str, target: dict[str, Any], answer: dict[str, Any]) -> str | None:
+        """Since 0.1.1: the name the app keeps the file taken into ``target`` under, as its page shows it (nexnotes:
+        the attachment's name), or None where the app keeps no name (a contact's photo)."""
+        raise NotImplementedError
+
 
 def package(app: StandardAdapter) -> ModuleType:
     return importlib.import_module(app.package)

@@ -13,10 +13,16 @@
  * "Übernehmen" hands the chosen ones to the app (`onPick`), which copies them the way it keeps an upload; done, the
  * dialog closes, refused it stays and says why. The small pictures come through the app, never from Immich.
  *
+ * Since 0.1.1 the dialog has a fixed head (the ways and what belongs to the way chosen: the month, the search, back to
+ * all albums), a fixed foot (the form, the line about copies, how many are chosen, "Abbrechen" and "Übernehmen") and
+ * only the tiles scroll between them (`immich-scroll`): nothing runs under the foot or over its buttons, on a laptop or
+ * a phone. The dialog keeps one height (the screen's, at most 46rem), so it does not jump between the ways. On a tile
+ * too large for the app, the size and the limit stand on two lines, whole; the tile's name says both.
+ *
  * Copied unchanged into frontend/src/vendor/neximmich/ by bauplaene/immich/tools/sync.py; changed only there.
  */
 import { Check, ImageOff, Images, Loader2, Play, Search, UserRound } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
 import { Button, Buttons, CheckboxRow, Dialog, Field, Notice, Segment, useNexuiTexts } from '../nexui'
 import {
@@ -137,6 +143,7 @@ function Tiles({
   chosen,
   onToggle,
   empty,
+  scroller,
 }: {
   pages: Pages
   base: string
@@ -148,16 +155,18 @@ function Tiles({
   chosen: Set<string>
   onToggle: (asset: ImmichAsset) => void
   empty: string
+  /** The part of the dialog that scrolls: more is asked for once the last line comes near its end. */
+  scroller: RefObject<HTMLDivElement | null>
 }) {
   const sentinel = useRef<HTMLDivElement>(null)
   const { more } = pages
   useEffect(() => {
     const element = sentinel.current
     if (!element || typeof IntersectionObserver === 'undefined') return
-    const watcher = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && more(), { rootMargin: '400px' })
+    const watcher = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && more(), { root: scroller.current, rootMargin: '400px' })
     watcher.observe(element)
     return () => watcher.disconnect()
-  }, [more, pages.items.length, pages.next])
+  }, [more, pages.items.length, pages.next, scroller])
   const format = useMemo(() => {
     const make = (options: Intl.DateTimeFormatOptions) => {
       try {
@@ -188,6 +197,7 @@ function Tiles({
               const large = overLimit(entry, limit, form)
               const on = chosen.has(entry.id)
               const when = format.label(entry.taken_at)
+              const sizes = large && entry.size !== null && limit !== null ? { size: formatBytes(entry.size, code), limit: formatBytes(limit, code) } : null
               return (
                 <button
                   key={entry.id}
@@ -195,8 +205,8 @@ function Tiles({
                   disabled={large}
                   aria-pressed={on}
                   onClick={() => onToggle(entry)}
-                  aria-label={fillImmich(texts.picker.select, { when })}
-                  title={large && entry.size !== null && limit !== null ? fillImmich(texts.picker.tooLarge, { size: formatBytes(entry.size, code), limit: formatBytes(limit, code) }) : when}
+                  aria-label={sizes ? fillImmich(texts.picker.selectTooLarge, { when, ...sizes }) : fillImmich(texts.picker.select, { when })}
+                  title={sizes ? fillImmich(texts.picker.tooLarge, sizes) : when}
                   className={`relative cursor-pointer overflow-hidden rounded-[10px] border-2 border-solid p-0 disabled:cursor-not-allowed ${on ? 'border-[var(--nexui-accent)]' : 'border-transparent'}`}
                   data-testid={`immich-asset-${entry.id}`}
                   data-kind={entry.kind}
@@ -210,9 +220,14 @@ function Tiles({
                       <span className="sr-only">{fillImmich(texts.picker.video, { duration: entry.duration_ms !== null ? formatDuration(entry.duration_ms) : '' })}</span>
                     </span>
                   )}
-                  {large && entry.size !== null && limit !== null && (
-                    <span className="absolute inset-x-1 bottom-1 rounded-md bg-black/60 px-1.5 py-0.5 text-center text-[11px] leading-4 text-white" data-testid="immich-too-large">
-                      {fillImmich(texts.picker.tooLarge, { size: formatBytes(entry.size, code), limit: formatBytes(limit, code) })}
+                  {sizes && (
+                    <span aria-hidden className="absolute inset-x-1 bottom-1 flex flex-col rounded-md bg-black/65 px-1 py-0.5 text-center text-[11px] leading-[14px] font-medium break-words text-white" data-testid="immich-too-large">
+                      <span className="block" data-part="size">
+                        {sizes.size}
+                      </span>
+                      <span className="block" data-part="limit">
+                        {fillImmich(texts.picker.tooLargeLimit, sizes)}
+                      </span>
                     </span>
                   )}
                   {on && (
@@ -268,6 +283,7 @@ export function ImmichPicker({ request, base = IMMICH_BASE, language, info, titl
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<unknown>(null)
   const [listProblem, setListProblem] = useState<unknown>(null)
+  const scroller = useRef<HTMLDivElement>(null)
 
   const timeline = usePages((page) => api.timeline(page, until), way === 'timeline' ? `t:${until}` : null)
   const recent = usePages(() => api.recent(), way === 'recent' ? 'recent' : null)
@@ -301,6 +317,13 @@ export function ImmichPicker({ request, base = IMMICH_BASE, language, info, titl
     )
   }, [api, info.people, personName])
 
+  // Another way, album, person, search or month starts at the top of the tiles.
+  const albumId = album?.id
+  const personId = person?.id
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0
+  }, [way, albumId, personId, word, until])
+
   const chosenIds = useMemo(() => new Set(chosen.map((asset) => asset.id)), [chosen])
   const toggle = (asset: ImmichAsset) => {
     setProblem(null)
@@ -332,13 +355,13 @@ export function ImmichPicker({ request, base = IMMICH_BASE, language, info, titl
     ...(info.people ? [{ value: 'people' as Way, label: texts.picker.people, testId: 'immich-way-people' }] : []),
   ]
   const tiles = (pages: Pages, empty: string) => (
-    <Tiles pages={pages} base={base} texts={texts} code={code} zone={zone} limit={info.limit} form={form} chosen={chosenIds} onToggle={toggle} empty={empty} />
+    <Tiles pages={pages} base={base} texts={texts} code={code} zone={zone} limit={info.limit} form={form} chosen={chosenIds} onToggle={toggle} empty={empty} scroller={scroller} />
   )
   const count = chosen.length === 0 ? texts.picker.selectedNone : chosen.length === 1 ? texts.picker.selectedOne : fillImmich(texts.picker.selectedMany, { count: chosen.length })
   const items = (number: number) => (number === 1 ? texts.picker.countOne : fillImmich(texts.picker.countMany, { count: number }))
   const mailChoice = info.forms[0] === 'mail' && info.forms.includes('original')
   const back = (label: string, onClick: () => void) => (
-    <div className="mb-3 flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <Button kind={IMMICH_BUTTONS.back.kind} icon={IMMICH_BUTTONS.back.icon} size="sm" onClick={onClick} testId="immich-back">
         {label}
       </Button>
@@ -347,22 +370,23 @@ export function ImmichPicker({ request, base = IMMICH_BASE, language, info, titl
 
   return (
     <Dialog title={title ?? texts.picker.title} onClose={onClose} closeLabel={kit.close} wide testId={testId}>
-      <div className="flex min-w-0 flex-col gap-3">
-        <Segment<Way>
-          label={texts.picker.ways}
-          hideLabel
-          value={way}
-          onChange={(value) => {
-            setWay(value)
-            setListProblem(null)
-          }}
-          options={ways}
-          testId="immich-ways"
-        />
-        {Boolean(listProblem) && <Notice tone="danger">{problemText(texts, listProblem, code)}</Notice>}
+      {/* Since 0.1.1: head and foot stay, only the tiles scroll between them; one height on every way. */}
+      <div className="flex h-[min(46rem,calc(100dvh_-_8.5rem))] min-h-0 min-w-0 flex-col" data-testid="immich-layout">
+        <div className="flex min-w-0 shrink-0 flex-col gap-3 pb-3" data-testid="immich-head">
+          <Segment<Way>
+            label={texts.picker.ways}
+            hideLabel
+            value={way}
+            onChange={(value) => {
+              setWay(value)
+              setListProblem(null)
+            }}
+            options={ways}
+            testId="immich-ways"
+          />
+          {Boolean(listProblem) && <Notice tone="danger">{problemText(texts, listProblem, code)}</Notice>}
 
-        {way === 'timeline' && (
-          <>
+          {way === 'timeline' && (
             <div className="flex flex-wrap items-end gap-2" data-testid="immich-jump">
               <label className="flex flex-col gap-1 text-sm text-[var(--nexui-text)]">
                 {texts.picker.month}
@@ -382,104 +406,111 @@ export function ImmichPicker({ request, base = IMMICH_BASE, language, info, titl
                 </Button>
               )}
             </div>
-            {tiles(timeline, texts.picker.nothing)}
-          </>
-        )}
+          )}
 
-        {way === 'recent' && (
-          <>
-            <p className="m-0 text-xs text-[var(--nexui-text-muted)]">{texts.picker.recentHint}</p>
-            {tiles(recent, texts.picker.nothing)}
-          </>
-        )}
+          {way === 'recent' && <p className="m-0 text-xs text-[var(--nexui-text-muted)]">{texts.picker.recentHint}</p>}
 
-        {way === 'albums' &&
-          (album ? (
-            <>
+          {way === 'albums' && album && (
+            <div className="flex min-w-0 flex-col gap-2">
               {back(texts.picker.allAlbums, () => setAlbum(null))}
               <p className="m-0 truncate text-sm font-semibold text-[var(--nexui-text)]">{album.name || texts.picker.unnamed}</p>
-              {tiles(inAlbum, texts.picker.nothing)}
-            </>
-          ) : (
-            <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3" data-testid="immich-albums">
-              {(albums ?? []).map((entry) => (
-                <li key={entry.id}>
-                  <button type="button" onClick={() => setAlbum(entry)} className="w-full cursor-pointer overflow-hidden rounded-[12px] border border-solid border-[var(--nexui-line)] bg-transparent p-0 text-left hover:border-[var(--nexui-accent)]" data-testid={`immich-album-${entry.id}`}>
-                    {entry.cover ? (
-                      <img src={thumbnailUrl(base, entry.cover)} alt="" loading="lazy" draggable={false} className="block aspect-[4/3] w-full bg-[var(--nexui-surface-hover)] object-cover" />
-                    ) : (
-                      <span className="flex aspect-[4/3] w-full items-center justify-center bg-[var(--nexui-surface-hover)] text-[var(--nexui-text-muted)]">
-                        <Images aria-hidden className="h-6 w-6" />
-                      </span>
-                    )}
-                    <span className="block px-3 py-2">
-                      <span className="block truncate text-sm font-semibold text-[var(--nexui-text)]">{entry.name || texts.picker.unnamed}</span>
-                      <span className="block text-xs text-[var(--nexui-text-muted)]">{items(entry.count)}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-              {albums !== null && albums.length === 0 && <li className="col-span-full py-8 text-center text-sm text-[var(--nexui-text-muted)]">{texts.picker.noAlbums}</li>}
-            </ul>
-          ))}
+            </div>
+          )}
 
-        {way === 'search' && (
-          <>
-            <form
-              className="flex min-w-0 flex-col gap-2"
-              onSubmit={(event) => {
-                event.preventDefault()
-                setWord(typed.trim())
-              }}
-            >
-              <Field
-                label={texts.picker.searchLabel}
-                value={typed}
-                maxLength={100}
-                onChange={(event) => setTyped(event.target.value)}
-                placeholder={texts.picker.searchPlaceholder}
-                data-testid="immich-search"
-                action={
-                  <Button kind="primary" icon={Search} type="submit" disabled={!typed.trim()} testId="immich-search-do">
-                    {texts.picker.searchDo}
-                  </Button>
-                }
-              />
-            </form>
-            {found.mode && <p className="m-0 text-xs text-[var(--nexui-text-muted)]">{found.mode === 'smart' ? texts.picker.smart : texts.picker.metadata}</p>}
-            {word ? tiles(found, texts.picker.nothing) : <p className="m-0 py-8 text-center text-sm text-[var(--nexui-text-muted)]">{texts.picker.searchHint}</p>}
-          </>
-        )}
-
-        {way === 'people' &&
-          (person ? (
+          {way === 'search' && (
             <>
+              <form
+                className="flex min-w-0 flex-col gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  setWord(typed.trim())
+                }}
+              >
+                <Field
+                  label={texts.picker.searchLabel}
+                  value={typed}
+                  maxLength={100}
+                  onChange={(event) => setTyped(event.target.value)}
+                  placeholder={texts.picker.searchPlaceholder}
+                  data-testid="immich-search"
+                  action={
+                    <Button kind="primary" icon={Search} type="submit" disabled={!typed.trim()} testId="immich-search-do">
+                      {texts.picker.searchDo}
+                    </Button>
+                  }
+                />
+              </form>
+              {found.mode && <p className="m-0 text-xs text-[var(--nexui-text-muted)]">{found.mode === 'smart' ? texts.picker.smart : texts.picker.metadata}</p>}
+            </>
+          )}
+
+          {way === 'people' && person && (
+            <div className="flex min-w-0 flex-col gap-2">
               {back(texts.picker.allPeople, () => setPerson(null))}
               <p className="m-0 truncate text-sm font-semibold text-[var(--nexui-text)]" data-testid="immich-person">
                 {person.name}
               </p>
-              {tiles(ofPerson, texts.picker.nothing)}
-            </>
-          ) : (
-            <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-5" data-testid="immich-people">
-              {(people ?? []).map((entry) => (
-                <li key={entry.id}>
-                  <button type="button" onClick={() => setPerson(entry)} className="flex w-full cursor-pointer flex-col items-center gap-1.5 border-0 bg-transparent p-1 text-center" data-testid={`immich-person-${entry.id}`}>
-                    <img src={faceUrl(base, entry.id)} alt="" loading="lazy" draggable={false} className="block aspect-square w-full max-w-24 rounded-full bg-[var(--nexui-surface-hover)] object-cover" />
-                    <span className="block w-full truncate text-xs font-medium text-[var(--nexui-text)]">{entry.name}</span>
-                  </button>
-                </li>
-              ))}
-              {people !== null && people.length === 0 && (
-                <li className="col-span-full py-8 text-center text-sm text-[var(--nexui-text-muted)]">
-                  <UserRound aria-hidden className="mx-auto mb-1 block h-5 w-5" />
-                  {texts.picker.noPeople}
-                </li>
-              )}
-            </ul>
-          ))}
+            </div>
+          )}
+        </div>
 
-        <div className="sticky bottom-0 flex flex-col gap-3 border-t border-solid border-[var(--nexui-line)] bg-[var(--nexui-surface)] pt-3">
+        <div ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain" data-testid="immich-scroll">
+          {way === 'timeline' && tiles(timeline, texts.picker.nothing)}
+
+          {way === 'recent' && tiles(recent, texts.picker.nothing)}
+
+          {way === 'albums' &&
+            (album ? (
+              tiles(inAlbum, texts.picker.nothing)
+            ) : (
+              <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3" data-testid="immich-albums">
+                {(albums ?? []).map((entry) => (
+                  <li key={entry.id}>
+                    <button type="button" onClick={() => setAlbum(entry)} className="w-full cursor-pointer overflow-hidden rounded-[12px] border border-solid border-[var(--nexui-line)] bg-transparent p-0 text-left hover:border-[var(--nexui-accent)]" data-testid={`immich-album-${entry.id}`}>
+                      {entry.cover ? (
+                        <img src={thumbnailUrl(base, entry.cover)} alt="" loading="lazy" draggable={false} className="block aspect-[4/3] w-full bg-[var(--nexui-surface-hover)] object-cover" />
+                      ) : (
+                        <span className="flex aspect-[4/3] w-full items-center justify-center bg-[var(--nexui-surface-hover)] text-[var(--nexui-text-muted)]">
+                          <Images aria-hidden className="h-6 w-6" />
+                        </span>
+                      )}
+                      <span className="block px-3 py-2">
+                        <span className="block truncate text-sm font-semibold text-[var(--nexui-text)]">{entry.name || texts.picker.unnamed}</span>
+                        <span className="block text-xs text-[var(--nexui-text-muted)]">{items(entry.count)}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {albums !== null && albums.length === 0 && <li className="col-span-full py-8 text-center text-sm text-[var(--nexui-text-muted)]">{texts.picker.noAlbums}</li>}
+              </ul>
+            ))}
+
+          {way === 'search' && (word ? tiles(found, texts.picker.nothing) : <p className="m-0 py-8 text-center text-sm text-[var(--nexui-text-muted)]">{texts.picker.searchHint}</p>)}
+
+          {way === 'people' &&
+            (person ? (
+              tiles(ofPerson, texts.picker.nothing)
+            ) : (
+              <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-5" data-testid="immich-people">
+                {(people ?? []).map((entry) => (
+                  <li key={entry.id}>
+                    <button type="button" onClick={() => setPerson(entry)} className="flex w-full cursor-pointer flex-col items-center gap-1.5 border-0 bg-transparent p-1 text-center" data-testid={`immich-person-${entry.id}`}>
+                      <img src={faceUrl(base, entry.id)} alt="" loading="lazy" draggable={false} className="block aspect-square w-full max-w-24 rounded-full bg-[var(--nexui-surface-hover)] object-cover" />
+                      <span className="block w-full truncate text-xs font-medium text-[var(--nexui-text)]">{entry.name}</span>
+                    </button>
+                  </li>
+                ))}
+                {people !== null && people.length === 0 && (
+                  <li className="col-span-full py-8 text-center text-sm text-[var(--nexui-text-muted)]">
+                    <UserRound aria-hidden className="mx-auto mb-1 block h-5 w-5" />
+                    {texts.picker.noPeople}
+                  </li>
+                )}
+              </ul>
+            ))}
+        </div>
+
+        <div className="flex min-w-0 shrink-0 flex-col gap-3 border-t border-solid border-[var(--nexui-line)] bg-[var(--nexui-surface)] pt-3" data-testid="immich-foot">
           {mailChoice ? (
             <CheckboxRow label={texts.picker.originalOption} hint={texts.picker.originalHint} checked={form === 'original'} onChange={(on) => changeForm(on ? 'original' : 'mail')} testId="immich-original" />
           ) : (
@@ -499,7 +530,11 @@ export function ImmichPicker({ request, base = IMMICH_BASE, language, info, titl
               {problemText(texts, problem, code)}
             </Notice>
           )}
-          {app && <p className="m-0 text-xs text-[var(--nexui-text-muted)]">{fillImmich(texts.picker.copies, { app })}</p>}
+          {app && (
+            <p className="m-0 text-xs text-[var(--nexui-text-muted)]" data-testid="immich-copies">
+              {fillImmich(texts.picker.copies, { app })}
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm text-[var(--nexui-text-muted)]" role="status" data-testid="immich-count">
               {count}
