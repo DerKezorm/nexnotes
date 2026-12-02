@@ -30,9 +30,10 @@ test('NOTES-14 AC-1 AC-8 the bell of a shared note: off from the start, on with 
   await expect(bell).toHaveAttribute('aria-pressed', 'false')
   await bell.click()
   const toggle = page.getByTestId('notify-switch')
-  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  // A tick since "On and off is a tick everywhere" (04d9f3b), no switch with aria-checked.
+  await expect(toggle).not.toBeChecked()
   await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await expect(toggle).toBeChecked()
   await expect(bell).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('notify-preview')).toContainText('Anna in “Saturday shopping”')
   await expect(page.getByTestId('notify-this-browser')).toContainText('This browser')

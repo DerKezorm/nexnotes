@@ -79,7 +79,8 @@ for (const [label, size] of [
       // A phone starts at "/" with the folders (NOTES-23 AC-1); "All notes" is one tap on from there.
       if (label.startsWith('phone')) {
         await expect(own).toHaveURL(/\/folders$/)
-        await own.getByTestId('sidebar-all').click()
+        // The tile of the page "Ordner"; the hidden sidebar has the same tiles.
+        await own.getByTestId('folders-page').getByTestId('sidebar-all').click()
       }
       await expect(own.getByTestId('note-list')).toHaveAttribute('data-style', style)
       await own.goto(`/folder/${folder}`)
@@ -89,10 +90,16 @@ for (const [label, size] of [
       const [first, second] = await own.getByTestId('note-tile').evaluateAll((tiles) => tiles.slice(0, 2).map((tile) => tile.getBoundingClientRect().top))
       expect(first).toBe(second)
     }
-    // The hints off: no chips, kept over a reload.
+    // The hints off, kind by kind since 8b0c394 (checklists, attachments, tags): no chips, kept over a reload.
     await choose(own, 'list')
-    await own.getByTestId('list-view').click()
-    await own.getByTestId('list-hints').click()
+    for (const kind of ['checklist', 'attachments', 'tags'] as const) {
+      if ((await own.getByTestId('list-view-menu').count()) === 0) await own.getByTestId('list-view').click()
+      const entry = own.getByTestId(`list-hints-${kind}`)
+      await expect(entry).toHaveAttribute('aria-checked', 'true')
+      await entry.click()
+      if ((await own.getByTestId('list-view-menu').count()) === 0) await own.getByTestId('list-view').click()
+      await expect(own.getByTestId(`list-hints-${kind}`)).toHaveAttribute('aria-checked', 'false')
+    }
     await own.keyboard.press('Escape')
     await expect(own.getByTestId('note-hints')).toHaveCount(0)
     await own.reload()

@@ -27,12 +27,12 @@ async function smartFolder(page: Page, name: string, conditions: unknown[], matc
   return (await made.json()).id as string
 }
 
-test('NOTES-7 AC-7 AC-8 a new account has "Open checklists", "Recently edited", "Shared with me" and "Attachments" in the section Smart, after the folders', async ({ page, browser }) => {
+test('NOTES-7 AC-7 AC-8 a new account has "Open checklists", "Recently edited" and "Attachments" in the section Smart, after the folders; "Shared with me" is a tile', async ({ page, browser }) => {
   const invite = await page.request.post('/api/invites', { data: {}, headers: TAB })
   const token = String((await invite.json()).link).split('/invite/')[1]
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
   const accepted = await context.request.post(`/api/invite/${token}`, {
-    data: { display_name: 'Smart Member', email: `smart-${Date.now()}@example.com`, password: 'a long e2e member password' },
+    data: { display_name: `Smart Member ${Date.now()}`, email: `smart-${Date.now()}@example.com`, password: 'a long e2e member password' },
     headers: TAB,
   })
   expect(accepted.ok()).toBe(true)
@@ -41,11 +41,13 @@ test('NOTES-7 AC-7 AC-8 a new account has "Open checklists", "Recently edited", 
   await member.goto('/')
   const section = member.getByTestId('sidebar-smart')
   await expect(section.getByRole('heading', { name: 'Smart' })).toBeVisible()
-  await expect(section.getByTestId('sidebar-smart-folder')).toHaveText(['Open checklists', 'Recently edited', 'Shared with me', 'Attachments'])
-  // The last two took the place of the sidebar's fixed entries and keep their symbols.
+  await expect(section.getByTestId('sidebar-smart-folder')).toHaveText(['Open checklists', 'Recently edited', 'Attachments'])
+  // "Attachments" took the place of the sidebar's fixed entry and keeps its symbol.
   await expect(section.locator('[data-testid="sidebar-smart-folder"] svg[data-symbol="filter"]')).toHaveCount(2)
-  await expect(section.locator('[data-testid="sidebar-smart-folder"] svg[data-symbol="people"]')).toHaveCount(1)
   await expect(section.locator('[data-testid="sidebar-smart-folder"] svg[data-symbol="paperclip"]')).toHaveCount(1)
+  // "Shared with me" is a fixed place again since 23.11.2026: the tile at the top, no smart folder.
+  await expect(section.locator('[data-testid="sidebar-smart-folder"] svg[data-symbol="people"]')).toHaveCount(0)
+  await expect(member.getByTestId('quick-tiles').getByTestId('sidebar-shared')).toContainText('Shared with me')
   // In the sidebar's order: after the folders, before the tags.
   const order = await member.getByTestId('sidebar-places').evaluate((places) =>
     Array.from(places.querySelectorAll('[data-testid="sidebar-smart"], [data-testid="sidebar-tags"], [role="tree"]')).map(

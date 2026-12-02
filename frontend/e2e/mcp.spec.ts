@@ -49,7 +49,9 @@ test('NOTES-20 AC-1 AC-5 AC-9 a key is made with a name and a right, shown once,
   await page.getByTestId('key-submit').click()
   // schluessel 1.2.0 (B23): the new key shows in the window that made it, until "Done".
   const made = page.getByTestId('key-dialog')
-  await expect(made.getByTestId('key-made')).toContainText(name)
+  // The name stands in the window's title ("„name“ made"), the made part holds the key.
+  await expect(made).toContainText(name)
+  await expect(made.getByTestId('key-made')).toBeVisible()
   const token = (await made.getByTestId('key-secret').locator('input').inputValue()).trim()
   expect(token).toMatch(/^nn_mcp_/)
   const copy = made.getByTestId('key-secret').getByRole('button', { name: 'Copy' })

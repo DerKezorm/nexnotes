@@ -34,7 +34,7 @@ async function member(page: Page, browser: Browser, name: string): Promise<{ con
   return { context, id: Number(me.id) }
 }
 
-test('NOTES-7 AC-7 "Shared with me" and "Attachments" are smart folders: the shared notes, the gallery, deleted for good', async ({ page, browser }) => {
+test('NOTES-7 AC-7 "Attachments" is a smart folder: the gallery, deleted for good; "Shared with me" is the tile at the top', async ({ page, browser }) => {
   const stamp = Date.now().toString(36)
   const reader = await member(page, browser, `Review ${stamp}`)
   const shared = await (await page.request.post('/api/notes', { data: { title: `Shared soup ${stamp}`, markdown: 'lentils' }, headers: TAB })).json()
@@ -45,15 +45,16 @@ test('NOTES-7 AC-7 "Shared with me" and "Attachments" are smart folders: the sha
   await theirs.setViewportSize({ width: 1400, height: 900 })
   await theirs.goto('/')
   const section = theirs.getByTestId('sidebar-smart')
-  await expect(section.getByTestId('sidebar-smart-folder')).toHaveText(['Open checklists', 'Recently edited', 'Shared with me', 'Attachments'])
-  // No fixed entries any more above the folders.
+  await expect(section.getByTestId('sidebar-smart-folder')).toHaveText(['Open checklists', 'Recently edited', 'Attachments'])
+  // No fixed entries above the folders but the tiles; "Attachments" is no fixed entry any more.
   await expect(theirs.getByTestId('shared-entry')).toHaveCount(0)
   await expect(theirs.getByTestId('sidebar-attachments')).toHaveCount(0)
 
-  // "Shared with me": the note of the operator, and the way to the page of shares.
-  await section.getByTestId('sidebar-smart-folder').filter({ hasText: 'Shared with me' }).click()
-  await expect(theirs.getByTestId('note-row').filter({ hasText: `Shared soup ${stamp}` })).toBeVisible()
-  await theirs.getByTestId('smart-shared-page').click()
+  // "Shared with me" is a fixed place again since 23.11.2026: the tile counts the operator's note and leads to the
+  // page of shares.
+  const sharedTile = theirs.getByTestId('quick-tiles').getByTestId('sidebar-shared')
+  await expect(sharedTile.getByTestId('tile-count')).toHaveText('1')
+  await sharedTile.click()
   await expect(theirs).toHaveURL(/\/shared$/)
   await expect(theirs.getByTestId('shared-item').filter({ hasText: `Shared soup ${stamp}` })).toBeVisible()
 
@@ -82,16 +83,14 @@ test('NOTES-7 AC-7 "Shared with me" and "Attachments" are smart folders: the sha
   await theirs.reload()
   await expect(theirs.getByTestId('note-list')).toHaveAttribute('data-mode', 'list')
 
-  // Deleted, "Shared with me" is gone and does not come back; the page stays at its address.
-  await section.getByTestId('sidebar-smart-folder').filter({ hasText: 'Shared with me' }).click()
+  // Deleted, "Attachments" is gone and does not come back.
+  await section.getByTestId('sidebar-smart-folder').filter({ hasText: 'Attachments' }).click()
   await theirs.getByTestId('smart-more').click()
   await theirs.getByTestId('smart-delete-open').click()
   await theirs.getByTestId('smart-delete-confirm').click()
-  await expect(section.getByTestId('sidebar-smart-folder').filter({ hasText: 'Shared with me' })).toHaveCount(0)
+  await expect(section.getByTestId('sidebar-smart-folder').filter({ hasText: 'Attachments' })).toHaveCount(0)
   await theirs.reload()
-  await expect(section.getByTestId('sidebar-smart-folder')).toHaveText(['Open checklists', 'Recently edited', 'Attachments'])
-  await theirs.goto('/shared')
-  await expect(theirs.getByTestId('shared-item').filter({ hasText: `Shared soup ${stamp}` })).toBeVisible()
+  await expect(section.getByTestId('sidebar-smart-folder')).toHaveText(['Open checklists', 'Recently edited'])
   // The account's own gallery stays at its address too ("Large attachments" of a full storage leads there).
   await theirs.goto('/attachments?sort=largest')
   await expect(theirs.getByTestId('gallery-sort')).toHaveValue('largest')
@@ -110,12 +109,13 @@ test('NOTES-23 AC-1 NOTES-7 on a phone the page "Folders" has the section "Smart
   await expect(phone.getByTestId('folders-shared')).toHaveCount(0)
   const section = phone.getByTestId('folders-smart')
   await expect(section.getByRole('heading', { name: 'Smart' })).toBeVisible()
-  await expect(section.getByTestId('folders-smart-folder')).toHaveText(['Open checklists›', 'Recently edited›', 'Shared with me›', 'Attachments›'])
-  await expect(section.locator('[data-testid="folders-smart-folder"] svg[data-symbol="people"]')).toHaveCount(1)
+  await expect(section.getByTestId('folders-smart-folder')).toHaveText(['Open checklists›', 'Recently edited›', 'Attachments›'])
+  await expect(section.locator('[data-testid="folders-smart-folder"] svg[data-symbol="people"]')).toHaveCount(0)
   await expect(section.locator('[data-testid="folders-smart-folder"] svg[data-symbol="paperclip"]')).toHaveCount(1)
   await expect(section.getByTestId('folders-smart-new')).toHaveAttribute('href', '/smart/new')
-  await section.getByTestId('folders-smart-folder').filter({ hasText: 'Shared with me' }).click()
-  await expect(phone).toHaveURL(/\/smart\/[^/?]+$/)
-  await expect(phone.getByTestId('note-row').filter({ hasText: `Phone soup ${stamp}` })).toBeVisible()
+  // "Shared with me" is the tile at the top of the page (since 23.11.2026), leading to the page of shares.
+  await phone.getByTestId('folders-page').getByTestId('sidebar-shared').click()
+  await expect(phone).toHaveURL(/\/shared$/)
+  await expect(phone.getByTestId('shared-item').filter({ hasText: `Phone soup ${stamp}` })).toBeVisible()
   await reader.context.close()
 })

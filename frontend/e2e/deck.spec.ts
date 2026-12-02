@@ -18,7 +18,9 @@ async function makeKey(page: Page, name: string, level: 'read' | 'write'): Promi
   await page.getByTestId('key-submit').click()
   // schluessel 1.2.0 (B23): the new key shows in the window that made it, until "Done".
   const made = page.getByTestId('key-dialog')
-  await expect(made.getByTestId('key-made')).toContainText(name)
+  // The name stands in the window's title ("„name“ made"), the made part holds the key.
+  await expect(made).toContainText(name)
+  await expect(made.getByTestId('key-made')).toBeVisible()
   const token = (await made.getByTestId('key-secret').locator('input').inputValue()).trim()
   expect(token).toMatch(/^nn_api_/)
   await made.getByTestId('key-done').click()

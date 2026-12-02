@@ -50,13 +50,14 @@ test.describe('fourteenth review on a phone', () => {
     const own = await makeSmart(page, `Pinned ${stamp}`, [{ kind: 'pinned' }])
     const inbox = await inboxId(page)
     const lists = [
-      ...folders.filter((folder) => folder.preset === 'shared_with_me' || folder.preset === 'attachments').map((folder) => `/smart/${folder.id}`),
+      // The preset "Mit mir geteilt" went on 23.11.2026; the page "Mit mir geteilt" stays (below).
+      ...folders.filter((folder) => folder.preset === 'attachments').map((folder) => `/smart/${folder.id}`),
       `/smart/${own}`,
       '/shared',
       `/tags/p14${stamp}`,
       `/search?q=${encodeURIComponent(`Tagged ${stamp}`)}`,
     ]
-    expect(lists.length).toBe(6)
+    expect(lists.length).toBe(5)
     for (const at of lists) {
       await page.goto(at)
       const back = page.getByTestId('phone-back')

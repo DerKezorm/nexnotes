@@ -211,9 +211,12 @@ test('NOTES-19 the card folds as in nextime; areas and lists chosen and a standa
   await expect(family.getByTestId('nextasks-area')).toHaveJSProperty('indeterminate', true)
   await card.getByLabel('Standard list').selectOption(SHOPPING)
   await expect(card.getByLabel('Standard list')).toHaveValue(SHOPPING)
-  // Kept at the server: drawn again, the card stays open (this device) and shows the same choice.
+  // Kept at the server: drawn again and opened, the card shows the same choice. The module's card (verbinden 0.1.2)
+  // starts folded on every load; it keeps no open state per device as nexnotes' own card did.
   await page.reload()
-  await expect(card.locator('[data-part="collapsible-head"]')).toHaveAttribute('aria-expanded', 'true')
+  await expect(head).toHaveAttribute('aria-expanded', 'false')
+  await head.click()
+  await expect(head).toHaveAttribute('aria-expanded', 'true')
   await expect(card.getByLabel('Standard list')).toHaveValue(SHOPPING)
   // The sending offers the shopping list alone, chosen first.
   const id = await newNote(page, 'Oat milk')
