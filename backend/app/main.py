@@ -52,6 +52,7 @@ from .routers import app_pairing as app_pairing_router
 from .routers import attachments as attachments_router
 from .routers import avatars as avatars_router
 from .routers import backups as backups_router
+from .routers import contacts as contacts_router
 from .routers import guide as guide_router
 from .routers import logs as logs_router
 from .routers import mcp as mcp_router
@@ -118,7 +119,7 @@ FEATURE_ROUTERS: list = [folders, notes_router, vault_router, tags_router, searc
                          mcp_router, smart_folders_router, nextasks_router, tokens_router, guide_router,
                          app_pairing_router, app1_router, app1_member_router, app1_smart_router, app1_trash_router,
                          app1_files_router, app1_share_router, app1_import_router, app_links_router,
-                         verbinden_router, nexlore_router]
+                         verbinden_router, nexlore_router, contacts_router]
 
 
 def _read_log_mode() -> tuple[str, datetime | None]:

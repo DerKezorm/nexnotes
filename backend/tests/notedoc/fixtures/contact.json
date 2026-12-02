@@ -1,0 +1,47 @@
+{
+  "title": "Case contact",
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Ruf "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://folk.example.com/?k=c0ffee00-0000-4000-8000-000000000001#nexnotes-contact=C0nt4ctR3f3r3nc3_00001",
+                  "target": "_blank",
+                  "rel": "noopener noreferrer nofollow",
+                  "class": null,
+                  "title": null
+                }
+              }
+            ],
+            "text": "Cleo Example"
+          },
+          {
+            "type": "text",
+            "text": " an."
+          }
+        ]
+      },
+      {
+        "type": "linkPreview",
+        "attrs": {
+          "href": "https://folk.example.com/?k=c0ffee00-0000-4000-8000-000000000001#nexnotes-contact=C0nt4ctR3f3r3nc3_00002",
+          "title": "Cleo Example",
+          "description": null,
+          "site": "nexfolk",
+          "image": "C0nt4ctPh0t0_000000001"
+        }
+      }
+    ]
+  }
+}

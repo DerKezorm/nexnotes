@@ -37,6 +37,7 @@ from urllib.parse import unquote
 from pycrdt import Doc
 
 from . import schema as s
+from .contacts import reference_of
 from .doc import clean_doc, clean_title, safe_href, to_json
 
 #: The address of an attachment in Markdown: ``(id, name) -> href``; ``None`` writes only its name.
@@ -363,6 +364,10 @@ def _blocks_plain(blocks: list[dict[str, Any]]) -> list[str]:
                 out.append(name)
         elif kind == s.LINK_PREVIEW:
             attrs = block.get("attrs") or {}
+            if reference_of(attrs.get("href")):
+                # A contact card (NOTES-30 AC-8): its name, never the contact address.
+                out.extend([attrs["title"]] if attrs.get("title") else [])
+                continue
             out.extend(value for value in (attrs.get("title"), attrs.get("description"), attrs.get("href")) if value)
     return out
 

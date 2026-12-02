@@ -1,9 +1,10 @@
 """nexnotes' side of the shared module verbinden (``vendor/nexverbinden`` 0.1.1, plan "Entwurf Apps verbinden"): its
 ``AppConfig`` and the ``Store`` over the tables of ``models_verbinden``.
 
-nexnotes is a guest at nextasks (tasks to read and write, NOTES-19) and at the other notes app of the catalog (notes
-to add), and the host of nextime (it adds notes into the folders it was given). What a connection opens here is
-``POST /api/v1/notes`` into the folders given, nothing else (``routers/api_v1.wall``).
+nexnotes is a guest at nextasks (tasks to read and write, NOTES-19) and at the other notes app of the catalog (notes to
+add), since NOTES-30 a guest at nexfolk (business cards, ``services/contacts.py``), and the host of nextime (it adds
+notes into the folders it was given). What a connection opens here is ``POST /api/v1/notes`` into the folders given,
+nothing else (``routers/api_v1.wall``).
 
 ⚠️ **Old connections.** The connection to nextasks typed in by hand (``nextasks_connections``, ``PUT /api/nextasks``,
 also from the iPhone app) keeps working; the module reads it to show it ("Verbunden über API-Schlüssel ntk_…"). Since
@@ -39,9 +40,11 @@ from . import apitokens, settings_service, totp
 logger = logging.getLogger("nexnotes.connect")
 
 #: nexnotes' tokens for its partners: never the start of one of its API keys (``nn_api_``, ``nn_mcp_``, ``nnd_``).
-#: Partners in use (V20): nextasks (tasks, NOTES-19), nexlore (a note into it), nextime (adds notes here).
+#: Partners in use (V20): nextasks (tasks, NOTES-19), nexlore (a note into it), nextime (adds notes here), nexfolk
+#: (business cards for a contact in a note, NOTES-30, verbinden 0.3.0).
 CONFIG = nexverbinden.AppConfig(app_name="nexnotes", version=__version__, access_prefix="nnx_",
-                                refresh_prefix="nnxr_", code_prefix="nnxc_", in_use=("nextasks", "nexlore", "nextime"))
+                                refresh_prefix="nnxr_", code_prefix="nnxc_",
+                                in_use=("nextasks", "nexlore", "nextime", "nexfolk"))
 #: The module's settings under nexnotes' names (``connect.connections``, ``connect.addresses``).
 SETTING_PREFIX = "connect."
 #: How the sealing of the module's secrets is told apart from nexnotes' other sealed texts.

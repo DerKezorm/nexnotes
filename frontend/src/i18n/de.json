@@ -323,6 +323,9 @@
       "change": "Symbol ändern",
       "title": "Symbol der Notiz",
       "remove": "Entfernen"
+    },
+    "insert": {
+      "button": "Einfügen"
     }
   },
   "errors": {
@@ -514,7 +517,12 @@
     "restore_options_invalid": "Diese Antworten passen nicht zu den Fragen beim Wiederherstellen.",
     "nexlore_not_connected": "nexlore ist nicht verbunden. Verbinde es unter Mein Konto › Verbindungen.",
     "nexlore_unreachable": "nexlore ist gerade nicht erreichbar. Versuch es gleich noch einmal.",
-    "nexlore_refused": "nexlore nimmt diese Verbindung nicht mehr an. Verbinde es unter Mein Konto › Verbindungen neu."
+    "nexlore_refused": "nexlore nimmt diese Verbindung nicht mehr an. Verbinde es unter Mein Konto › Verbindungen neu.",
+    "nexfolk_not_connected": "nexnotes ist nicht mit nexfolk verbunden. Verbinde es unter Mein Konto › Verbindungen.",
+    "nexfolk_unreachable": "nexfolk ist gerade nicht erreichbar.",
+    "nexfolk_refused": "nexfolk nimmt die Verbindung nicht mehr an. Verbinde es unter Mein Konto › Verbindungen neu.",
+    "nexfolk_purpose_missing": "Die Verbindung mit nexfolk erlaubt keine Kontakte. Verbinde nexfolk unter Mein Konto › Verbindungen neu.",
+    "contact_not_found": "Diesen Kontakt gibt es in nexfolk nicht, oder nexnotes darf ihn nicht sehen."
   },
   "folders": {
     "section": "Ordner",
@@ -1878,5 +1886,25 @@
     "send": "Senden",
     "sent": "Liegt jetzt in nexlore: {{path}}",
     "none": "nexlore bietet keinen Bereich an."
+  },
+  "contacts": {
+    "insert": "Kontakt …",
+    "loading": "Wird aus nexfolk geholt …",
+    "unreachable": "nexfolk ist gerade nicht erreichbar; Name und Bild sind der letzte Stand.",
+    "gone": "Diesen Kontakt gibt es in nexfolk nicht mehr.",
+    "open": "In nexfolk öffnen",
+    "remove": "Kontakt entfernen",
+    "dialog": {
+      "title": "Kontakt einfügen",
+      "search": "In nexfolk suchen",
+      "placeholder": "Name, Firma, Mail oder Telefon",
+      "none": "Kein Kontakt passt dazu.",
+      "more": "Es gibt weitere Treffer. Gib mehr ein, um sie einzugrenzen.",
+      "asName": "Als Name",
+      "asCard": "Als Karte",
+      "unreachable": "nexfolk ist gerade nicht erreichbar. Versuch es gleich noch einmal.",
+      "notConnected": "nexnotes ist noch nicht mit deinem nexfolk verbunden. Verbinde es unter Mein Konto › Verbindungen; danach kannst du Kontakte als Name oder als Karte einfügen.",
+      "toConnections": "Zu den Verbindungen"
+    }
   }
 }

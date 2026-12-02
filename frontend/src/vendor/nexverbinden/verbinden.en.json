@@ -190,7 +190,8 @@
       "birthdays.read": "Read birthdays and anniversaries",
       "contacts.read": "Read contacts",
       "contacts.write": "Create and change contacts",
-      "people.read": "Find people (name and mail address)"
+      "people.read": "Find people (name and mail address)",
+      "cards.read": "Read business cards (name, company, phone, mail, picture)"
     },
     "nexmail": {
       "mails.about": "Count mails with a contact (never what they say)"
@@ -212,7 +213,8 @@
     "nexdiary+nexfolk": "People from your contacts in the entry.",
     "nexnotes+nextime": "A note for the event in your inbox.",
     "nexfolk+nextasks": "The open tasks about the person in the contact.",
-    "nexfolk+nexpaper": "The person's documents in the contact."
+    "nexfolk+nexpaper": "The person's documents in the contact.",
+    "nexfolk+nexnotes": "Contacts in notes, as a name or as a card with a picture."
   },
   "areaActions": {
     "nextasks": {
@@ -335,6 +337,12 @@
         "object": "people",
         "verbs": [
           "find"
+        ]
+      },
+      "cards.read": {
+        "object": "business cards",
+        "verbs": [
+          "read"
         ]
       }
     },

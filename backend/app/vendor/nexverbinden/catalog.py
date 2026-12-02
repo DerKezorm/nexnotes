@@ -1,5 +1,6 @@
 """Which nex app connects with which, and for what: the one list every app reads, so that both sides of a connection
-name the same purposes (decisions V2, V3: 14 pairs, one connection per pair of apps with both directions in it).
+name the same purposes (decisions V2, V3: 14 pairs, one connection per pair of apps with both directions in it; 17
+since 0.3.0).
 
 A **purpose** belongs to the app that grants it (the host of that purpose): its id, the right it stands for in that
 app today (``read`` or ``write``, the levels of the apps' API keys) and whether it can be limited to areas (spaces,
@@ -65,6 +66,9 @@ PURPOSES: dict[str, dict[str, Purpose]] = {
         # V29 (since 0.1.3): people for an entry or an event, only their id, name and mail addresses (no telephone, no
         # address, no notes); nextime and nexdiary take this one, contacts.read stays nexmail's.
         Purpose("people.read", "read"),
+        # V64 (since 0.3.0): a contact for a note, only what a business card holds (name, company, telephone numbers,
+        # mail addresses, the photo), found by words or read by id; no address, birthday, notes or relations.
+        Purpose("cards.read", "read"),
     ),
     # V51 (since 0.1.13): how many mails with one person and when the last came; never what they say.
     "nexmail": _purposes(Purpose("mails.about", "read", person=True, titles=False)),
@@ -92,7 +96,8 @@ def _pair(first: str, second: str, **uses: tuple[str, ...]) -> Pair:
 
 
 #: The connections: 14 since V2, 16 since 0.1.13 (V51: nexfolk asks nextasks and nexpaper about a person, and nextime
-#: and nexmail besides what they use at nexfolk). The order is the order of the cards when an app has several partners.
+#: and nexmail besides what they use at nexfolk), 17 since 0.3.0 (V64: nexnotes reads business cards at nexfolk for
+#: "Einfügen › Kontakt"). The order is the order of the cards when an app has several partners.
 PAIRS: tuple[Pair, ...] = (
     _pair("nexnotes", "nextasks", nexnotes=("tasks.read", "tasks.write")),
     _pair("nexmail", "nextasks", nexmail=("tasks.read", "tasks.write", "tasks.complete", "members.read")),
@@ -110,6 +115,7 @@ PAIRS: tuple[Pair, ...] = (
     _pair("nextime", "nexnotes", nextime=("notes.add",)),
     _pair("nexfolk", "nextasks", nexfolk=("tasks.about",)),
     _pair("nexfolk", "nexpaper", nexfolk=("documents.about",)),
+    _pair("nexnotes", "nexfolk", nexnotes=("cards.read",)),
 )
 
 

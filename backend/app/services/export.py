@@ -247,6 +247,9 @@ class NoteData:
     locked: bool
     files: list[ExportFile] = field(default_factory=list)
     owner: str = ""
+    #: The photos of the note's contact cards (NOTES-30 AC-8), by the id of their attachment: the PDF draws the card
+    #: with name and photo as the note keeps them, without asking nexfolk. No file of the export.
+    contact_pictures: dict[str, bytes] = field(default_factory=dict)
 
 
 def current_doc(db: Session, note_id: str) -> Any:
@@ -277,7 +280,37 @@ def note_data(db: Session, note: Note, *, locked: bool | None = None) -> NoteDat
         return NoteData(note, note.title, {"type": "doc", "content": []}, True)
     doc = current_doc(db, note.id)
     title = notedoc.title_of(doc) or note.title
-    return NoteData(note, title, notedoc.clean_doc(notedoc.to_json(doc)), False, files_of(db, note))
+    document = notedoc.clean_doc(notedoc.to_json(doc))
+    return NoteData(note, title, document, False, files_of(db, note),
+                    contact_pictures=_contact_pictures(db, note, document))
+
+
+#: The largest photo of a contact card the PDF takes (they are small WebPs drawn by the server).
+MAX_CONTACT_PICTURE = 512 * 1024
+
+
+def _contact_pictures(db: Session, note: Note, document: dict[str, Any]) -> dict[str, bytes]:
+    """The photos the note's contact cards name (NOTES-30), only pictures of link cards of this note."""
+    from ..notedoc.contacts import is_contact_card
+    from . import attachments
+
+    wanted: set[str] = set()
+    stack = list(document.get("content") or [])
+    while stack:
+        node = stack.pop()
+        if is_contact_card(node) and (node.get("attrs") or {}).get("image"):
+            wanted.add(node["attrs"]["image"])
+        stack.extend(node.get("content") or [])
+    if not wanted:
+        return {}
+    found: dict[str, bytes] = {}
+    for entry in attachments.files_of(db, note.id):
+        if entry.id in wanted and entry.kind == attachments.LINK_PICTURE and entry.size <= MAX_CONTACT_PICTURE:
+            try:
+                found[entry.id] = entry.path.read_bytes()
+            except OSError:
+                continue
+    return found
 
 
 def _iso(value: datetime | None) -> str:

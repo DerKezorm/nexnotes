@@ -460,6 +460,14 @@ class ReferenceApp:
                     {"id": index, "name": title, "emails": [f"{title.lower()}@example.com"]}
                     for index, (_, title) in enumerate(seen, 1)
                 ]
+            elif purpose == "cards.read":
+                # V64 (since 0.3.0): a business card names only name, company, telephone numbers, mail addresses and
+                # whether there is a photo, with the path that opens the contact.
+                items = [
+                    {"id": index, "name": title, "company": "Example Ltd", "phones": [{"value": "+49 30 000000"}],
+                     "emails": [{"value": f"{title.lower()}@example.com"}], "photo": None, "open": f"/?k={index}"}
+                    for index, (_, title) in enumerate(seen, 1)
+                ]
             else:
                 items = [{"area": area, "title": title, "phone": "+49 30 000000"} for area, title in seen]
             return {"purpose": purpose, "items": items, "areas": sorted({area for area, _ in seen})}

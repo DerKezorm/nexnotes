@@ -72,7 +72,7 @@ view at a time and installs from the browser as an app.*
   [Typst](https://typst.app); a folder or everything as a ZIP of Markdown files in their folders.
 - **Connections**: the other nex apps connect in one click (see [Connecting nex apps](#connecting-nex-apps)): send
   a line or a whole checklist to [nextasks](https://github.com/DerKezorm/nextasks) as tasks, put a note into nexlore,
-  let nextime make a note to an event. A [nexdeck](https://github.com/DerKezorm/nexdeck) card with pinned notes or a
+  let nextime make a note to an event, insert contacts from [nexfolk](https://github.com/DerKezorm/nexfolk). A [nexdeck](https://github.com/DerKezorm/nexdeck) card with pinned notes or a
   checklist to tick off; an **MCP** endpoint for AI tools, with a key or by OAuth with the member's consent, and
   rights per tool.
 - **An API** for programs and scripts under `/api/v1`, with its own description at `/api/v1/docs`, see
@@ -104,6 +104,7 @@ sides.
 | nextasks | Send the line at the cursor, selected lines or a whole note to nextasks as tasks, with a list and an optional due date; the line keeps a mark that leads to its task, and the task leads back. You choose the areas and lists nexnotes may use. |
 | nexlore | **To nexlore** in a note's menu puts the note into a space of nexlore you pick, with its title and text. Notes in the vault are never sent. |
 | nextime | **Note in nexnotes** in an event's panel in nextime makes a note in your inbox with the event's title, time, place and notes. nextime may only add notes. |
+| nexfolk | **Insert › Contact** in a note puts a contact from [nexfolk](https://github.com/DerKezorm/nexfolk) at the cursor, as its name (hover for picture, company, phone and mail) or as a card with its picture. The details always come current from nexfolk; everybody who sees the note sees them, guests of a link too. nexnotes may only read the business cards (name, company, phone, mail, picture) of the address books you choose. |
 
 The operator enters the address of each app once under **Settings › Server › Connections › Other nex apps**; after that
 every account only clicks. Apps in the local network (LAN, VPN) need **Connections into the local network** there as

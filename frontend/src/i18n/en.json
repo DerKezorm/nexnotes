@@ -323,6 +323,9 @@
       "change": "Change symbol",
       "title": "Symbol of the note",
       "remove": "Remove"
+    },
+    "insert": {
+      "button": "Insert"
     }
   },
   "errors": {
@@ -514,7 +517,12 @@
     "restore_options_invalid": "These answers do not fit the questions of the restore.",
     "nexlore_not_connected": "nexlore is not connected. Connect it under My account › Connections.",
     "nexlore_unreachable": "nexlore cannot be reached right now. Try again in a moment.",
-    "nexlore_refused": "nexlore no longer takes this connection. Connect it anew under My account › Connections."
+    "nexlore_refused": "nexlore no longer takes this connection. Connect it anew under My account › Connections.",
+    "nexfolk_not_connected": "nexnotes is not connected to nexfolk. Connect it under My account › Connections.",
+    "nexfolk_unreachable": "nexfolk cannot be reached right now.",
+    "nexfolk_refused": "nexfolk no longer accepts the connection. Connect it again under My account › Connections.",
+    "nexfolk_purpose_missing": "The connection with nexfolk does not allow contacts. Connect nexfolk again under My account › Connections.",
+    "contact_not_found": "nexfolk has no such contact, or nexnotes may not see it."
   },
   "folders": {
     "section": "Folders",
@@ -1878,5 +1886,25 @@
     "send": "Send",
     "sent": "Now in nexlore: {{path}}",
     "none": "nexlore offers no space."
+  },
+  "contacts": {
+    "insert": "Contact …",
+    "loading": "Fetching from nexfolk …",
+    "unreachable": "nexfolk cannot be reached right now; name and picture are the last known.",
+    "gone": "This contact is no longer in nexfolk.",
+    "open": "Open in nexfolk",
+    "remove": "Remove contact",
+    "dialog": {
+      "title": "Insert contact",
+      "search": "Search in nexfolk",
+      "placeholder": "Name, company, mail or phone",
+      "none": "No contact matches.",
+      "more": "There are more matches. Type more to narrow them down.",
+      "asName": "As name",
+      "asCard": "As card",
+      "unreachable": "nexfolk cannot be reached right now. Try again in a moment.",
+      "notConnected": "nexnotes is not connected to your nexfolk yet. Connect it under My account › Connections; then you can insert contacts as a name or as a card.",
+      "toConnections": "Go to connections"
+    }
   }
 }

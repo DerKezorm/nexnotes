@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..errors import error
 from ..notedoc import schema as s
+from ..notedoc.contacts import reference_of
 from ..notedoc.doc import safe_href
 from .folders import FOLDER_COLORS
 from .typeset_worker import TypesetFailed, compile_apart, compile_here
@@ -149,11 +150,13 @@ class Writer:
     """The body of one note as Typst. ``files`` are the note's attachments by id with their number (the name of their
     picture under ``root``); a block of the text that names one puts it at its place and marks it ``placed``."""
 
-    def __init__(self, files: dict[str, tuple[ExportFile, int]] | None = None, root: Path | None = None) -> None:
+    def __init__(self, files: dict[str, tuple[ExportFile, int]] | None = None, root: Path | None = None,
+                 contact_pictures: dict[str, bytes] | None = None) -> None:
         self.depth = 0
         self.files = files or {}
         self.root = root
         self.placed: set[str] = set()
+        self.contact_pictures = contact_pictures or {}
 
     def blocks(self, nodes: list[dict[str, Any]]) -> str:
         return "\n\n".join(part for part in (self.block(node) for node in nodes) if part)
@@ -246,12 +249,31 @@ class Writer:
         href = safe_href(attrs.get("href"))
         if not href:
             return ""
+        if reference_of(href):
+            return self.contact_card(href, attrs)
         title = str(attrs.get("title") or href)
         body = "#link(" + string(href) + ")[#strong[" + words(title) + "]]"
         description = str(attrs.get("description") or "")
         if description:
             body += "#linebreak()#text(size: 9pt, fill: nn-muted)[" + words(description) + "]"
         body += "#linebreak()#text(size: 8.5pt, fill: nn-muted)[" + words(str(attrs.get("site") or href)) + "]"
+        return "#nn-card[" + body + "]"
+
+    def contact_card(self, href: str, attrs: dict[str, Any]) -> str:
+        """A contact card (NOTES-30 AC-8): the photo and the name as the note keeps them, "nexfolk" under it; nothing
+        is asked of nexfolk for a PDF."""
+        name = str(attrs.get("title") or "")
+        body = "#link(" + string(href) + ")[#strong[" + words(name or "nexfolk") + "]]"
+        body += "#linebreak()#text(size: 8.5pt, fill: nn-muted)[" + words(str(attrs.get("site") or "nexfolk")) + "]"
+        image = str(attrs.get("image") or "")
+        data = self.contact_pictures.get(image)
+        checked = _checked(data, "webp") if data is not None and self.root is not None else None
+        if checked is not None and self.root is not None:
+            shown = f"contact-{image}.{'jpg' if checked[1] == 'jpeg' else checked[1]}"
+            (self.root / shown).write_bytes(checked[0])
+            return ("#nn-card[#grid(columns: (1.4cm, 1fr), column-gutter: 8pt, align: horizon, "
+                    f"box(clip: true, radius: 0.7cm, image({string(shown)}, width: 1.4cm, height: 1.4cm, "
+                    'fit: "cover")), ' + content(body) + ")]")
         return "#nn-card[" + body + "]"
 
     def item(self, item: dict[str, Any]) -> str:
@@ -485,7 +507,7 @@ def document(data: NoteData, labels: dict[str, str], language: str, root: Path) 
         parts.append("#text(fill: nn-muted, style: \"italic\")[" + words(labels["locked"]) + "]")
         return "\n\n".join(parts) + "\n"
     numbered = {file.id: (file, number) for number, file in enumerate(data.files, start=1)}
-    writer = Writer(numbered, root)
+    writer = Writer(numbered, root, data.contact_pictures)
     parts.append(writer.blocks(data.document.get("content") or []))
     # What no block of the text names follows the text.
     rest = [(number, file) for number, file in enumerate(data.files, start=1) if file.id not in writer.placed]

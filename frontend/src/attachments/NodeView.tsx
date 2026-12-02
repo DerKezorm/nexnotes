@@ -3,6 +3,8 @@
 import { NodeViewWrapper, useEditorState, type ReactNodeViewProps } from '@tiptap/react'
 
 import type { LinkCard } from './api'
+import { contactRef } from '../contacts/api'
+import { ContactCardBlock } from '../contacts/ContactCard'
 import { DrawingBlock } from '../sketches/DrawingBlock'
 import { RecordingBlock } from '../sketches/RecordingBlock'
 import { AttachmentBlock, LinkCardBlock, SealedOr } from './blocks'
@@ -29,7 +31,10 @@ export function BlockView({ node, editor, getPos, updateAttributes, deleteNode, 
   }
   return (
     <NodeViewWrapper className={'nn-attachment-node' + (selected ? ' nn-attachment-selected' : '')} data-drag-handle="" contentEditable={false}>
-      {node.type.name === 'linkPreview' ? (
+      {node.type.name === 'linkPreview' && contactRef(attrs.href) ? (
+        // A contact from nexfolk (NOTES-30): a link card to its contact address, drawn as the contact.
+        <ContactCardBlock noteId={noteId} attrs={attrs as unknown as LinkCard} editable={editable} onRemove={remove} />
+      ) : node.type.name === 'linkPreview' ? (
         <LinkCardBlock attrs={attrs as unknown as LinkCard} actions={{ editable, onRemove: remove, onPlain: plain }} />
       ) : node.type.name === 'drawing' ? (
         <SealedOr noteId={noteId} id={attrs.id} name={attrs.name} actions={{ editable, onRemove: remove }}>

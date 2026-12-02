@@ -238,6 +238,12 @@ def _picture(data: bytes) -> bytes | None:
         return None
 
 
+def redraw(data: bytes) -> bytes | None:
+    """A picture from elsewhere (the photo of a contact from nexfolk, NOTES-30) drawn anew like a page's picture: a
+    WebP from its pixels alone, in the worker with limits; ``None`` for anything that is no picture."""
+    return _picture(data)
+
+
 def draw_picture(data: bytes) -> bytes | None:
     """In the worker: the picture as a WebP of at most ``PICTURE_EDGE`` pixels, from its pixels alone."""
     try:

@@ -3,6 +3,26 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## Unreleased
+
+### Contacts from nexfolk
+
+- **Insert › Contact** in the head of a note you may write opens a search in your own nexfolk (name, company, mail or
+  phone; only the address books you gave nexnotes). A contact goes in **as name** (hover or put the cursor on it for
+  picture, name, company, phone and mail; phone and mail can be clicked; Ctrl or ⌘ and a click, or a click in a note
+  you only read, opens the contact in nexfolk) or **as card** with its picture.
+- The details always come current from nexfolk, read over the connection of whoever put the contact in, for everybody
+  who sees the note: members it is shared with (without a nexfolk of their own) and guests of a link (without a way
+  into nexfolk). Name and picture stay in the note when nexfolk cannot be reached. A contact copied into another note
+  by somebody else shows only its name until whoever put it in opens that note.
+- No new format: a contact is a link (and a link card) to the contact's page in nexfolk. The published iPhone app and
+  older pages show it as a link or a link card and keep it when they save.
+- PDF: the card with name and picture as the note keeps them. Markdown, `/api/v1` and MCP `read_note`: the name as a
+  link `[Name](…)`, which stays a contact when written back.
+- Needs nexfolk with the shared module verbinden 0.3.0 (purpose `cards.read`) and a connection made with one click under
+  My account › Connections. New routes `GET /api/contacts/status`, `GET /api/contacts/search`,
+  `POST|GET /api/notes/{id}/contacts`, `GET /api/notes/{id}/contacts/{ref}/photo`.
+
 ## 1.3.0 – 2026-12-02
 
 Sharing looks and works like in every nex app (the shared module teilen 0.1.3). What was shared stays shared. Mails
