@@ -494,6 +494,60 @@ def test_notes30_ac7_a_guest_sees_name_details_and_card_but_no_way_into_nexfolk(
     assert "+49 30 1234567" not in later
 
 
+def test_notes30_ac5_a_guest_waits_three_seconds_at_most_for_nexfolk_then_gets_name_and_photo(client, operator, linked,
+                                                                                              monkeypatch):
+    """Decision of 02.12.2026: the page of a link for guests asks nexfolk with at most GUEST_SECONDS, all questions
+    together; a member's question keeps the module's own limit."""
+    assert contacts.GUEST_SECONDS == 3.0
+    lena = make_account("lena")
+    note = new_note(client, title="Familie")
+    share(client, "note", note["id"], lena, "edit")
+    connect_nexfolk(lena.id)
+    mine = insert(client, note["id"]).json()
+    with new_client(lena) as writer:
+        hers = insert(writer, note["id"], contact=BEA).json()
+    as_name(note["id"], operator.id, mine["name"], mine["href"])
+    as_name(note["id"], lena.id, hers["name"], hers["href"])
+    contacts.forget()
+    limits: list[float] = []
+    real_call = nexverbinden.call
+
+    def call(store, config, *args, **kwargs):
+        limits.append(config.seconds)
+        return real_call(store, config, *args, **kwargs)
+
+    monkeypatch.setattr(nexverbinden, "call", call)
+    # A member: the module's limit.
+    resolve(client, note["id"], mine["ref"], hers["ref"])
+    assert limits and set(limits) == {10.0}
+    # A guest: three seconds at most, for every question.
+    contacts.forget()
+    limits.clear()
+    link = make_link(client, note["id"])
+    visitor = TestClient(client.app)
+    page = visitor.get(link["path"]).text
+    assert limits and max(limits) <= 3.0
+    assert "+49 30 1234567" in page
+    # nexfolk is slow: the first question uses up the three seconds (the stand-in answers all the same; nexfolk itself
+    # would be cut off by the limit above), the second is not asked at all and shows name and photo from the note.
+    contacts.forget()
+    limits.clear()
+    clock = [1000.0]
+    monkeypatch.setattr(contacts.time, "monotonic", lambda: clock[0])
+    slow = linked.handle
+
+    def handle(request):
+        clock[0] += 3.5
+        return slow(request)
+
+    monkeypatch.setattr(linked, "handle", handle)
+    monkeypatch.setattr(reach, "TRANSPORT", httpx.MockTransport(handle))
+    later = visitor.get(link["path"], headers={"Accept-Language": "de"}).text
+    assert len(limits) == 1
+    bea = later.split(">Bea Beispiel<span", 1)[1].split("</span></span></span>", 1)[0]
+    assert "Die Kontaktdaten lassen sich gerade nicht abrufen." in bea
+
+
 def test_notes30_ac8_markdown_plain_text_api_mcp_and_pdf_carry_the_name(client, operator, linked):
     note, done = put_in(client, operator)
     card = insert(client, note["id"], card=True).json()

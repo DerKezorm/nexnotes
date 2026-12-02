@@ -56,6 +56,8 @@ project uses semantic versioning.
   (new route `POST /api/notes/{id}/contacts/bind`, asked by the browser after a paste); otherwise it shows only its
   name until whoever put it in opens that note. A copy shows the details only while whoever made it may still see the
   original, so nobody reads a contact they could not see.
+- The page of a link for guests waits at most 3 seconds for nexfolk (all contacts together), then shows name and
+  picture as the note keeps them.
 - No new format: a contact is a link (and a link card) to the contact's page in nexfolk. The published iPhone app and
   older pages show it as a link or a link card and keep it when they save.
 - PDF: the card with name and picture as the note keeps them. Markdown, `/api/v1` and MCP `read_note`: the name as a

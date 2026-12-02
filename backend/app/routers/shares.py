@@ -215,9 +215,10 @@ def read_page(token: str, request: Request) -> Response:
         allowed = {item.id for item in data.files}
         owner_row = db.get(AccountRow, note.owner_id)
         owner_name = (owner_row.display_name or owner_row.name) if owner_row is not None else ""
-        # NOTES-30 AC-7: the contacts of the note, over the connection of whoever put them in, without nexfolk's way.
+        # NOTES-30 AC-7: the contacts of the note, over the connection of whoever put them in, without nexfolk's way;
+        # a guest waits for nexfolk a few seconds at most, then gets name and photo from the note.
         found_contacts = contacts.resolve(db, db.get(Note, note.id), None, contact_refs(data.document),
-                                          with_open=False) if not data.locked else {}
+                                          with_open=False, seconds=contacts.GUEST_SECONDS) if not data.locked else {}
 
     def file_url(attachment_id: str, kind: str) -> str | None:
         if attachment_id not in allowed:

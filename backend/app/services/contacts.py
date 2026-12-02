@@ -22,6 +22,8 @@ Who sees what (decisions of 02.12.2026):
   contact is gone there (AC-5). A card in the note carries the name and the photo (an attachment) itself as well.
 * One question to nexfolk per owner and note opened (``?id=…`` for all of them, EC-8), answers kept for ``FRESH``
   seconds; the photo only when nexfolk names a new tag for it.
+* The page of a link for guests waits at most ``GUEST_SECONDS`` for nexfolk, all questions together, then shows name
+  and photo from the note (decision of 02.12.2026; members wait as long as the module verbinden lets a request take).
 * A locked note (NOTES-16) never asks nexfolk: its text is the owner's alone.
 """
 
@@ -64,6 +66,8 @@ MAX_VALUE = 200
 MAX_ITEMS = 10
 #: A photo larger than this (as nexfolk sends it, before drawing anew) is left out.
 MAX_PHOTO = 2 * 1024 * 1024
+#: How long the page of a link for guests waits for nexfolk, all questions together, in seconds.
+GUEST_SECONDS = 3.0
 
 class ContactsError(Exception):
     def __init__(self, code: str, message: str, status: int) -> None:
@@ -86,16 +90,40 @@ def _refused(code: str) -> ContactsError:
 # --- Asking nexfolk ---------------------------------------------------------------------------------------------------
 
 
-def _call(owner_id: int, path: str, params: dict[str, Any] | None = None) -> Any:
+class _Deadline:
+    """How long questions to nexfolk may still take together; without a limit, as long as the module lets each."""
+
+    def __init__(self, seconds: float | None) -> None:
+        self.until = time.monotonic() + seconds if seconds is not None else None
+
+    def left(self) -> float | None:
+        """The seconds left (``None``: no limit); ``ContactsError`` ``nexfolk_unreachable`` once none are."""
+        if self.until is None:
+            return None
+        left = self.until - time.monotonic()
+        if left <= 0:
+            raise ContactsError("nexfolk_unreachable", "nexfolk did not answer in time.", 502)
+        return left
+
+
+#: No limit beyond the module's own.
+_NO_DEADLINE = _Deadline(None)
+
+
+def _call(owner_id: int, path: str, params: dict[str, Any] | None = None, *, seconds: float | None = None) -> Any:
     """``GET <nexfolk>/api/v1/<path>`` over the owner's connection, in a session of its own (the module keeps the
-    connection's state). The JSON of a 200; ``None`` for a 404; ``ContactsError`` for everything else."""
+    connection's state). The JSON of a 200; ``None`` for a 404; ``ContactsError`` for everything else. ``seconds``
+    shortens how long the request may take (the module's ``AppConfig.seconds``, also for renewing the token)."""
+    from dataclasses import replace
+
     from ..db import SessionLocal
     from ..vendor import nexverbinden
     from .verbinden_store import CONFIG, VerbindenStore
 
+    config = CONFIG if seconds is None else replace(CONFIG, seconds=min(CONFIG.seconds, seconds))
     with SessionLocal() as db:
         try:
-            answer = nexverbinden.call(VerbindenStore(db), CONFIG, owner_id, PARTNER, "GET", "/api/v1/" + path,
+            answer = nexverbinden.call(VerbindenStore(db), config, owner_id, PARTNER, "GET", "/api/v1/" + path,
                                        datetime.now(UTC), params=params)
         except nexverbinden.Refused as refusal:
             raise _refused(refusal.code) from None
@@ -195,7 +223,8 @@ def forget(owner_id: int | None = None) -> None:
             _cache.pop(key, None)
 
 
-def _cards_of(owner_id: int, contact_ids: list[str], now: float) -> dict[str, dict[str, Any] | None]:
+def _cards_of(owner_id: int, contact_ids: list[str], now: float,
+              deadline: _Deadline = _NO_DEADLINE) -> dict[str, dict[str, Any] | None]:
     """The current cards of the owner's contacts: kept ones younger than ``FRESH``, the rest in one question per
     ``MAX_REFS``. ``None`` for a contact nexfolk does not give (gone, in the trash, a book not given)."""
     found: dict[str, dict[str, Any] | None] = {}
@@ -209,7 +238,7 @@ def _cards_of(owner_id: int, contact_ids: list[str], now: float) -> dict[str, di
                 asked.append(contact_id)
     for start in range(0, len(asked), MAX_REFS):
         part = asked[start:start + MAX_REFS]
-        answer = _call(owner_id, "cards", {"id": part}) or {}
+        answer = _call(owner_id, "cards", {"id": part}, seconds=deadline.left()) or {}
         given = {card["id"]: card for card in (_card(raw) for raw in answer.get("cards") or []) if card}
         with _cache_lock:
             for contact_id in part:
@@ -218,11 +247,11 @@ def _cards_of(owner_id: int, contact_ids: list[str], now: float) -> dict[str, di
     return found
 
 
-def _photo_from_nexfolk(owner_id: int, contact_id: str) -> bytes | None:
+def _photo_from_nexfolk(owner_id: int, contact_id: str, deadline: _Deadline = _NO_DEADLINE) -> bytes | None:
     """The contact's photo from nexfolk, drawn anew here (nothing of the file but its pixels), or ``None``."""
     from . import linkpreview
 
-    answer = _call(owner_id, f"cards/{contact_id}/photo")
+    answer = _call(owner_id, f"cards/{contact_id}/photo", seconds=deadline.left())
     data = answer.get("data") if isinstance(answer, dict) else None
     if not isinstance(data, str) or len(data) > MAX_PHOTO * 4 // 3 + 4:
         return None
@@ -408,16 +437,20 @@ def carry(db: Session, pairs: Iterable[tuple[str, str]], account_id: int) -> Non
                        .join(NoteContact, NoteContact.id == NoteContactNote.ref)
                        .where(NoteContactNote.note_id.in_(list(copies)))).all()
     for ref, original, owner_id in found:
-        db.add(NoteContactNote(ref=ref, note_id=copies[original], via_id=None if owner_id == account_id else account_id))
+        carrier = None if owner_id == account_id else account_id
+        db.add(NoteContactNote(ref=ref, note_id=copies[original], via_id=carrier))
 
 
 def resolve(db: Session, note: Note, viewer: Account | None, refs: Iterable[str], *,
-            with_open: bool = True) -> dict[str, dict[str, Any]]:
+            with_open: bool = True, seconds: float | None = None) -> dict[str, dict[str, Any]]:
     """AC-4 to AC-7: the contacts of ``note`` among ``refs`` as everyone who sees it gets them: ``state`` ``live`` with
     the current card from nexfolk, or ``fallback`` (``reason`` ``unreachable`` or ``gone``) with the name and photo
-    read last. ``open`` leads into nexfolk (left out for guests, ``with_open`` False)."""
+    read last. ``open`` leads into nexfolk (left out for guests, ``with_open`` False). ``seconds``: how long all
+    questions to nexfolk may take together (the page for guests, ``GUEST_SECONDS``); what did not come in time falls
+    back."""
     if note.locked:
         return {}
+    deadline = _Deadline(seconds)
     rows = readable(db, note, viewer, refs)
     sight = _Sight(db)
     by_owner: dict[tuple[int, bool], list[NoteContact]] = {}
@@ -433,7 +466,7 @@ def resolve(db: Session, note: Note, viewer: Account | None, refs: Iterable[str]
         found = connection(db, owner_id) if shows else None
         if found is not None:
             try:
-                cards = _cards_of(owner_id, [row.contact_id for row in owned], now)
+                cards = _cards_of(owner_id, [row.contact_id for row in owned], now, deadline)
             except ContactsError as exc:
                 logger.info("Contacts read from what was kept code=%s", exc.code)
         for row in owned:
@@ -444,7 +477,7 @@ def resolve(db: Session, note: Note, viewer: Account | None, refs: Iterable[str]
                                "company": "", "phones": [], "emails": [], "photo": row.photo is not None,
                                "open": None}
                 continue
-            changed |= _keep(row, card, owner_id)
+            changed |= _keep(row, card, owner_id, deadline)
             shown = _shown(card, found.partner_base if with_open and found is not None else None)
             shown.pop("id", None)
             shown["photo"] = row.photo is not None
@@ -454,7 +487,7 @@ def resolve(db: Session, note: Note, viewer: Account | None, refs: Iterable[str]
     return out
 
 
-def _keep(row: NoteContact, card: dict[str, Any], owner_id: int) -> bool:
+def _keep(row: NoteContact, card: dict[str, Any], owner_id: int, deadline: _Deadline = _NO_DEADLINE) -> bool:
     """The name and, when nexfolk names a new tag, the photo as read now: the fallback of tomorrow (AC-5)."""
     changed = False
     if card["name"] and card["name"] != row.name:
@@ -462,7 +495,7 @@ def _keep(row: NoteContact, card: dict[str, Any], owner_id: int) -> bool:
     tag = card["photo"] or ""
     if tag != row.photo_tag:
         try:
-            row.photo = _photo_from_nexfolk(owner_id, row.contact_id) if tag else None
+            row.photo = _photo_from_nexfolk(owner_id, row.contact_id, deadline) if tag else None
             row.photo_tag = tag
         except ContactsError as exc:
             logger.info("The photo of a contact stays as it was code=%s", exc.code)
