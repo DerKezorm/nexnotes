@@ -179,6 +179,18 @@ def test_notes3_ac7_duplicate_copies_into_the_same_folder_with_kopie(client, ope
     assert client.post(f"/api/notes/{note['id']}/duplicate").json()["title"] == "Shopping (Copy)"
 
 
+def test_notes3_ac7_a_copy_keeps_the_colour_of_its_original(client, operator):
+    """As MCP's duplicate_note (NOTES-28 AC-10): "Duplizieren" on the web takes the colour along (02.12.2026)."""
+    note = new_note(client, title="Red one", markdown="x")
+    assert client.put(f"/api/notes/{note['id']}/color", json={"color": "red"}).status_code == 200
+    copy = client.post(f"/api/notes/{note['id']}/duplicate").json()
+    assert copy["color"] == "red"
+    assert client.get(f"/api/notes/{copy['id']}").json()["color"] == "red"
+    # Without a colour, none.
+    plain = new_note(client, title="Plain", markdown="x")
+    assert client.post(f"/api/notes/{plain['id']}/duplicate").json()["color"] == ""
+
+
 def test_notes3_ac7_the_copy_title_stays_within_120_characters(client, operator):
     note = new_note(client, title="x" * 120)
     with SessionLocal() as db:

@@ -13,6 +13,10 @@ project uses semantic versioning.
   in the PDF or on paper. Code inside a sentence has none. The page of a link for guests now carries one small script,
   allowed by its nonce, when the note has a code block; any other page stays without a script.
 
+### Notes
+
+- **Duplicate** of a note takes its color along now, as it did its symbol and paper (and as MCP `duplicate_note` does).
+
 ### AI tools (MCP)
 
 - `read_note` names the note's symbol, color, paper and `etag`.

@@ -755,8 +755,7 @@ async def duplicate_note(caller: Caller, args: dict[str, Any]) -> Any:
 
     found, target = await asyncio.to_thread(check)
     try:
-        copy = await notes.duplicate(caller.account, found, title=title, folder_id=target, keep_color=True,
-                                     origin=caller.label)
+        copy = await notes.duplicate(caller.account, found, title=title, folder_id=target, origin=caller.label)
     except HTTPException as exc:
         if exc.status_code == 409:
             raise ToolError("This note is locked. Its content can neither be read nor changed here.") from exc
