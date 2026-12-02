@@ -17,7 +17,7 @@ import { askMoveOut } from './moveAsk'
 import { MoveQuestion } from './MoveQuestion'
 import { ReadLinksCard } from './ReadLinksCard'
 import { ShareDialog } from './ShareDialog'
-import { SharedPage } from './SharedPage'
+import { SharedFolderPage, SharedPage } from './SharedPage'
 
 type Call = { method: string; path: string; query: string; body: Record<string, unknown> | undefined }
 let calls: Call[] = []
@@ -70,6 +70,11 @@ function answer(call: Call): Response {
     return reply(204, null)
   }
   if (method === 'POST' && path === '/api/shares/move-check') return reply(200, { notes: moveCheck })
+  if (method === 'POST' && path === '/api/folders/f1/duplicate')
+    return reply(201, { folder: { id: 'c1', parent_id: null, name: body!.name, icon: '', color: '', position: null, count: 0 }, folders: 3, notes: body!.notes ? 8 : 0, left_locked: 0 })
+  if (method === 'GET' && path === '/api/folders') return reply(200, { inbox: { id: 'inbox', count: 0 }, folders: [{ id: 'c1', parent_id: null, name: 'Holiday', icon: '', color: '', position: 0, count: 0 }] })
+  if (method === 'GET' && path === '/api/shared-folders/f1')
+    return reply(200, { id: 'f1', name: 'Family holiday 2027', icon: '', color: '', level: 'read', owner: { id: 2, name: 'Anna' }, folders: [] })
   return reply(404, { detail: { code: 'not_found', message: 'Not found.' } })
 }
 
@@ -211,6 +216,42 @@ describe('"Shared with me"', () => {
     expect(calls.find((call) => call.method === 'DELETE')!.path).toBe('/api/shares/with-me/note/n7')
     expect($$('shared-item').map((item) => item.querySelector('a')!.textContent)).not.toContain(expect.stringContaining('Birthday list'))
     expect($$('shared-item')).toHaveLength(2)
+  })
+
+  it('NOTES-29 AC-6 a folder shared with me has "Duplicate …": the copy is made on the web\'s way and named', async () => {
+    await render(<SharedPage />)
+    const items = $$('shared-item')
+    // Folders only: a shared note has no "Duplicate …" here.
+    expect(items.map((item) => Boolean(item.querySelector('[data-testid="shared-duplicate"]')))).toEqual([true, false, false])
+    await act(async () => items[0].querySelector<HTMLButtonElement>('[data-testid="shared-duplicate"]')!.click())
+    await settle()
+    const dialog = $('duplicate-folder')!
+    expect(document.body.querySelector('[role="dialog"]')!.textContent).toContain('Duplicate “Family holiday 2027”')
+    const field = dialog.querySelector('input')!
+    expect(field.value).toBe('Family holiday 2027 (Copy)')
+    await act(async () => $('duplicate-notes')!.click())
+    await act(async () => dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+    await settle()
+    expect(calls.find((call) => call.method === 'POST')).toMatchObject({ path: '/api/folders/f1/duplicate', body: { name: 'Family holiday 2027 (Copy)', notes: true } })
+    expect($('duplicate-folder')).toBeNull()
+  })
+
+  it('NOTES-29 AC-6 the page of a folder shared with me has "Duplicate …" in its head', async () => {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/shared/folder/f1']}>
+          <Routes>
+            <Route path="/shared/folder/:id" element={<SharedFolderPage />} />
+          </Routes>
+        </MemoryRouter>,
+      ),
+    )
+    await settle()
+    const button = $('shared-duplicate')!
+    expect(button.getAttribute('aria-label')).toBe('Duplicate …')
+    await act(async () => button.click())
+    await settle()
+    expect($('duplicate-folder')!.querySelector('input')!.value).toBe('Family holiday 2027 (Copy)')
   })
 
   it('NOTES-13 EC-4 an owner deleted: the notice says the account went', async () => {

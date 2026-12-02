@@ -34,6 +34,8 @@ project uses semantic versioning.
   stay behind and are counted. The copy is always yours and is shared with nobody, also when the folder was shared
   with you. New routes `POST /api/folders/{id}/duplicate` and `POST /api/app/1/folders/{id}/duplicate`
   (`{"name", "notes"}`); `hello.features` names `folder_copy`.
+- A folder somebody shared with you has **Duplicate …** too, beside it under **Shared with me** and at the top of its
+  page. The copy lies at the top of your own folders.
 
 ### Contacts from nexfolk
 

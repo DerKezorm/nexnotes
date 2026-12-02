@@ -21,6 +21,8 @@ Jeder Ordner trägt ein Symbol, ab Werk den Ordner. Über **„…“ › Symbol
 
 Wiederholt sich eine Ordnerstruktur, etwa „Fehler“ und „Ideen“ für jedes Projekt, legst du sie nur einmal an. **„…“ › Duplizieren …** kopiert den Ordner mit allen Unterordnern samt Symbolen und Farben; die Kopie liegt neben dem Original und bekommt den Namen, den du im Fenster einträgst.
 
-Ab Werk kommen nur die Ordner mit. Mit dem Haken **„Notizen mitkopieren“** kommen auch die Notizen, jede mit eigenen Kopien ihrer Anhänge: Löschst du später die Kopie, bleibt das Original unberührt. Gesperrte Notizen bleiben zurück. Die Kopie gehört immer dir und ist mit niemandem geteilt, auch wenn jemand den Ordner mit dir geteilt hat.
+Ab Werk kommen nur die Ordner mit. Mit dem Haken **„Notizen mitkopieren“** kommen auch die Notizen, jede mit eigenen Kopien ihrer Anhänge: Löschst du später die Kopie, bleibt das Original unberührt. Gesperrte Notizen bleiben zurück. Die Kopie gehört immer dir und ist mit niemandem geteilt.
+
+Auch einen Ordner, den jemand mit dir geteilt hat, kannst du duplizieren: unter **Mit mir geteilt** mit **Duplizieren …** neben dem Ordner oder oben auf seiner Seite. Die Kopie liegt dann oben in deinen eigenen Ordnern, am Original des anderen ändert sich nichts.
 
 Ein gelöschter Ordner nimmt seine Unterordner und Notizen mit in den Papierkorb und kommt von dort auch vollständig zurück.
