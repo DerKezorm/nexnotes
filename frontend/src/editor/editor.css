@@ -248,6 +248,38 @@
   user-select: none;
 }
 
+/* "Code kopieren" on every code block (NOTES-27): faint top right, shown while the pointer is over the block or the
+   button has the keyboard's focus; always there where nothing hovers (a touch screen). Never on paper. */
+.nn-code { position: relative; }
+.nn-code-copy {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-ink-700);
+  border-radius: 7px;
+  background: var(--color-ink-800);
+  color: var(--color-mist-400);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
+  user-select: none;
+}
+.nn-code:hover .nn-code-copy,
+.nn-code-copy:focus-visible,
+.nn-code-copy[data-state='done'],
+.nn-code-copy[data-state='failed'] { opacity: 1; }
+.nn-code-copy:hover { color: var(--color-mist-100); border-color: var(--color-ink-600); }
+.nn-code-copy:focus-visible { outline: 2px solid var(--color-accent-500); outline-offset: 1px; }
+.nn-code-copy[data-state='done'] { color: var(--color-accent-400); border-color: var(--color-accent-500); }
+.nn-code-copy[data-state='failed'] { color: var(--color-warn-500); }
+@media (hover: none) { .nn-code-copy { opacity: 1; } }
+@media print { .nn-code-copy { display: none; } }
+
 /* ---- Paper (NOTES-3 AC-17) ------------------------------------------------------------------------------------------
  * The pattern is the background of the text on the sheet, from below the title on: quiet nex gray, separately tuned
  * for light and dark, never honey. It scrolls with the text. Lined: one line per line of body text (15 px × 1.65);
@@ -284,35 +316,3 @@
 @media print {
   .nn-paper { background: none !important; }
 }
-
-/* "Code kopieren" on every code block (NOTES-27): faint top right, shown while the pointer is over the block or the
-   button has the keyboard's focus; always there where nothing hovers (a touch screen). Never on paper. */
-.nn-code { position: relative; }
-.nn-code-copy {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-ink-700);
-  border-radius: 7px;
-  background: var(--color-ink-800);
-  color: var(--color-mist-400);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
-  user-select: none;
-}
-.nn-code:hover .nn-code-copy,
-.nn-code-copy:focus-visible,
-.nn-code-copy[data-state='done'],
-.nn-code-copy[data-state='failed'] { opacity: 1; }
-.nn-code-copy:hover { color: var(--color-mist-100); border-color: var(--color-ink-600); }
-.nn-code-copy:focus-visible { outline: 2px solid var(--color-accent-500); outline-offset: 1px; }
-.nn-code-copy[data-state='done'] { color: var(--color-accent-400); border-color: var(--color-accent-500); }
-.nn-code-copy[data-state='failed'] { color: var(--color-warn-500); }
-@media (hover: none) { .nn-code-copy { opacity: 1; } }
-@media print { .nn-code-copy { display: none; } }

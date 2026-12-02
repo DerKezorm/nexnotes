@@ -10,11 +10,22 @@ import io
 import re
 
 import pypdf
+import pytest
+from fastapi.testclient import TestClient
 
+from app.main import app
 from app.services import share_page
 
 from .test_notes3 import new_note
-from .test_notes13_link import DE, fresh_brake_and_clock, make_link, visitor  # noqa: F401
+from .test_notes13_link import DE, fresh_brake_and_clock, make_link  # noqa: F401
+
+
+@pytest.fixture
+def visitor() -> TestClient:
+    """Somebody without an account, in a browser of its own."""
+    with TestClient(app, base_url="http://testserver") as browser:
+        yield browser
+
 
 CODE = 'ssh relay && docker compose up -d\n  cat "<a & b>"'
 
@@ -34,7 +45,7 @@ def test_notes27_ac6_the_page_for_guests_has_a_named_button_on_every_code_block(
     assert all('aria-label="Code kopieren"' in button and " hidden " in button for button in buttons)
     assert 'data-done="Code kopiert"' in buttons[0]
     # The text of the block, escaped, exactly as it stands: what the button copies (``textContent``).
-    blocks = re.findall(r'<div class="code"><pre><code>(.*?)</code></pre>', text, re.S)
+    blocks = re.findall(r'<div class="code"><pre><code>(.*?)</code></pre>', text, re.DOTALL)
     assert [html.unescape(block) for block in blocks] == ["erster", CODE]
     # In English for an English browser.
     english = visitor.get(link["path"], headers={"Accept-Language": "en"}).text
@@ -51,7 +62,7 @@ def test_notes27_ac6_the_one_script_runs_by_its_nonce_and_nothing_else_may(clien
     assert "default-src 'none'" in policy and "'unsafe-inline'" not in policy and "'unsafe-eval'" not in policy
     assert "connect-src" not in policy and "http" not in policy
     # The script copies and shows, nothing more: no request, no storage, no other page.
-    script = re.search(r"<script[^>]*>(.*?)</script>", page.text, re.S).group(1)
+    script = re.search(r"<script[^>]*>(.*?)</script>", page.text, re.DOTALL).group(1)
     for never in ("fetch", "XMLHttpRequest", "localStorage", "cookie", "location", "eval", "innerHTML", "import"):
         assert never not in script, never
 

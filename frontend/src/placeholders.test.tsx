@@ -25,6 +25,7 @@ const VALUES: Record<string, Record<string, unknown>> = {
   fresh_sign_in_required: { minutes: 10, providers: [] },
   folder_name_taken: { name: 'Arbeit' },
   folder_name_too_long: { maximum: 60 },
+  folder_copy_too_large: { maximum: 500 },
   tag_exists: { label: 'einkauf', count: 2 },
   smart_folder_exists: { name: 'Rezepte' },
   smart_folder_name_invalid: { maximum: 60 },

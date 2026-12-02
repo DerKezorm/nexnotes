@@ -355,6 +355,7 @@
     "folder_name_missing": "Gib dem Ordner einen Namen.",
     "folder_name_taken": "Hier gibt es schon einen Ordner „{{name}}“.",
     "folder_name_too_long": "Ein Ordnername hat höchstens {{maximum}} Zeichen.",
+    "folder_copy_too_large": "Auf einmal kopiert nexnotes höchstens {{maximum}} Ordner oder Notizen. Kopiere einen kleineren Ast.",
     "folder_style_unknown": "Dieses Symbol oder diese Farbe gibt es nicht.",
     "folder_target_not_allowed": "Dorthin geht das nicht: Ordner nicht in den Eingang, Notizen nur in einen Ordner.",
     "inbox_fixed": "Den Eingang kannst du nicht löschen, umbenennen oder verschieben.",

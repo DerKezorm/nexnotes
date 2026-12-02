@@ -248,7 +248,7 @@ def test_notes28_ac12_a_copy_of_somebody_elses_note_is_ones_own_and_never_in_the
 
 
 def test_notes28_ac13_the_new_tools_need_a_key_that_writes_and_ask_with_a_line(client, operator):
-    from .test_mcp_module import _asked_lines, _waiting  # noqa: PLC2701
+    from .test_mcp_module import _asked_lines, _waiting
 
     reader = key_for(operator, level="read")
     names = tool_names(client, reader)

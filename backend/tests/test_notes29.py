@@ -136,7 +136,7 @@ def test_notes29_ac2_without_the_tick_no_note_comes_along(client, operator):
 def test_notes29_ac3_with_the_tick_the_notes_come_along_into_their_folders(client, operator):
     made = app_branch(client)
     bug = new_note(client, title="Absturz", markdown="Beim Start #fehler", folder_id=made["bugs"])
-    idea = new_note(client, title="Kopierknopf", markdown="- [ ] Haken", folder_id=made["ideas"])
+    new_note(client, title="Kopierknopf", markdown="- [ ] Haken", folder_id=made["ideas"])
     with SessionLocal() as db:
         row = db.get(Note, bug["id"])
         row.icon, row.color, row.paper = "bug", "red", "grid"
