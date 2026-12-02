@@ -1,4 +1,18 @@
 {
+  "1.6.0": {
+    "lead": "Twelve more symbols to choose from, the same as in every nex app. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "Twelve new symbols",
+        "where": "Folder › Symbol and color …",
+        "body": "Folders, smart folders and notes now have 272 symbols: new are Apple, Discarded, Classic key, Dashboard, Notepad, Draft book, Test tube, Play, Source code, Backup, Network and Scan frame, each in its group. The search finds them in English and German."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "The iPhone app shows the new symbols from its next version on: until then a folder shows its folder symbol there and a note none, and the classic key shows as the round one."
+    ]
+  },
   "1.5.0": {
     "lead": "You now choose symbols and colors the way the other nex apps do, from the same 260 symbols. Your notes stay as they are.",
     "sections": [

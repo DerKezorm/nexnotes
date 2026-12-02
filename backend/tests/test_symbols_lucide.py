@@ -98,7 +98,7 @@ def test_symbols_the_server_knows_the_kit_s_catalogue_and_its_old_names():
     rows = re.findall(r"\{ name: '([a-z0-9-]+)', icon: \w+, group: '\w+', words: '[^']*'(?:, was: '([a-z0-9-]+)')? \}",
                       source)
     assert tuple(name for name, _was in rows) == symbols.SYMBOLS
-    assert len(symbols.SYMBOLS) == 260
+    assert len(symbols.SYMBOLS) == 272  # ui 1.7.0: twelve more, with no short name of before
     # The kit's ``symbolFromAppName(name, 'nexnotes')``: the same 89 short names that were not the lucide name.
     assert {was: name for name, was in rows if was} == symbols.OLD_NAMES
     assert len(symbols.OLD_NAMES) == 89
@@ -159,6 +159,23 @@ def test_symbols_the_published_app_keeps_its_short_names(client, operator):
     assert {entry["name"]: entry["icon"] for entry in changes["smart_folders"]}["Offen"] == "filter"
     presets = device.get("/smart-folders/presets").json()["presets"]
     assert {preset["icon"] for preset in presets} == {"filter", "paperclip"}
+
+
+def test_symbols_the_published_app_reads_the_classic_key_as_its_round_key(client, operator):
+    """ui 1.7.0: ``key`` is lucide's classic key and was nexnotes' round key (``key-round``). The app of the short
+    names gets the classic key as ``key`` (drawn as its round key) and a ``key`` it sends is its round key."""
+    device = paired(client)
+    note = client.post("/api/notes", json={"title": "Schlüssel"}).json()
+    assert client.put(f"/api/notes/{note['id']}/icon", json={"icon": "key"}).status_code == 200
+    assert {item["id"]: item["icon"] for item in device.changes()["notes"]}[note["id"]] == "key"
+    made = device.new_note(NOTE, "Rund", icon="key")
+    assert made["icon"] == "key"
+    with SessionLocal() as db:
+        assert db.get(Note, NOTE).icon == "key-round"
+        assert db.get(Note, note["id"]).icon == "key"
+    # The twelve new ones come under their lucide names.
+    assert client.put(f"/api/notes/{note['id']}/icon", json={"icon": "test-tube-diagonal"}).status_code == 200
+    assert {item["id"]: item["icon"] for item in device.changes()["notes"]}[note["id"]] == "test-tube-diagonal"
 
 
 def test_symbols_an_app_that_says_lucide_gets_and_sends_lucide_names(client, operator):

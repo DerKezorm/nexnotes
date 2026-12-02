@@ -1,4 +1,18 @@
 {
+  "1.6.0": {
+    "lead": "Zwölf Symbole mehr zur Auswahl, dieselben wie in allen nex-Apps. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Zwölf neue Symbole",
+        "where": "Ordner › Symbol und Farbe …",
+        "body": "Für Ordner, intelligente Ordner und Notizen gibt es jetzt 272 Symbole: neu sind Apfel, Verworfen, Schlüssel (klassisch), Übersicht, Notizblock, Buchentwurf, Reagenzglas, Abspielen, Quelltext, Datensicherung, Netzwerk und Scanrahmen, jedes in seiner Gruppe. Die Suche findet sie auf Deutsch und Englisch."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Die iPhone-App zeigt die neuen Symbole erst mit ihrer nächsten Version: Bis dahin trägt ein Ordner dort sein Ordnersymbol, eine Notiz keins, und den klassischen Schlüssel zeigt sie als den runden."
+    ]
+  },
   "1.5.0": {
     "lead": "Symbole und Farben wählst du jetzt so wie in den anderen nex-Apps, aus denselben 260 Symbolen. Deine Notizen bleiben, wie sie sind.",
     "sections": [

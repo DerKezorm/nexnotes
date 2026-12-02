@@ -3,6 +3,16 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.6.0 – unreleased
+
+Twelve more symbols from the shared kit ui 1.7.0. Your notes are not touched.
+
+- The catalogue has 272 symbols: `apple`, `archive-x`, `book-dashed`, `code-xml`, `database-backup`, `key` (the classic
+  key), `layout-dashboard`, `network`, `notepad-text`, `play`, `scan`, `test-tube-diagonal`, each in its group, also in
+  `/api/v1`, the `enum` of the MCP tools and the PDF (`export_icons.json`).
+- `/api/app/1` gives them to the app of the short names under their lucide names. `key` was nexnotes' round key
+  (`key-round`): that app draws the classic key as its round key, and a `key` it sends stays its round key.
+
 ## 1.5.0 – 2026-12-02
 
 Symbols and colors are chosen the way every nex app chooses them, from one catalogue of 260 symbols (the shared kit
