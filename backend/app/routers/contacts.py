@@ -1,6 +1,6 @@
 """Contacts from nexfolk in notes over HTTP (NOTES-30, ``services/contacts.py``): whether nexfolk is connected, the
-search of the dialog "Kontakt einfügen", putting a contact into a note, and reading the contacts of a note back with
-their photos. Guests of a link read them through ``routers/shares.py``."""
+search of the dialog "Kontakt einfügen", putting a contact into a note, binding contacts pasted into a note, and reading
+the contacts of a note back with their photos. Guests of a link read them through ``routers/shares.py``."""
 
 from __future__ import annotations
 
@@ -49,6 +49,19 @@ def insert(note_id: NoteId, body: ContactIn, account: Account, db: DbSession) ->
     except ContactsError as exc:
         raise exc.http() from None
     return {"ref": done.ref, "href": done.href, "name": done.name, "image": done.image}
+
+
+class BindIn(BaseModel):
+    #: The references of the contacts just pasted into the note.
+    refs: list[Annotated[str, Field(min_length=16, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")]] = Field(
+        max_length=contacts.MAX_REFS)
+
+
+@router.post("/api/notes/{note_id}/contacts/bind", summary="Bind contacts pasted into a note")
+def bind(note_id: NoteId, body: BindIn, account: Account, db: DbSession) -> dict[str, Any]:
+    """After a paste: the contacts show their details in this note too when the account may see them in another one;
+    the others stay a link with its text until whoever put them in opens the note."""
+    return {"bound": contacts.bind(db, account, note_id, body.refs)}
 
 
 @router.get("/api/notes/{note_id}/contacts", summary="The contacts of a note, current from nexfolk or as kept")

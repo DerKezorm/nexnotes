@@ -40,7 +40,7 @@ from ..models_ocr import OCR_DONE, OCR_FAILED, AttachmentOcr, AttachmentText
 from ..notedoc import doc as notedoc
 from ..notedoc.markdown import to_plain
 from ..notedoc.room import Access
-from . import attachments, folders, notes
+from . import attachments, contacts, folders, notes
 
 logger = logging.getLogger("nexnotes.folders")
 
@@ -239,6 +239,7 @@ def _write(account: Account, source: _Source, name: str) -> tuple[dict[str, Any]
             # Notes, each with its own attachments.
             mapping: dict[str, str] = {}
             copied: list[str] = []
+            pairs: list[tuple[str, str]] = []
             now = utcnow()
             for row, title, body in source.notes:
                 target = made.get(row.folder_id or "")
@@ -272,6 +273,9 @@ def _write(account: Account, source: _Source, name: str) -> tuple[dict[str, Any]
                     _copy_text(db, original.id, new_id)
                 notes._written(db, note)
                 copied.append(note.id)
+                pairs.append((row.id, note.id))
+            # Contacts from nexfolk show in the copies as in the originals (NOTES-30, decision of 02.12.2026).
+            contacts.carry(db, pairs, account.id)
             db.commit()
         except BaseException:
             db.rollback()

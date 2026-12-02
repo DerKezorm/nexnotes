@@ -6,7 +6,7 @@
  * `backend/tests/test_notes30.py`.
  */
 import { Editor } from '@tiptap/core'
-import { Node } from '@tiptap/pm/model'
+import { Fragment, Node, Slice } from '@tiptap/pm/model'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { act, useEffect, useMemo, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -55,6 +55,7 @@ function answer(call: Call): Response {
   }
   if (call.method === 'POST' && call.path === '/api/notes/n1/contacts')
     return reply(201, { ref: REF, href: HREF, name: 'Cleo Example', image: call.body!.card ? 'Ph0t0Attachment_000001' : null })
+  if (call.method === 'POST' && call.path === '/api/notes/n1/contacts/bind') return reply(200, { bound: (call.body!.refs as string[]).filter((ref) => ref === REF) })
   if (call.method === 'GET' && call.path === '/api/notes/n1/contacts') return reply(200, { contacts: resolved.filter((one) => call.query.getAll('ref').includes(one.ref)) })
   return reply(404, { detail: { code: 'not_found', message: 'x' } })
 }
@@ -376,6 +377,32 @@ describe('NOTES-30 Kontakte aus nexfolk', () => {
     opened.mockClear()
     await act(async () => link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))
     expect(opened).toHaveBeenCalledTimes(1)
+  })
+
+  it('NOTES-30 EC-2 a contact pasted into the note is offered to the server to bind, then asked for anew', async () => {
+    const editor = makeEditor('<p>Ruf an.</p>')
+    await render(<ContactsInNote noteId="n1" editor={editor} head={head()} sealed={false} />)
+    await wait(60)
+    // A paste without a contact asks nothing.
+    const plain = editor.schema.text('Hallo')
+    await act(async () => void editor.emit('paste', { editor, event: new Event('paste') as ClipboardEvent, slice: new Slice(Fragment.from(plain), 0, 0) }))
+    await wait(60)
+    expect(calls.filter((call) => call.path === '/api/notes/n1/contacts/bind')).toHaveLength(0)
+    // A name and a card from another note.
+    const name = editor.schema.text('Cleo Example', [editor.schema.marks.link.create({ href: HREF })])
+    const card = editor.schema.nodes.linkPreview.create({ href: `https://folk.example.com/?k=c2#nexnotes-contact=${'D'.repeat(22)}`, title: 'Dora' })
+    const pasted = new Slice(Fragment.from([editor.schema.nodes.paragraph.create(null, name), card]), 0, 0)
+    editor.commands.insertContent(pasted.content.toJSON())
+    // The text named them: asked for (and not known to the server yet).
+    await wait(60)
+    const asked = calls.length
+    await act(async () => void editor.emit('paste', { editor, event: new Event('paste') as ClipboardEvent, slice: pasted }))
+    await wait(60)
+    const bound = calls.filter((call) => call.path === '/api/notes/n1/contacts/bind')
+    expect(bound).toHaveLength(1)
+    expect(bound[0].body).toEqual({ refs: [REF, 'D'.repeat(22)] })
+    // What was bound is asked for again at once, though it was asked for a moment ago.
+    expect(calls.slice(asked).filter((call) => call.method === 'GET' && call.path === '/api/notes/n1/contacts').some((call) => call.query.getAll('ref').includes(REF))).toBe(true)
   })
 
   it('NOTES-30 EC-1 a note open locked asks nothing about its contacts', async () => {

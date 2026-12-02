@@ -48,6 +48,9 @@ export const contactsApi = {
   search: (q: string) => api<{ cards: FoundCard[]; more: boolean }>('/api/contacts/search', { query: { q } }),
   insert: (noteId: string, contact: string, card: boolean) =>
     api<Inserted>(`/api/notes/${encodeURIComponent(noteId)}/contacts`, { method: 'POST', body: { contact, card } }),
+  /** After a paste: binds the contacts the account may see elsewhere to this note too (the server decides). */
+  bind: (noteId: string, refs: string[]) =>
+    api<{ bound: string[] }>(`/api/notes/${encodeURIComponent(noteId)}/contacts/bind`, { method: 'POST', body: { refs } }),
   resolve: (noteId: string, refs: string[]) =>
     api<{ contacts: NoteContact[] }>(`/api/notes/${encodeURIComponent(noteId)}/contacts`, { query: { ref: refs } }),
 }

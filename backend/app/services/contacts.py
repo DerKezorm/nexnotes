@@ -9,9 +9,15 @@ Who sees what (decisions of 02.12.2026):
 
 * The data always come from nexfolk, over the connection of the one who put the contact in (its **owner**), for
   everyone who sees the note: members it is shared with, guests of a link, whether or not they have a nexfolk of
-  their own (AC-6, AC-7). Only while the owner may still see the note (EC-3) and only in a note the reference is bound
-  to: the one it was put into, or one its owner opened with it inside (EC-2). A reference copied elsewhere by somebody
-  else stays a link with its text.
+  their own (AC-6, AC-7). Only in a note the reference is bound to (EC-2): the one it was put into, one its owner
+  opened with it inside, and one somebody carried it into who could see it (below). A reference copied elsewhere by
+  somebody else stays a link with its text.
+* Where it shows (``_showing``): a note bound by the owner while the owner may see it (EC-3); a note it was carried
+  into while the one who carried it may see that note and a note where it shows. Carried means: a copy of a note (the
+  web's "Duplizieren", MCP ``duplicate_note``, a folder duplicated with its notes; ``carry``) or a paste by hand
+  (``bind``, asked by the browser after a paste) by somebody who may see a note where it shows. So nobody reads a
+  contact they could not see: a paste by somebody who never saw it, or no longer sees it, binds nothing; a copy falls
+  back to name and photo once its maker no longer sees the original (decision of 02.12.2026).
 * The name and the photo as read last stay with the reference: what shows while nexfolk cannot be reached or the
   contact is gone there (AC-5). A card in the note carries the name and the photo (an attachment) itself as well.
 * One question to nexfolk per owner and note opened (``?id=…`` for all of them, EC-8), answers kept for ``FRESH``
@@ -300,6 +306,18 @@ def _bound(db: Session, refs: Iterable[str], note_id: str) -> set[str]:
                                                             NoteContactNote.ref.in_(wanted))))
 
 
+def _own(db: Session, ref: str, note_id: str) -> bool:
+    """Binds ``ref`` to the note as its owner's own (put in or opened by the owner); answers whether it changed."""
+    found = db.get(NoteContactNote, (ref, note_id))
+    if found is None:
+        db.add(NoteContactNote(ref=ref, note_id=note_id))
+        return True
+    if found.via_id is not None:
+        found.via_id = None
+        return True
+    return False
+
+
 def readable(db: Session, note: Note, viewer: Account | None, refs: Iterable[str]) -> dict[str, NoteContact]:
     """EC-2: the references among ``refs`` that may be read in ``note``: bound to it, or the viewer's own (then bound
     to it from now on, as the viewer sees the note). Unknown references and those of others not bound fall away."""
@@ -308,19 +326,89 @@ def readable(db: Session, note: Note, viewer: Account | None, refs: Iterable[str
     bound = _bound(db, rows, note.id)
     added = False
     for ref, row in rows.items():
-        if ref not in bound and viewer is not None and row.owner_id == viewer.id:
-            db.add(NoteContactNote(ref=ref, note_id=note.id))
+        if viewer is not None and row.owner_id == viewer.id:
+            added |= _own(db, ref, note.id)
             bound.add(ref)
-            added = True
     if added:
         db.commit()
     return {ref: rows[ref] for ref in wanted if ref in bound}
 
 
-def _owner_sees(db: Session, owner_id: int, note: Note) -> bool:
-    """EC-3: the owner's connection reads only while the owner may see the note."""
-    owner = db.get(Account, owner_id)
-    return owner is not None and notes.access_to(db, owner, note) in (Access.WRITE, Access.READ)
+class _Sight:
+    """Who may see which note, asked once per question (``notes.access_to``)."""
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+        self.seen: dict[tuple[int, str], bool] = {}
+
+    def sees(self, account_id: int | None, note_id: str) -> bool:
+        if account_id is None:
+            return False
+        key = (account_id, note_id)
+        if key not in self.seen:
+            account = self.db.get(Account, account_id)
+            note = self.db.get(Note, note_id)
+            self.seen[key] = account is not None and note is not None and notes.access_to(
+                self.db, account, note) in (Access.WRITE, Access.READ)
+        return self.seen[key]
+
+
+def _showing(db: Session, row: NoteContact, sight: _Sight) -> set[str]:
+    """The notes the reference shows its details in: bound by its owner while the owner may see them (EC-3); carried
+    there by somebody while that one may see the note and a note it shows in (one step after the other, so a copy of
+    a copy counts as long as every one who carried it on still may see where it came from)."""
+    bindings = db.execute(select(NoteContactNote.note_id, NoteContactNote.via_id)
+                          .where(NoteContactNote.ref == row.id)).all()
+    showing = {note_id for note_id, via in bindings if via is None and sight.sees(row.owner_id, note_id)}
+    carried = [(note_id, via) for note_id, via in bindings if via is not None]
+    grew = True
+    while grew:
+        grew = False
+        for note_id, via in carried:
+            if note_id in showing or not sight.sees(via, note_id):
+                continue
+            if any(sight.sees(via, other) for other in showing):
+                showing.add(note_id)
+                grew = True
+    return showing
+
+
+def bind(db: Session, account: Account, note_id: str, refs: Iterable[str]) -> list[str]:
+    """A paste by hand (decision of 02.12.2026): the references the account just put into a note it may write are
+    bound to it when the account may see a note where they show; their owner's own are bound as when opened. The
+    others stay as they were (a link with its text, EC-2). Answers the references bound now."""
+    note = notes.note_for(db, account, note_id, write=True)
+    if note.locked:
+        return []
+    wanted = [ref for ref in dict.fromkeys(refs) if doc_contacts.REFERENCE.match(ref)][:MAX_REFS]
+    rows = list(db.scalars(select(NoteContact).where(NoteContact.id.in_(wanted)))) if wanted else []
+    sight = _Sight(db)
+    bound: list[str] = []
+    for row in rows:
+        if row.owner_id == account.id:
+            _own(db, row.id, note.id)
+        elif db.get(NoteContactNote, (row.id, note.id)) is None:
+            if not any(sight.sees(account.id, other) for other in _showing(db, row, sight)):
+                continue
+            db.add(NoteContactNote(ref=row.id, note_id=note.id, via_id=account.id))
+        bound.append(row.id)
+    db.commit()
+    if bound:
+        logger.info("Contacts pasted into a note were bound count=%s", len(bound))
+    return bound
+
+
+def carry(db: Session, pairs: Iterable[tuple[str, str]], account_id: int) -> None:
+    """A copy (decision of 02.12.2026): every reference bound to an original is bound to its copy too, carried by
+    the account that copied (its owner's own when that is the owner). In the caller's transaction, before its commit."""
+    copies = dict(pairs)
+    if not copies:
+        return
+    found = db.execute(select(NoteContactNote.ref, NoteContactNote.note_id, NoteContact.owner_id)
+                       .join(NoteContact, NoteContact.id == NoteContactNote.ref)
+                       .where(NoteContactNote.note_id.in_(list(copies)))).all()
+    for ref, original, owner_id in found:
+        db.add(NoteContactNote(ref=ref, note_id=copies[original], via_id=None if owner_id == account_id else account_id))
 
 
 def resolve(db: Session, note: Note, viewer: Account | None, refs: Iterable[str], *,
@@ -331,16 +419,18 @@ def resolve(db: Session, note: Note, viewer: Account | None, refs: Iterable[str]
     if note.locked:
         return {}
     rows = readable(db, note, viewer, refs)
-    by_owner: dict[int, list[NoteContact]] = {}
+    sight = _Sight(db)
+    by_owner: dict[tuple[int, bool], list[NoteContact]] = {}
     for row in rows.values():
-        by_owner.setdefault(row.owner_id, []).append(row)
+        # EC-3 and what was carried: the details only where the reference shows; elsewhere name and photo.
+        by_owner.setdefault((row.owner_id, note.id in _showing(db, row, sight)), []).append(row)
     out: dict[str, dict[str, Any]] = {}
     now = time.monotonic()
     changed = False
-    for owner_id, owned in by_owner.items():
+    for (owner_id, shows), owned in by_owner.items():
         cards: dict[str, dict[str, Any] | None] | None = None
         reason = "unreachable"
-        found = connection(db, owner_id) if _owner_sees(db, owner_id, note) else None
+        found = connection(db, owner_id) if shows else None
         if found is not None:
             try:
                 cards = _cards_of(owner_id, [row.contact_id for row in owned], now)

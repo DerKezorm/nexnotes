@@ -4,14 +4,15 @@ The note holds the contact as a link to its contact address (``notedoc/contacts.
 and, in the fragment, the reference below. The reference alone opens nothing. The server keeps who put the contact in
 (their connection with nexfolk reads it, for everyone who sees the note), which contact of nexfolk it is, the name
 and the photo as they were read last (shown while nexfolk cannot be reached), and the notes the reference may be read
-in: the note it was put into, and any other note its owner opened with it inside (EC-2).
+in: the note it was put into, any other note its owner opened with it inside (EC-2), and the notes it was carried
+into by somebody who could see it (a copy of a note or a folder, pasted by hand; decision of 02.12.2026).
 """
 
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, LargeBinary, String
+from sqlalchemy import ForeignKey, Integer, LargeBinary, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .models import Base, UtcDateTime, utcnow
@@ -44,3 +45,8 @@ class NoteContactNote(Base):
 
     ref: Mapped[str] = mapped_column(ForeignKey("note_contacts.id", ondelete="CASCADE"), primary_key=True)
     note_id: Mapped[str] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), primary_key=True, index=True)
+    #: Who carried the reference into this note, when it was not its owner: the account that copied a note with it or
+    #: pasted it here while it could see it in another note. Empty for the owner's own (put in, opened). The details
+    #: show here only while that account may see this note and a note where the reference shows (``contacts``).
+    #: No foreign key (a column added to existing databases cannot have one): an account that is gone counts as none.
+    via_id: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)

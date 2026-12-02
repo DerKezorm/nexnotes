@@ -77,6 +77,13 @@ export function wantContacts(noteId: string, refs: Iterable<string>): void {
   if (added) setTimeout(() => flush(noteId), 30)
 }
 
+/** Asks again for references of a note now, whatever is known (they were just bound to it). */
+export function refreshContacts(noteId: string, refs: Iterable<string>): void {
+  const list = [...refs]
+  for (const ref of list) known.delete(key(noteId, ref))
+  wantContacts(noteId, list)
+}
+
 /** Forgets what is known (a new account in this tab, a test). */
 export function forgetContacts(): void {
   known.clear()

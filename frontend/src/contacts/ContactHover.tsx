@@ -1,19 +1,21 @@
 /**
  * The contacts in an open note (NOTES-30 AC-2, AC-4): asks the server once for every contact the note names (and
- * again when the text names a new one), shows the details of a name in a tooltip when the pointer rests on it or the
+ * again when the text names a new one); after a paste with contacts in it, asks the server to bind them to this note
+ * (they show here too when the member may see them in another note, EC-2), shows the details of a name in a tooltip when the pointer rests on it or the
  * caret stands in it, and lets a click open the contact in nexfolk where a click opens links: in a note one only reads,
  * and with Ctrl or ⌘ while writing (as every link). Never in a note open locked: its text goes nowhere.
  */
 import type { Editor } from '@tiptap/core'
+import type { Slice } from '@tiptap/pm/model'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { openLink } from '../attachments/open'
 import type { NoteHeadPartProps } from '../editor/noteParts'
-import { contactRef, photoUrl } from './api'
+import { contactRef, contactsApi, photoUrl } from './api'
 import { ContactDetails } from './ContactDetails'
 import { contactTarget, refsOf } from './editing'
-import { useNoteContact, wantContacts } from './store'
+import { refreshContacts, useNoteContact, wantContacts } from './store'
 
 const SELECTOR = 'a[href*="#nexnotes-contact="]'
 /** How long the pointer rests before the tooltip shows, and how long it stays after the pointer left. */
@@ -36,8 +38,21 @@ export function ContactsInNote({ noteId, editor, sealed }: NoteHeadPartProps) {
     }
     ask()
     editor.on('update', ask)
+    // A contact pasted (from another note, a copy of this one): the server binds what the member may see elsewhere.
+    const pasted = ({ slice }: { slice: Slice }) => {
+      const refs = refsOf(slice.content)
+      if (!refs.length || !editor.isEditable) return
+      contactsApi.bind(noteId, refs).then(
+        (answer) => {
+          if (answer.bound.length) refreshContacts(noteId, answer.bound)
+        },
+        () => undefined,
+      )
+    }
+    editor.on('paste', pasted)
     return () => {
       editor.off('update', ask)
+      editor.off('paste', pasted)
     }
   }, [noteId, editor, sealed])
 

@@ -620,6 +620,11 @@ async def duplicate(account: Account, note_id: str, *, title: str | None = None,
                     ydoc=document.get_update(), text=to_plain(document), created_at=now, updated_at=now,
                     updated_by_id=account.id, paper=paper, icon=icon, color=color)
         db.add(note)
+        db.flush()
+        # Contacts from nexfolk show in the copy as in the original (NOTES-30, decision of 02.12.2026).
+        from . import contacts
+
+        contacts.carry(db, [(note_id, note.id)], account.id)
         _written(db, note)
         db.commit()
         logger.info("Note duplicated note=%s copy=%s", note_id, note.id)

@@ -1,7 +1,7 @@
 /** What contacts from nexfolk do in the editor (NOTES-30): put a name or a card at the caret, find the contacts a
  * document names, where a click leads, the target of a number. */
 import type { Editor } from '@tiptap/core'
-import type { Node as PMNode } from '@tiptap/pm/model'
+import type { Fragment, Node as PMNode } from '@tiptap/pm/model'
 
 import { contactRef, pageOf, type Inserted } from './api'
 import { contactOf } from './store'
@@ -32,8 +32,8 @@ export function insertCard(editor: Editor, done: Inserted): void {
     .run()
 }
 
-/** The references of the contacts a document names, as names and as cards. */
-export function refsOf(doc: PMNode): string[] {
+/** The references of the contacts a document (or a pasted piece of one) names, as names and as cards. */
+export function refsOf(doc: PMNode | Fragment): string[] {
   const found = new Set<string>()
   doc.descendants((node) => {
     if (node.type.name === 'linkPreview') {

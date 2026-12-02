@@ -305,7 +305,7 @@ def test_notes30_ac6_a_member_the_note_is_shared_with_sees_the_contact_without_n
         assert other.get(f"/api/notes/{note['id']}/contacts", params={"ref": done["ref"]}).status_code == 404
 
 
-def test_notes30_ec2_a_reference_copied_by_somebody_else_shows_nothing_until_its_owner_opens(client, operator, linked):
+def test_notes30_ec2_a_reference_typed_or_copied_by_somebody_else_shows_nothing_until_its_owner_opens(client, operator, linked):
     _note, done = put_in(client, operator)
     lena = make_account("lena")
     with new_client(lena) as writer:
@@ -322,6 +322,125 @@ def test_notes30_ec2_a_reference_copied_by_somebody_else_shows_nothing_until_its
     assert resolve(client, second["id"], done["ref"])[done["ref"]]["state"] == "live"
     with new_client(lena) as reader:
         assert resolve(reader, second["id"], done["ref"])[done["ref"]]["state"] == "live"
+
+
+def bind(client: TestClient, note_id: str, *refs: str):
+    return client.post(f"/api/notes/{note_id}/contacts/bind", json={"refs": list(refs)})
+
+
+# --- EC-2: copies and pastes carry the contact along (decision of 02.12.2026) -----------------------------------------
+
+
+def test_notes30_ec2_a_duplicated_note_shows_its_contacts_at_once_also_to_whoever_copied(client, operator, linked):
+    note, done = put_in(client, operator, card=True)
+    # The owner's own copy.
+    mine = client.post(f"/api/notes/{note['id']}/duplicate").json()
+    assert resolve(client, mine["id"], done["ref"])[done["ref"]]["state"] == "live"
+    # A member it is shared with copies it into her inbox: hers shows the details too, to her and whoever she shares
+    # it with, while she may still see the original.
+    lena = make_account("lena")
+    sam = make_account("sam")
+    share(client, "note", note["id"], lena, "read")
+    with new_client(lena) as reader:
+        hers = reader.post(f"/api/notes/{note['id']}/duplicate").json()
+        found = resolve(reader, hers["id"], done["ref"])[done["ref"]]
+        assert found["state"] == "live" and found["emails"][0]["value"] == "cleo@example.com"
+        assert reader.get(f"/api/notes/{hers['id']}/contacts/{done['ref']}/photo").status_code == 200
+        share(reader, "note", hers["id"], sam, "read")
+    with new_client(sam) as other:
+        assert resolve(other, hers["id"], done["ref"])[done["ref"]]["state"] == "live"
+    with SessionLocal() as db:
+        assert db.get(NoteContactNote, (done["ref"], hers["id"])).via_id == lena.id
+        assert db.get(NoteContactNote, (done["ref"], mine["id"])).via_id is None
+    # The owner stops sharing: her copy keeps name and photo only, like any note its owner no longer sees (EC-3).
+    unshare(client, "note", note["id"], lena)
+    contacts.forget()
+    with new_client(lena) as reader:
+        found = resolve(reader, hers["id"], done["ref"])[done["ref"]]
+        assert found["state"] == "fallback" and found["phones"] == [] and found["name"] == "Cleo Example"
+    with new_client(sam) as other:
+        assert resolve(other, hers["id"], done["ref"])[done["ref"]]["state"] == "fallback"
+
+
+def test_notes30_ec2_mcp_duplicate_note_and_a_folder_duplicated_with_notes_carry_the_contacts(client, operator,
+                                                                                             linked):
+    from .test_notes20 import key_for, ok
+    from .test_notes29 import duplicate, folder
+
+    place = folder(client, "Leute")
+    note = new_note(client, title="Anrufe", folder_id=place)
+    done = insert(client, note["id"]).json()
+    as_name(note["id"], operator.id, done["name"], done["href"])
+    copy = ok(client, key_for(operator), "duplicate_note", note_id=note["id"])
+    assert resolve(client, copy["id"], done["ref"])[done["ref"]]["state"] == "live"
+    lena = make_account("lena")
+    share(client, "folder", place, lena, "read")
+    with new_client(lena) as reader:
+        made = duplicate(reader, place, "Meine Leute", with_notes=True)
+        assert made.status_code == 201, made.text
+        # The note and its copy by MCP beside it, both copied.
+        hers = [item for item in reader.get("/api/notes").json() if item["folder_id"] == made.json()["folder"]["id"]]
+        assert len(hers) == 2
+        for one in hers:
+            assert resolve(reader, one["id"], done["ref"])[done["ref"]]["state"] == "live"
+
+
+def test_notes30_ec2_a_contact_pasted_by_somebody_who_sees_it_elsewhere_is_bound(client, operator, linked):
+    note, done = put_in(client, operator)
+    lena = make_account("lena")
+    share(client, "note", note["id"], lena, "read")
+    with new_client(lena) as writer:
+        own = new_note(writer, title="Meins")
+        as_name(own["id"], lena.id, "Cleo Example", done["href"])
+        # Before the browser says it was pasted: nothing but the link.
+        assert resolve(writer, own["id"], done["ref"]) == {}
+        answer = bind(writer, own["id"], done["ref"], "B" * 22)
+        assert answer.status_code == 200 and answer.json() == {"bound": [done["ref"]]}
+        assert resolve(writer, own["id"], done["ref"])[done["ref"]]["state"] == "live"
+        # Once more changes nothing.
+        assert bind(writer, own["id"], done["ref"]).json() == {"bound": [done["ref"]]}
+    with SessionLocal() as db:
+        assert db.get(NoteContactNote, (done["ref"], own["id"])).via_id == lena.id
+    # The owner pastes into a note of his own: his own, as when he opens it.
+    second = new_note(client, title="Zweite")
+    assert bind(client, second["id"], done["ref"]).json() == {"bound": [done["ref"]]}
+    with SessionLocal() as db:
+        assert db.get(NoteContactNote, (done["ref"], second["id"])).via_id is None
+
+
+def test_notes30_ec2_a_paste_binds_nothing_for_somebody_who_never_saw_or_no_longer_sees_the_contact(client, operator,
+                                                                                                 linked):
+    note, done = put_in(client, operator)
+    sam = make_account("sam")
+    with new_client(sam) as stranger:
+        # The reference alone (found in an old copy of the text, a guest page) opens nothing.
+        own = new_note(stranger, title="Fremd")
+        as_name(own["id"], sam.id, "Cleo Example", done["href"])
+        assert bind(stranger, own["id"], done["ref"]).json() == {"bound": []}
+        assert resolve(stranger, own["id"], done["ref"]) == {}
+        assert stranger.get(f"/api/notes/{own['id']}/contacts/{done['ref']}/photo").status_code == 404
+        # Nor into a note of somebody else's.
+        assert bind(stranger, note["id"], done["ref"]).status_code == 404
+    # Shared once, then no more: from then on a paste binds nothing.
+    lena = make_account("lena")
+    share(client, "note", note["id"], lena, "read")
+    with new_client(lena) as writer:
+        before = new_note(writer, title="Vorher")
+        assert bind(writer, before["id"], done["ref"]).json() == {"bound": [done["ref"]]}
+    unshare(client, "note", note["id"], lena)
+    contacts.forget()
+    with new_client(lena) as writer:
+        after = new_note(writer, title="Nachher")
+        assert bind(writer, after["id"], done["ref"]).json() == {"bound": []}
+        assert resolve(writer, after["id"], done["ref"]) == {}
+        # What she bound while she could see it keeps name and photo, without the details.
+        assert resolve(writer, before["id"], done["ref"])[done["ref"]]["state"] == "fallback"
+    # Nor does a member who may only read the note it is pasted into.
+    share(client, "note", note["id"], lena, "read")
+    reading = new_note(client, title="Nur lesen")
+    share(client, "note", reading["id"], lena, "read")
+    with new_client(lena) as reader:
+        assert bind(reader, reading["id"], done["ref"]).status_code == 404
 
 
 def test_notes30_ec3_when_the_owner_may_not_see_the_note_any_more_only_the_fallback(client, operator, linked):

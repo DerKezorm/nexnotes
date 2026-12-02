@@ -50,8 +50,12 @@ project uses semantic versioning.
   you only read, opens the contact in nexfolk) or **as card** with its picture.
 - The details always come current from nexfolk, read over the connection of whoever put the contact in, for everybody
   who sees the note: members it is shared with (without a nexfolk of their own) and guests of a link (without a way
-  into nexfolk). Name and picture stay in the note when nexfolk cannot be reached. A contact copied into another note
-  by somebody else shows only its name until whoever put it in opens that note.
+  into nexfolk). Name and picture stay in the note when nexfolk cannot be reached.
+- A copy shows its contacts at once: **Duplicate** of a note, MCP `duplicate_note` and a folder duplicated with its
+  notes. A contact pasted into another note shows its details there when whoever pasted it may see it in another note
+  (new route `POST /api/notes/{id}/contacts/bind`, asked by the browser after a paste); otherwise it shows only its
+  name until whoever put it in opens that note. A copy shows the details only while whoever made it may still see the
+  original, so nobody reads a contact they could not see.
 - No new format: a contact is a link (and a link card) to the contact's page in nexfolk. The published iPhone app and
   older pages show it as a link or a link card and keep it when they save.
 - PDF: the card with name and picture as the note keeps them. Markdown, `/api/v1` and MCP `read_note`: the name as a
