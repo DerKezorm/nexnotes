@@ -35,6 +35,7 @@ import { draggedNow } from '../folders/actions'
 import { useFolders } from '../folders/store'
 import { useColumnWidth } from '../lib/columns'
 import { useDevicePref } from '../lib/devicePref'
+import { focusWhenThere } from '../lib/focusWhenThere'
 import { ListCollapseContext, ListPlaceContext } from '../notes/listPlace'
 import { folderOfList, hrefIn } from '../notes/workspace'
 import { useAuth } from '../state/auth'
@@ -183,14 +184,14 @@ function Tabbed({ noteId, fresh, list, listPath, account }: Props & { account: n
   // "«" in the list's head folds the column away; the focus goes to the strip, which brings it back.
   const collapseList = useCallback(() => {
     setColumnOn('off')
-    requestAnimationFrame(() => page.current?.querySelector<HTMLElement>('[data-testid="list-expand"]')?.focus())
+    focusWhenThere(() => page.current?.querySelector<HTMLElement>('[data-testid="list-expand"]'))
   }, [setColumnOn, page])
   // The strip: with room it unfolds the column (the focus goes to its "«"), else it opens or closes the drawer.
   const expandList = (button: HTMLElement) => {
     if (stand === 'column') {
       setColumnOn(null)
       drawer.close(false)
-      requestAnimationFrame(() => page.current?.querySelector<HTMLElement>('[data-testid="list-collapse"]')?.focus())
+      focusWhenThere(() => page.current?.querySelector<HTMLElement>('[data-testid="list-collapse"]'))
     } else drawer.toggle(button)
   }
   // Folding the sidebar away puts the focus on its strip; bringing it back, on the button that folds it again.
