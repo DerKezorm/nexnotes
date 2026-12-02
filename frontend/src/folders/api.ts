@@ -51,4 +51,11 @@ export const foldersApi = {
   trash: (id: string) => api<{ id: string; folders: number; notes: number }>(`/api/folders/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   restore: (id: string) => api<{ id: string; folders: number; notes: number }>(`/api/folders/${encodeURIComponent(id)}/restore`, { method: 'POST' }),
   inbox: () => api<{ id: string; notes: InboxNote[] }>('/api/folders/inbox'),
+  /** The folder with every folder below it as a new folder beside it, with its notes when asked (NOTES-29). */
+  duplicate: (id: string, name: string, notes: boolean) =>
+    api<Duplicated>(`/api/folders/${encodeURIComponent(id)}/duplicate`, { method: 'POST', body: { name, notes } }),
 }
+
+/** What a copy of a branch made: the new top folder, how many folders (itself included) and notes, and how many
+ * locked notes stayed behind. */
+export type Duplicated = { folder: Folder; folders: number; notes: number; left_locked: number }

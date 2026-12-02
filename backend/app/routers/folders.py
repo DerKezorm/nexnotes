@@ -10,7 +10,7 @@ from fastapi import Path as PathParam
 from pydantic import BaseModel, Field
 
 from ..deps import Account, DbSession
-from ..services import appsync, folders, guide, notes_list
+from ..services import appsync, folder_copy, folders, guide, notes_list
 from ..services import notes as notes_service
 from ..services import shares as shares_service
 from ..services.inbox import inbox_for
@@ -43,6 +43,13 @@ class MoveIn(BaseModel):
     target_id: Id | None = None
     folder_ids: list[Id] = Field(default_factory=list, max_length=MOVE_MAX)
     note_ids: list[Id] = Field(default_factory=list, max_length=MOVE_MAX)
+
+
+class DuplicateIn(BaseModel):
+    #: The name of the copy; the service cleans it and says "at most 60" in its own words.
+    name: str = Field(max_length=1000)
+    #: "Notizen mitkopieren" (NOTES-29 AC-3), off unless asked.
+    notes: bool = False
 
 
 class OrderIn(BaseModel):
@@ -118,3 +125,9 @@ def trash(folder_id: FolderId, account: Account, db: DbSession) -> dict[str, Any
 @router.post("/{folder_id}/restore")
 def restore(folder_id: FolderId, account: Account, db: DbSession) -> dict[str, Any]:
     return folders.restore(db, account.id, folder_id)
+
+
+@router.post("/{folder_id}/duplicate", status_code=201)
+async def duplicate(folder_id: FolderId, body: DuplicateIn, account: Account) -> dict[str, Any]:
+    """The folder with every folder below it as a new folder beside it (NOTES-29), with its notes when asked."""
+    return await folder_copy.duplicate(account, folder_id, name=body.name, with_notes=body.notes)

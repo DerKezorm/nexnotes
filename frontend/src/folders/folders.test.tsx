@@ -76,6 +76,13 @@ function answer(call: Call): { status: number; body: unknown } {
     folders = folders.map((f) => (ids.includes(f.id) ? { ...f, position: ids.indexOf(f.id) } : f))
     return { status: 200, body: [] }
   }
+  const copied = /^\/api\/folders\/([^/]+)\/duplicate$/.exec(path)
+  if (method === 'POST' && copied) {
+    const source = folders.find((f) => f.id === copied[1])!
+    const made = folder(`copy-${folders.length}`, String(body?.name), source.parent_id, { icon: source.icon, color: source.color })
+    folders.push(made)
+    return { status: 201, body: { folder: made, folders: 3, notes: body?.notes ? 4 : 0, left_locked: body?.notes ? 1 : 0 } }
+  }
   const one = /^\/api\/folders\/([^/]+)(\/impact|\/restore)?$/.exec(path)
   if (one) {
     const [, id, tail] = one
@@ -310,16 +317,16 @@ describe('the folder tree of the sidebar (NOTES-4)', () => {
     expect(indent(14)).toBeLessThan(125)
   })
 
-  it('NOTES-4 AC-12 NOTES-13 AC-1 NOTES-14 AC-1 the menu offers all eight entries; share opens the share dialog, notifications and export are there (NOTES-17)', async () => {
+  it('NOTES-4 AC-12 NOTES-13 AC-1 NOTES-14 AC-1 the menu offers all nine entries (NOTES-29: Duplicate); share opens the share dialog, notifications and export are there (NOTES-17)', async () => {
     await render()
     act(() => void row('Haushalt').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
     const menu = document.querySelector('[role="menu"]')!
     const entries = [...menu.querySelectorAll('[role="menuitem"]')]
     expect(entries.map((entry) => entry.firstElementChild!.textContent)).toEqual([
-      'New subfolder', 'Rename', 'Symbol and color …', 'Move …', 'Share …', 'Notifications …', 'Export', 'Move to trash',
+      'New subfolder', 'Rename', 'Symbol and color …', 'Move …', 'Duplicate …', 'Share …', 'Notifications …', 'Export', 'Move to trash',
     ])
     expect(entries.filter((entry) => entry.getAttribute('aria-disabled') === 'true')).toEqual([])
-    click(entries[4])
+    click(entries[5])
     await settle()
     expect(document.querySelector('[role="menu"]')).toBeNull()
     // The dialog of the module teilen, named after the folder.
@@ -964,5 +971,76 @@ describe('the tiles at the top of the sidebar (NOTES-4 AC-16)', () => {
     drag(tile('sidebar-inbox'), 'drop', transfer)
     await settle()
     expect(calls.find((call) => call.path === '/api/folders/move')?.body).toEqual({ target_id: INBOX, folder_ids: [], note_ids: ['n9'] })
+  })
+})
+
+describe('NOTES-29 duplicating a folder', () => {
+  const dialog = () => document.querySelector<HTMLElement>('[data-testid="duplicate-folder"]')!
+  const open = async (name: string) => {
+    act(() => void row(name).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+    click(button('Duplicate …'))
+    await settle()
+  }
+
+  it('NOTES-29 AC-1 the menu of a folder opens "Duplicate" with the name of the copy and the tick off', async () => {
+    await render()
+    await open('Haushalt')
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label') ?? dialog().closest('[role="dialog"]')?.textContent).toContain('Duplicate “Haushalt”')
+    const name = dialog().querySelector<HTMLInputElement>('input.nn-field')!
+    expect(name.value).toBe('Haushalt (Copy)')
+    expect(name.getAttribute('aria-label')).toBe('Name of the copy')
+    const tick = dialog().querySelector<HTMLInputElement>('[data-testid="duplicate-notes"]')!
+    expect(tick.checked).toBe(false)
+    expect(tick.closest('label')!.textContent).toContain('Copy the notes too')
+  })
+
+  it('NOTES-29 AC-2 without the tick only the folders are copied, beside the original, and the copy shows', async () => {
+    await render()
+    await open('Haushalt')
+    type(dialog().querySelector<HTMLInputElement>('input.nn-field')!, 'Haushalt 2')
+    act(() => void dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+    await settle()
+    expect(calls.find((call) => call.path === '/api/folders/h/duplicate')?.body).toEqual({ name: 'Haushalt 2', notes: false })
+    expect(document.querySelector('[data-testid="duplicate-folder"]')).toBeNull()
+    expect(rows().some((element) => element.querySelector('span[title]')?.getAttribute('title') === 'Haushalt 2')).toBe(true)
+    expect(document.body.textContent).toContain('“Haushalt 2” is there, with 2 subfolders.')
+  })
+
+  it('NOTES-29 AC-3 with the tick the notes come along, and locked ones that stayed behind are named', async () => {
+    await render()
+    await open('Haushalt')
+    const tick = dialog().querySelector<HTMLInputElement>('[data-testid="duplicate-notes"]')!
+    act(() => void tick.click())
+    act(() => void dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+    await settle()
+    expect(calls.find((call) => call.path === '/api/folders/h/duplicate')?.body).toEqual({ name: 'Haushalt (Copy)', notes: true })
+    expect(document.body.textContent).toContain('“Haushalt (Copy)” is there, with 4 notes. 1 locked note stayed behind.')
+  })
+
+  it('NOTES-29 EC-1 a name that is taken is said in the dialog, which stays open', async () => {
+    refuse = (call) =>
+      call.path.endsWith('/duplicate') ? { status: 409, body: { detail: { code: 'folder_name_taken', message: 'A folder with this name is already there.' } } } : undefined
+    await render()
+    await open('Haushalt')
+    act(() => void dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+    await settle()
+    expect(dialog().querySelector('[role="alert"]')!.textContent).not.toBe('')
+    const empty = dialog().querySelector<HTMLInputElement>('input.nn-field')!
+    type(empty, '  ')
+    expect(dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true)
+  })
+
+  it('NOTES-29 AC-1 the words are there in German too', async () => {
+    await i18n.changeLanguage('de')
+    try {
+      await render()
+      act(() => void row('Haushalt').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+      click(button('Duplizieren …'))
+      await settle()
+      expect(dialog().querySelector<HTMLInputElement>('input.nn-field')!.value).toBe('Haushalt (Kopie)')
+      expect(dialog().textContent).toContain('Notizen mitkopieren')
+    } finally {
+      await i18n.changeLanguage('en')
+    }
   })
 })

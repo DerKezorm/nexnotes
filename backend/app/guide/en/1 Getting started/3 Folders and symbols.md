@@ -14,7 +14,13 @@ Every folder carries a symbol, the folder by default. Under **"…" › Symbol a
 ## Arranging
 
 - **Drag:** drag folders and notes onto another folder with the mouse. Dropped between two folders, the order changes.
-- **Menu "…"** or right-click: new subfolder, rename, move, share, export, move to trash.
+- **Menu "…"** or right-click: new subfolder, rename, move, duplicate, share, export, move to trash.
 - **Keyboard:** the arrow keys walk through the folders, F2 renames.
+
+## Duplicating a folder
+
+When a set of folders repeats, say "Bugs" and "Ideas" for every project, you make it only once. **"…" › Duplicate …** copies the folder with every subfolder, symbols and colours included; the copy lies beside the original under the name you type in the dialog.
+
+By default only the folders come along. With the tick **"Copy the notes too"** the notes come as well, each with copies of its own attachments: if you delete the copy later, the original stays untouched. Locked notes stay behind. The copy is always yours and is shared with nobody, also when somebody shared the folder with you.
 
 A deleted folder takes its subfolders and notes into the trash, and comes back from there complete.

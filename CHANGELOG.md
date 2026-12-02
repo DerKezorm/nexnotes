@@ -26,6 +26,15 @@ project uses semantic versioning.
 - The same rights as before: locked notes stay closed, notes shared to read are not written, keys limited to folders
   stay inside them; each new tool has its row under **Rights per tool**.
 
+### Folders
+
+- **Duplicate …** in the menu of a folder (sidebar, folder page, phone) copies it with every folder below it, symbols
+  and colors included, beside the original under a new name. With **Copy the notes too** (off unless ticked) the notes
+  come along, each with copies of its own attachments, so deleting the copy never touches the original. Locked notes
+  stay behind and are counted. The copy is always yours and is shared with nobody, also when the folder was shared
+  with you. New routes `POST /api/folders/{id}/duplicate` and `POST /api/app/1/folders/{id}/duplicate`
+  (`{"name", "notes"}`); `hello.features` names `folder_copy`.
+
 ## 1.3.0 – 2026-12-02
 
 Sharing looks and works like in every nex app (the shared module teilen 0.1.3). What was shared stays shared. Mails

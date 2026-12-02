@@ -20,7 +20,7 @@ from ..db import SessionLocal
 from ..errors import error
 from ..models import Account as AccountRow
 from ..models import Folder, utcnow
-from ..services import appsync, avatars, folders, nextasks, notes, notes_list, shares, tags
+from ..services import appsync, avatars, folder_copy, folders, nextasks, notes, notes_list, shares, tags
 from ..services.inbox import inbox_for
 from ..services.nextasks import NextasksError
 from .app1 import Device, account_out
@@ -134,6 +134,29 @@ def restore_folder(folder_id: str, found: Device) -> dict[str, Any]:
         _own_folder(db, found.account.id, folder_id)
         folders.restore(db, found.account.id, folder_id)
         return _folder_out(db, found.account.id, _own_folder(db, found.account.id, folder_id))
+
+
+class DuplicateIn(BaseModel):
+    name: str = Field(max_length=1000)
+    notes: bool = False
+
+
+@router.post("/folders/{folder_id}/duplicate", status_code=201,
+             summary="A folder with its subfolders (and on request its notes) as a new folder beside it")
+async def duplicate_folder(folder_id: str, found: Device, body: DuplicateIn) -> dict[str, Any]:
+    """NOTES-29: the same copy as the browser's; the answer names the new top folder as ``changes`` lists folders,
+    how many folders and notes came, and how many locked notes stayed behind."""
+    account = found.account
+    if folder_id == "inbox" or len(folder_id) > 36:
+        raise error("inbox_fixed" if folder_id == "inbox" else "not_found",
+                    "The inbox cannot be copied as a folder." if folder_id == "inbox" else "Not found.",
+                    400 if folder_id == "inbox" else 404)
+    done = await folder_copy.duplicate(account, folder_id, name=body.name, with_notes=body.notes)
+    with SessionLocal() as db:
+        made = db.get(Folder, done["folder"]["id"])
+        assert made is not None
+        return {"folder": _folder_out(db, account.id, made), "folders": done["folders"], "notes": done["notes"],
+                "left_locked": done["left_locked"]}
 
 
 class OrderIn(BaseModel):

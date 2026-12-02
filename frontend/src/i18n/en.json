@@ -548,6 +548,7 @@
       "rename": "Rename",
       "style": "Symbol and color …",
       "move": "Move …",
+      "duplicate": "Duplicate …",
       "notify": "Notifications …",
       "export": "Export",
       "exportLater": "comes with export",
@@ -645,7 +646,22 @@
         "control": "Via Control Center or the Action button"
       }
     },
-    "create": "Create"
+    "create": "Create",
+    "duplicate": {
+      "title": "Duplicate “{{name}}”",
+      "initial": "{{name}} (Copy)",
+      "name": "Name of the copy",
+      "says": "Every subfolder comes along with its symbol and color. The copy lies beside the folder and is yours; shares do not come along.",
+      "notes": "Copy the notes too",
+      "notesHint": "With their attachments, as copies of their own. Locked notes stay behind.",
+      "save": "Duplicate",
+      "done_one": "“{{name}}” is there, with {{count}} subfolder.",
+      "done_other": "“{{name}}” is there, with {{count}} subfolders.",
+      "doneNotes_one": "“{{name}}” is there, with {{count}} note.",
+      "doneNotes_other": "“{{name}}” is there, with {{count}} notes.",
+      "leftLocked_one": "{{count}} locked note stayed behind.",
+      "leftLocked_other": "{{count}} locked notes stayed behind."
+    }
   },
   "history": {
     "asCopy": "As a copy",

@@ -1,12 +1,13 @@
 /**
- * The dialogs of the folders: a name (new folder, new subfolder, rename), symbol and color, "Move …" with search, and
- * the question before the trash. `useFolderActions` gives a place (the sidebar, a folder page, the phone's list) all of
+ * The dialogs of the folders: a name (new folder, new subfolder, rename), symbol and color, "Duplicate …" (NOTES-29),
+ * "Move …" with search, and the question before the trash. `useFolderActions` gives a place (the sidebar, a folder page, the phone's list) all of
  * them at once; the place renders `node` and calls the actions.
  */
 import { Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Check } from '../components/Check'
 import { Dialog } from '../components/Dialog'
 import { NoteIcon } from '../components/NoteIcon'
 import { SymbolPicker } from '../components/SymbolPicker'
@@ -175,6 +176,76 @@ export function StyleDialog({ folder, onClose }: { folder: Folder; onClose: () =
           </button>
         </div>
       </div>
+    </Dialog>
+  )
+}
+
+// ---- Duplicate … (NOTES-29) ------------------------------------------------------------------------------------------
+
+/** "Duplizieren …": the folder with every folder below it as a new folder beside it, under the name given here; the
+ * notes come along only with the tick, which starts off (AC-3). The copy is always one's own, without shares. */
+export function DuplicateDialog({ folder, onClose }: { folder: Folder; onClose: () => void }) {
+  const { t } = useTranslation()
+  const [name, setName] = useState(() => t('folders.duplicate.initial', { name: folder.name }))
+  const [withNotes, setWithNotes] = useState(false)
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (busy || !name.trim()) return
+    setBusy(true)
+    try {
+      const made = await foldersApi.duplicate(folder.id, name, withNotes)
+      if (made.folder.parent_id) setFolderOpen(made.folder.parent_id, true)
+      await refreshFolders()
+      revealFolder(made.folder.id)
+      onClose()
+      const done = withNotes
+        ? t('folders.duplicate.doneNotes', { name: made.folder.name, count: made.notes })
+        : t('folders.duplicate.done', { name: made.folder.name, count: made.folders - 1 })
+      showNotice({ text: made.left_locked ? `${done} ${t('folders.duplicate.leftLocked', { count: made.left_locked })}` : done })
+    } catch (error) {
+      setProblem(problemText(error))
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog title={t('folders.duplicate.title', { name: folder.name })} onClose={onClose}>
+      <form onSubmit={(event) => void save(event)} className="space-y-4" data-testid="duplicate-folder">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] border border-ink-700">
+            <FolderMark folder={folder} size={20} />
+          </span>
+          <input
+            className="nn-field"
+            value={name}
+            aria-label={t('folders.duplicate.name')}
+            placeholder={t('folders.namePlaceholder')}
+            onChange={(event) => {
+              setName(event.target.value)
+              setProblem('')
+            }}
+            onFocus={(event) => event.target.select()}
+          />
+        </div>
+        <p className="text-sm text-mist-400">{t('folders.duplicate.says')}</p>
+        <label className="flex items-start gap-2.5 text-sm">
+          <Check checked={withNotes} onChange={setWithNotes} data-testid="duplicate-notes" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-mist-100">{t('folders.duplicate.notes')}</span>
+            <span className="block text-xs text-mist-500">{t('folders.duplicate.notesHint')}</span>
+          </span>
+        </label>
+        <Problem text={problem} />
+        <div className="flex justify-end gap-2">
+          <button type="button" className="nn-btn nn-btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="submit" className="nn-btn nn-btn-accent" disabled={busy || !name.trim()}>
+            {t('folders.duplicate.save')}
+          </button>
+        </div>
+      </form>
     </Dialog>
   )
 }

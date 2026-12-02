@@ -548,6 +548,7 @@
       "rename": "Umbenennen",
       "style": "Symbol und Farbe …",
       "move": "Verschieben …",
+      "duplicate": "Duplizieren …",
       "notify": "Mitteilungen …",
       "export": "Exportieren",
       "exportLater": "kommt mit dem Export",
@@ -645,7 +646,22 @@
         "control": "Über Kontrollzentrum oder Aktionstaste"
       }
     },
-    "create": "Anlegen"
+    "create": "Anlegen",
+    "duplicate": {
+      "title": "„{{name}}“ duplizieren",
+      "initial": "{{name}} (Kopie)",
+      "name": "Name der Kopie",
+      "says": "Alle Unterordner kommen mit, mit ihren Symbolen und Farben. Die Kopie liegt neben dem Ordner und gehört dir, Freigaben kommen nicht mit.",
+      "notes": "Notizen mitkopieren",
+      "notesHint": "Mit Anhängen, als eigene Kopien. Gesperrte Notizen bleiben zurück.",
+      "save": "Duplizieren",
+      "done_one": "„{{name}}“ ist da, mit {{count}} Unterordner.",
+      "done_other": "„{{name}}“ ist da, mit {{count}} Unterordnern.",
+      "doneNotes_one": "„{{name}}“ ist da, mit {{count}} Notiz.",
+      "doneNotes_other": "„{{name}}“ ist da, mit {{count}} Notizen.",
+      "leftLocked_one": "{{count}} gesperrte Notiz blieb zurück.",
+      "leftLocked_other": "{{count}} gesperrte Notizen blieben zurück."
+    }
   },
   "history": {
     "asCopy": "Als Kopie",
