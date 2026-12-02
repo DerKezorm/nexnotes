@@ -15,6 +15,10 @@ project uses semantic versioning.
 
 ### Notes
 
+- Writing before, after and between pictures, files, videos, link and contact cards, sketches and recordings: the
+  arrow keys and a click beside a block (upper half before it, lower half after it) lead to a line there, or where
+  there is none to a honey bar that becomes a line as soon as you type or press Enter (also with a phone's keyboard).
+  Enter on a chosen block starts a line after it. Only the editor changes; the format of notes stays as it is.
 - **Duplicate** of a note takes its color along now, as it did its symbol and paper (and as MCP `duplicate_note` does).
 
 ### AI tools (MCP)
