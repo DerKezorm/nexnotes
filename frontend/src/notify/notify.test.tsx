@@ -304,6 +304,41 @@ describe('NOTES-14 a tapped notification', () => {
     element.remove()
   })
 
+  it('NOTES-14 AC-5 the mark comes back on its line when the whole text is drawn anew (nextasks connected)', async () => {
+    // y-prosemirror draws the whole text anew whenever the editor's plugins change, as when nextasks' marks come in:
+    // one step replacing everything, through which no decoration maps.
+    const element = document.createElement('div')
+    document.body.appendChild(element)
+    const editor = new Editor({
+      element,
+      extensions: [StarterKit, TaskList, TaskItem.configure({ nested: true }), ChangeFound],
+      content: '<ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>Milch</p></li><li data-type="taskItem" data-checked="false"><p>Eier</p></li><li data-type="taskItem" data-checked="false"><p>Butter</p></li></ul>',
+    })
+    function Jumper() {
+      useJumpToChange(editor as never, true)
+      return null
+    }
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/notes/n1?change=1']}>
+          <Jumper />
+        </MemoryRouter>,
+      ),
+    )
+    const marked = () => Array.from(element.querySelectorAll('.nn-change-found')).map((each) => each.textContent)
+    expect(marked()).toEqual(['Eier'])
+    await act(async () => {
+      const { state } = editor
+      editor.view.dispatch(state.tr.replaceWith(0, state.doc.content.size, state.doc.content))
+    })
+    expect(marked()).toEqual(['Eier'])
+    await act(async () => void (await vi.advanceTimersByTimeAsync(CHANGE_MARK_MS)))
+    expect(marked()).toEqual([])
+    editor.destroy()
+    element.remove()
+  })
+
   it('NOTES-14 AC-5 opens only addresses inside nexnotes', () => {
     expect(insidePath('/notes/n1?change=2')).toBe('/notes/n1?change=2')
     expect(insidePath('//evil.example/x')).toBeNull()
