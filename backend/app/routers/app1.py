@@ -72,7 +72,7 @@ WAIT_RECHECK = 5.0
 SYNC_NOTES = 50
 #: The parts of the interface beyond 0.4 this server has (``hello``): an app tells an older server by their absence.
 FEATURES = ("smart_folders", "history", "trash", "gallery", "texts", "import", "sharing", "shares", "live", "notify",
-            "locked_import", "nextasks", "folder_copy")
+            "locked_import", "nextasks", "folder_copy", "immich")
 
 
 def _bearer(request: Request) -> str | None:

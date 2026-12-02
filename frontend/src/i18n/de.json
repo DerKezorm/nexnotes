@@ -24,7 +24,12 @@
       "title": "Anhängen",
       "photo": "Foto",
       "file": "Datei",
-      "link": "Link"
+      "link": "Link",
+      "immich": "Aus Immich"
+    },
+    "menu": {
+      "files": "Dateien wählen …",
+      "immich": "Aus Immich …"
     },
     "link": {
       "title": "Link anhängen",
@@ -40,6 +45,8 @@
     },
     "upload": {
       "progress": "wird hochgeladen · {{percent}} %",
+      "fromImmich": "wird aus Immich geholt",
+      "immichFailed": "Holen aus Immich ging nicht. Der Anhang fehlt noch.",
       "waiting": "wartet",
       "broken": "Hochladen abgebrochen, die Verbindung war weg. Der Anhang fehlt noch.",
       "full": "Dein Speicher ist voll. Der Anhang fehlt noch.",

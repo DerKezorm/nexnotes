@@ -29,9 +29,11 @@ export type Upload = {
   /** Why it failed: `network` (the connection was gone) or the server's code. */
   error?: string
   values?: Record<string, unknown>
+  /** Where it comes from when not from this device: `immich` (NOTES-31), fetched by the server, without progress. */
+  source?: 'immich'
 }
 
-type Entry = Upload & { file: Blob; sending?: Sending }
+type Entry = Upload & { file: Blob; sending?: Sending; sender?: Sender }
 
 const entries = new Map<string, Entry>()
 const listeners = new Set<() => void>()
@@ -39,7 +41,7 @@ const finished = new Set<(noteId: string, info: AttachmentInfo) => void>()
 let snapshot: Map<string, Upload> = new Map()
 
 function publish(): void {
-  snapshot = new Map([...entries].map(([id, { file: _file, sending: _sending, ...shown }]) => [id, { ...shown }]))
+  snapshot = new Map([...entries].map(([id, { file: _file, sending: _sending, sender: _sender, ...shown }]) => [id, { ...shown }]))
   for (const listener of listeners) listener()
 }
 
@@ -87,7 +89,7 @@ function start(entry: Entry): void {
   entry.progress = 0
   entry.error = undefined
   entry.values = undefined
-  const sending = senderFor(entry.noteId)(entry.noteId, entry.id, entry.file, entry.name, (part) => {
+  const sending = (entry.sender ?? senderFor(entry.noteId))(entry.noteId, entry.id, entry.file, entry.name, (part) => {
     if (entries.get(entry.id) !== entry) return
     entry.progress = part
     publish()
@@ -117,9 +119,11 @@ function start(entry: Entry): void {
   )
 }
 
-/** Puts a file in line for the block `id` of the note; it starts at once while fewer than `AT_ONCE` run. */
-export function enqueue(noteId: string, id: string, file: Blob, name: string): void {
-  entries.set(id, { id, noteId, name, size: file.size, state: 'waiting', progress: 0, file })
+/** Puts a file in line for the block `id` of the note; it starts at once while fewer than `AT_ONCE` run. A file the
+ * server fetches itself (NOTES-31, from Immich) brings its own `sender`, its `source` and its `size`; it waits in the
+ * same line. */
+export function enqueue(noteId: string, id: string, file: Blob, name: string, from: { sender?: Sender; source?: 'immich'; size?: number } = {}): void {
+  entries.set(id, { id, noteId, name, size: from.size ?? file.size, state: 'waiting', progress: 0, file, sender: from.sender, source: from.source })
   publish()
   pump()
 }

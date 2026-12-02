@@ -42,6 +42,10 @@ DEFAULTS: dict[str, Any] = {
     "link_previews": True,
     #: Members may make read links for people without an account (NOTES-13).
     "share_links": True,
+    #: "Aus Immich" (NOTES-31, module immich): off on a new server, and the one address of the Immich every account
+    #: connects to ("" while none is named).
+    "immich_allowed": False,
+    "immich_address": "",
     #: Members may make keys for MCP tools, and the tools may ask (NOTES-20). Off on a new installation (module mcp,
     #: decision 5); one from before that never stored it keeps it on (``mcp_store.migrate``).
     "mcp_enabled": False,

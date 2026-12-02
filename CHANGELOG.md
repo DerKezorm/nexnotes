@@ -53,6 +53,28 @@ project uses semantic versioning.
   My account › Connections. New routes `GET /api/contacts/status`, `GET /api/contacts/search`,
   `POST|GET /api/notes/{id}/contacts`, `GET /api/notes/{id}/contacts/{ref}/photo`.
 
+### From Immich
+
+- **From Immich** beside **Attach** in a note (NOTES-31, the shared module immich 0.1.0): on a laptop the paperclip
+  opens a small menu (**Choose files …**, **From Immich …**), on a phone the sheet has **From Immich** next to Photo,
+  File and Link. It shows only while your own Immich is connected, and never in a locked note.
+- The dialog has the timeline (a month to jump to), **New in Immich** (the last 48 hours), albums and a search, and
+  takes several photos and videos at once. Videos show their length; what is larger than the operator's limit per file
+  is greyed out with its size and the limit, before anything is loaded.
+- Every file chosen becomes a block at once and comes like an upload: the server fetches the original from Immich and
+  keeps it the way of `POST /api/attachments` (place and camera data removed, its view and preview, the limit per
+  file and the storage). It is a copy: it stays when you disconnect or delete it in Immich.
+- My account › Connections has the card **Immich**: connect with an API key of your own made in Immich (a link goes
+  straight to its key page, the permissions it needs are listed, the key is checked at once and missing permissions are
+  named); it shows as which Immich account you are connected, or that Immich does not answer, refused the key or was
+  switched off. The key is kept sealed and never shown again.
+- Server › Connections has the card **Immich** for the operator: Immich allowed (off on a new server), the one address
+  of the Immich of this server, checked when kept (found with its version, not reachable, certificate not trusted), and
+  how many accounts connected. Which accounts may use it is the new right **Immich allowed** under Server › Accounts ›
+  Manage (konten 1.3.0, on for every account; new column `accounts.immich_allowed`).
+- New routes `/api/immich/…` and, for the iPhone app later, `/api/app/1/immich/…` (reading and taking only;
+  `hello.features` names `immich`). New table `immich_links`.
+
 ## 1.3.0 – 2026-12-02
 
 Sharing looks and works like in every nex app (the shared module teilen 0.1.3). What was shared stays shared. Mails

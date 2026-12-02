@@ -3,29 +3,41 @@
  * "Handy-Anhaenge"):
  *
  * - "Anhängen" in the head of the note: the system's file choice on a laptop; on a phone a sheet with "Foto", "Datei"
- *   and "Link" (photos only through the system's choice, NOTES-23);
+ *   and "Link" (photos only through the system's choice, NOTES-23). With Immich connected (NOTES-31) the laptop's
+ *   button opens a small menu ("Dateien wählen …", "Aus Immich …") and the sheet has "Aus Immich" as well; not in a
+ *   locked note (its files are encrypted on the device);
  * - while files are dragged over the note, the area that takes them, with the limit per file (AC-1);
  * - files refused for their size or a full storage, with name, size and limit, each to put away (AC-6, EC-1);
  * - the way from the gallery to an attachment in the note (`?attachment=<id>`): scrolled into view and marked.
  */
 import type { Editor } from '@tiptap/core'
-import { AlertCircle, Paperclip, X } from 'lucide-react'
+import { AlertCircle, Images, Paperclip, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '../components/Dialog'
+import { Menu } from '../components/Menu'
+import { useImmich, immichRequest } from '../immich/api'
+import { attachFromImmich } from '../immich/attach'
 import { bytes } from '../lib/format'
+import { ImmichPicker } from '../vendor/neximmich'
 import { attachFiles, dismissRefusal, insertLink, pastedLink, useRefusals } from './editing'
 import { useLimits } from './info'
 
 /** "Anhängen": the files go where the cursor stands. */
-/** `iconOnly`: the sheet's own small bar beside a second note, where every button is a quiet symbol (fifth review). */
-export function AttachButton({ editor, noteId, iconOnly = false }: { editor: Editor; noteId: string; iconOnly?: boolean }) {
-  const { t } = useTranslation()
+/** `iconOnly`: the sheet's own small bar beside a second note, where every button is a quiet symbol (fifth review).
+ * `immich`: "Aus Immich" may be offered here (not in a locked note, NOTES-31); it shows only while connected. */
+export function AttachButton({ editor, noteId, iconOnly = false, immich: offered = true }: { editor: Editor; noteId: string; iconOnly?: boolean; immich?: boolean }) {
+  const { t, i18n } = useTranslation()
   const anyFile = useRef<HTMLInputElement>(null)
   const photo = useRef<HTMLInputElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
   const [sheet, setSheet] = useState(false)
   const [link, setLink] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const immich = useImmich()
+  const fromImmich = offered && immich?.state === 'connected'
   const take = (input: HTMLInputElement | null) => {
     const files = input?.files ? Array.from(input.files) : []
     if (input) input.value = ''
@@ -38,13 +50,16 @@ export function AttachButton({ editor, noteId, iconOnly = false }: { editor: Edi
       <input ref={photo} type="file" multiple hidden accept="image/*,video/*" onChange={(event) => take(event.currentTarget)} data-testid="attach-photo-input" aria-label={t('attachments.sheet.photo')} />
       {/* With room in the head (a note alone) the word, beside another note only the clip: the tools keep their row. */}
       <button
+        ref={button}
         type="button"
+        aria-haspopup={fromImmich ? 'menu' : undefined}
+        aria-expanded={fromImmich ? menu : undefined}
         className={
           iconOnly
             ? 'hidden h-[34px] w-[34px] items-center justify-center rounded-lg text-mist-300 hover:bg-ink-800 hover:text-mist-100 md:flex'
             : 'hidden h-[34px] min-w-[34px] items-center justify-center gap-1.5 rounded-lg bg-accent-wash px-2 text-[13px] font-semibold text-accent-400 md:flex @[700px]:px-3'
         }
-        onClick={() => anyFile.current?.click()}
+        onClick={() => (fromImmich ? setMenu((open) => !open) : anyFile.current?.click())}
         aria-label={t('attachments.attach')}
         title={t('attachments.attachLabel')}
         data-testid="attach"
@@ -59,9 +74,39 @@ export function AttachButton({ editor, noteId, iconOnly = false }: { editor: Edi
       <button type="button" className="grid h-11 w-11 place-items-center rounded-lg text-accent-400 md:hidden" aria-label={t('attachments.attach')} onClick={() => setSheet(true)} data-testid="attach-phone">
         <Paperclip className="h-5 w-5" strokeWidth={2.2} aria-hidden />
       </button>
+      {menu && button.current && (
+        <Menu anchor={button.current} onClose={() => setMenu(false)} label={t('attachments.attach')} align="start" testId="attach-menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="nn-menu-item"
+            data-testid="attach-menu-files"
+            onClick={() => {
+              setMenu(false)
+              anyFile.current?.click()
+            }}
+          >
+            <Paperclip className="h-4 w-4" aria-hidden />
+            {t('attachments.menu.files')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="nn-menu-item"
+            data-testid="attach-menu-immich"
+            onClick={() => {
+              setMenu(false)
+              setPicking(true)
+            }}
+          >
+            <Images className="h-4 w-4" aria-hidden />
+            {t('attachments.menu.immich')}
+          </button>
+        </Menu>
+      )}
       {sheet && (
         <div className="fixed inset-0 z-40 flex flex-col justify-end bg-scrim md:hidden" role="presentation" onPointerDown={(event) => event.target === event.currentTarget && setSheet(false)}>
-          <div role="dialog" aria-modal="true" aria-label={t('attachments.sheet.title')} className="grid grid-cols-3 gap-2 border-t border-ink-700 bg-ink-900 px-4 pt-3 pb-7" data-testid="attach-sheet">
+          <div role="dialog" aria-modal="true" aria-label={t('attachments.sheet.title')} className={'grid gap-2 border-t border-ink-700 bg-ink-900 px-4 pt-3 pb-7 ' + (fromImmich ? 'grid-cols-4' : 'grid-cols-3')} data-testid="attach-sheet">
             <button type="button" className="h-[52px] rounded-[12px] border border-ink-700 bg-ink-850 text-[13px]" onClick={() => photo.current?.click()} data-testid="attach-sheet-photo">
               {t('attachments.sheet.photo')}
             </button>
@@ -79,8 +124,33 @@ export function AttachButton({ editor, noteId, iconOnly = false }: { editor: Edi
             >
               {t('attachments.sheet.link')}
             </button>
+            {fromImmich && (
+              <button
+                type="button"
+                className="h-[52px] rounded-[12px] border border-ink-700 bg-ink-850 text-[13px]"
+                onClick={() => {
+                  setSheet(false)
+                  setPicking(true)
+                }}
+                data-testid="attach-sheet-immich"
+              >
+                {t('attachments.sheet.immich')}
+              </button>
+            )}
           </div>
         </div>
+      )}
+      {picking && immich && (
+        <ImmichPicker
+          request={immichRequest}
+          info={immich.picker}
+          app="nexnotes"
+          language={i18n.language}
+          onPick={async (assets, form) => {
+            await attachFromImmich(editor, noteId, assets, form)
+          }}
+          onClose={() => setPicking(false)}
+        />
       )}
       {link && <LinkAttachDialog onClose={() => setLink(false)} onAdd={(href) => insertLink(editor, noteId, href)} />}
     </>

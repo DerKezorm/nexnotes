@@ -588,7 +588,7 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
       {toolsSlot && <NoteViewTools />}
       {editor && <InsertMenu noteId={noteId} editor={editor} head={head} sealed={sealed} />}
       {editor && NOTE_HEAD_PARTS.map((Part, index) => <Part key={index} noteId={noteId} editor={editor} head={head} sealed={sealed} />)}
-      {editor && canAttach && <AttachButton editor={editor} noteId={noteId} iconOnly={Boolean(toolsSlot)} />}
+      {editor && canAttach && <AttachButton editor={editor} noteId={noteId} iconOnly={Boolean(toolsSlot)} immich={!sealed} />}
       <PresenceBar presence={presence} />
       <NotePinButton noteId={noteId} head={head} />
       {head && <NotifyBell noteId={noteId} on={Boolean(head.notify)} shared={Boolean(head.owner && head.owner.id !== myId) || Boolean(head.shared_with?.length)} />}

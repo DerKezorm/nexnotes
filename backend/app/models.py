@@ -127,6 +127,9 @@ class Account(Base):
     password_reset_notice: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     #: The most this account may keep, in bytes; None: no limit.
     storage_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: The right "Immich erlaubt" (konten 1.3.0, NOTES-31): on for every account until the operator takes it; the
+    #: operator's switch for the whole server (``immich_allowed`` in the settings) stays above it.
+    immich_allowed: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     #: The second factor (``services/totp.py``): the seed encrypted with the server secret, empty while off; the
     #: recovery codes as a JSON list of SHA-256 hashes; the time step of the last code taken (no replay).
     totp_secret_enc: Mapped[str] = mapped_column(Text, default="")

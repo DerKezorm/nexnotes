@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { AppsOperator } from '../../connect/AppsArea'
+import { ImmichServerCard } from '../../immich/Cards'
 import { AllKeys, Interfaces } from '../../tokens/KeysCards'
 import { Button, Notice, type GeneralPart } from '../../vendor/nexui'
 import { AboutArea } from './AboutArea'
@@ -55,10 +56,12 @@ export function AreaContent({ area }: { area: AreaSlug }) {
     case 'about':
       return <AboutArea />
     case 'server-connections':
-      // E67: the operator's mirror of My account › Connections: the other nex apps, then the interfaces.
+      // E67: the operator's mirror of My account › Connections: the other nex apps, Immich (NOTES-31), then the
+      // interfaces.
       return (
         <>
           <AppsOperator />
+          <ImmichServerCard />
           <Interfaces />
         </>
       )

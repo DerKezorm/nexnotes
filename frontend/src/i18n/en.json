@@ -24,7 +24,12 @@
       "title": "Attach",
       "photo": "Photo",
       "file": "File",
-      "link": "Link"
+      "link": "Link",
+      "immich": "From Immich"
+    },
+    "menu": {
+      "files": "Choose files …",
+      "immich": "From Immich …"
     },
     "link": {
       "title": "Attach a link",
@@ -40,6 +45,8 @@
     },
     "upload": {
       "progress": "uploading · {{percent}} %",
+      "fromImmich": "coming from Immich",
+      "immichFailed": "Fetching from Immich did not work. The attachment is still missing.",
       "waiting": "waiting",
       "broken": "Upload stopped, the connection was gone. The attachment is still missing.",
       "full": "Your storage is full. The attachment is still missing.",

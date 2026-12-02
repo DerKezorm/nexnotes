@@ -41,7 +41,7 @@ RAISED = re.compile(
 #: ``nexschluessel.test.tsx``; the languages module's in ``nexsprachen.test.tsx``) and name other apps in their comments;
 #: they are not nexnotes' to word.
 SHARED = {"nexkonten", "nexpost", "nexschluessel", "nexsprachen", "nexupdates", "nexmcp", "nexverbinden", "nexgeraete",
-          "nexwasneu", "nexteilen"}
+          "nexwasneu", "nexteilen", "neximmich"}
 
 
 def _sources(folder: Path, suffixes: tuple[str, ...]) -> str:
