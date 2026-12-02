@@ -3,6 +3,21 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## Unreleased
+
+### AI tools (MCP)
+
+- `read_note` names the note's symbol, color, paper and `etag`.
+- New `replace_note`: the whole text anew on the state `read_note` gave (`etag`). If the note changed since, nothing is
+  written and no copy is made: read it again and try once more, as with `PUT /api/v1/notes/{id}/content`. Symbol,
+  folder, color, paper and the day it was made stay.
+- New `set_note_style`: symbol, color, paper and title of a note.
+- New `set_folder_style`: rename one of your folders or give it a symbol and a color.
+- New `duplicate_note`: a copy with symbol, color and paper, under a new title and in a folder of your choice; good for
+  notes made from a template note.
+- The same rights as before: locked notes stay closed, notes shared to read are not written, keys limited to folders
+  stay inside them; each new tool has its row under **Rights per tool**.
+
 ## 1.3.0 – 2026-12-02
 
 Sharing looks and works like in every nex app (the shared module teilen 0.1.3). What was shared stays shared. Mails

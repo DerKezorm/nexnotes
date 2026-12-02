@@ -97,7 +97,8 @@ def tool_names(client: TestClient, token: str) -> set[str]:
 #: ``request_status`` is the module mcp's own tool (every key has it, it reads only its own requests).
 READ_TOOLS = {"search_notes", "read_note", "list_notes", "list_folders", "list_tags", "list_smart_folders",
               "request_status"}
-WRITE_TOOLS = {"create_note", "append_to_note", "check_item", "move_note", "create_folder", "trash_note"}
+WRITE_TOOLS = {"create_note", "append_to_note", "check_item", "move_note", "create_folder", "trash_note",
+               "replace_note", "set_note_style", "set_folder_style", "duplicate_note"}
 
 
 def markdown_of(note_id: str) -> str:

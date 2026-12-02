@@ -583,10 +583,14 @@ def copy_title(title: str, suffix: str) -> str:
     return f"{base} {suffix}".strip()
 
 
-async def duplicate(account: Account, note_id: str) -> Note:
+async def duplicate(account: Account, note_id: str, *, title: str | None = None, folder_id: str | None = None,
+                    keep_color: bool = False, origin: str | None = None) -> Note:
     """A copy in the same folder with "(Kopie)" after the title (NOTES-3 AC-7): the text as it is now, a new document
     with its own history. The copy is the copier's own: from a folder of somebody else (a note shared with them,
-    NOTES-13) it goes into the copier's inbox, never into the other's folder."""
+    NOTES-13) it goes into the copier's inbox, never into the other's folder.
+
+    The MCP tool ``duplicate_note`` (NOTES-28 AC-7) names its own ``title`` and an own ``folder_id`` (checked by the
+    caller), keeps the colour too and says where the copy came from (``origin``)."""
 
     def read(doc: Any) -> tuple[str, dict[str, Any]]:
         return notedoc.title_of(doc), notedoc.to_json(doc)
@@ -596,22 +600,23 @@ async def duplicate(account: Account, note_id: str) -> Note:
         if source.locked:
             # The server cannot read a locked note to copy it (NOTES-16).
             raise error("note_locked", "The note is locked.", 409)
-        folder_id = source.folder_id
-        origin = source.origin
+        folder_id = folder_id or source.folder_id
+        origin = source.origin if origin is None else origin[:100]
         # The copy keeps the paper and the symbol of its original (NOTES-3 AC-17, AC-18).
         paper = source.paper or PAPERS[0]
         icon = source.icon or ""
-    title, body = await change(note_id, read)
-    title = copy_title(title, copy_suffix(account))
+        color = (source.color or "") if keep_color else ""
+    found, body = await change(note_id, read)
+    title = notedoc.clean_title(title) if title is not None else copy_title(found, copy_suffix(account))
     document = notedoc.new_doc(title, body)
     with SessionLocal() as db:
         folder = db.get(Folder, folder_id) if folder_id else None
-        if folder is None or folder.owner_id != account.id:
+        if folder is None or folder.owner_id != account.id or folder.deleted_at is not None:
             folder_id = inbox_for(db, account.id).id
         now = utcnow()
         note = Note(owner_id=account.id, folder_id=folder_id, title=title, origin=origin,
                     ydoc=document.get_update(), text=to_plain(document), created_at=now, updated_at=now,
-                    updated_by_id=account.id, paper=paper, icon=icon)
+                    updated_by_id=account.id, paper=paper, icon=icon, color=color)
         db.add(note)
         _written(db, note)
         db.commit()

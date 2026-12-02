@@ -31,6 +31,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any
 
 from fastapi import HTTPException
@@ -50,6 +51,7 @@ from ..vendor import nexmcp
 from . import (
     apiaccess,
     apitokens,
+    apiwrite,
     folders,
     history,
     notes,
@@ -62,6 +64,7 @@ from . import (
     totp,
 )
 from .inbox import inbox_for
+from .symbols import SYMBOLS
 from .teilen_store import old_level
 
 logger = logging.getLogger("nexnotes.mcp")
@@ -222,6 +225,11 @@ def _note_head(db: Session, account: Account, note: Note) -> dict[str, Any]:
     return head
 
 
+def _style_of(note: Note) -> dict[str, str]:
+    """Symbol, colour and paper of a note as read_note shows them (NOTES-28 AC-1); empty for none."""
+    return {"icon": note.icon or "", "color": note.color or "", "paper": note.paper or notes.PAPERS[0]}
+
+
 def _visible(db: Session, account: Account, note_id: str, *, write: bool = False,
              caller: Caller | None = None) -> Note:
     """The note when the account may see it (and write it when asked), else a tool error. Locked notes: only reading
@@ -269,23 +277,23 @@ async def read_note(caller: Caller, args: dict[str, Any]) -> Any:
     account = caller.account
     note_id = _text(args, "note_id")
 
-    def head() -> tuple[dict[str, Any], bool, list[str]]:
+    def head() -> tuple[dict[str, Any], bool, list[str], dict[str, str]]:
         with SessionLocal() as db:
             note = _visible(db, account, note_id, caller=caller)
             labels = sorted(db.scalars(select(NoteTag.label).where(NoteTag.note_id == note.id)))
-            return _note_head(db, account, note), bool(note.locked), labels
+            return _note_head(db, account, note), bool(note.locked), labels, _style_of(note)
 
-    found, locked, labels = await asyncio.to_thread(head)
+    found, locked, labels, style = await asyncio.to_thread(head)
     if locked:
         # The server cannot read it, and would not give it out if it could (NOTES-16).
         return {"id": found["id"], "title": found["title"], "locked": True,
                 "note": "This note is locked. Only its title can be read here."}
 
-    def read(doc: Any) -> tuple[str, str, list[edit.Task]]:
-        return notedoc.title_of(doc), to_markdown(doc), edit.list_tasks(doc)
+    def read(doc: Any) -> tuple[str, str, list[edit.Task], str]:
+        return notedoc.title_of(doc), to_markdown(doc), edit.list_tasks(doc), notedoc.state_tag(doc)
 
     try:
-        title, markdown, items = await notes.change(found["id"], read)
+        title, markdown, items, etag = await notes.change(found["id"], read)
     except HTTPException as exc:
         raise ToolError("This note is locked. Only its title can be read here." if exc.status_code == 409
                         else _problem(exc)) from exc
@@ -294,6 +302,9 @@ async def read_note(caller: Caller, args: dict[str, Any]) -> Any:
         **found,
         "title": title,
         "locked": False,
+        # NOTES-28 AC-1: the look of the note, and the state replace_note is based on.
+        **style,
+        "etag": etag,
         "markdown": markdown[:MAX_ANSWER_CHARS],
         "truncated": truncated,
         "tags": labels,
@@ -563,12 +574,214 @@ async def trash_note(caller: Caller, args: dict[str, Any]) -> Any:
     return {"id": found, "in_trash": True}
 
 
+# --- Replacing, look, copies (NOTES-28) -----------------------------------------------------------------------------
+#
+# Thin covers over what ``/api/v1`` does (``services/apiwrite.py``): the same checks, the same order (everything
+# checked before anything changes), the same rules for shared, locked and limited; only the words are the tools'.
+
+
+def _api_caller(caller: Caller) -> apiaccess.Caller:
+    """The key as ``/api/v1`` sees a token: its account, level and folders."""
+    return apiaccess.Caller(account=caller.account, token_id=caller.key_id, token_name=caller.key_name,
+                            kind=TOKEN_MCP, level=caller.level, folder_ids=caller.folders)
+
+
+#: What the API's refusals say as a tool's answer.
+_REFUSED = {
+    "not_found": "Not found.",
+    "note_trashed": "Not found.",
+    "note_locked": "This note is locked. Its content can neither be read nor changed here.",
+    "not_allowed": "This is shared with you to read only.",
+    "not_owner": "Only the owner of the note may do this.",
+    "note_format": "This note is in a format this server cannot change.",
+}
+
+
+def _refused(exc: apiaccess.Refused, *, folder: bool = False) -> ToolError:
+    if exc.code == "invalid_input":
+        fields = exc.values.get("fields") or []
+        return ToolError(f"Not valid: {', '.join(fields)}." if fields else "The input is not valid.")
+    if exc.code == "not_found" and folder:
+        return ToolError("Folder not found.")
+    return ToolError(_REFUSED.get(exc.code, exc.message))
+
+
+def _optional_texts(args: dict[str, Any], names: tuple[str, ...]) -> dict[str, str]:
+    """The named arguments that were given, each text; anything else is refused."""
+    found: dict[str, str] = {}
+    for name in names:
+        value = args.get(name)
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            raise ToolError(f"'{name}' must be text.")
+        found[name] = value
+    return found
+
+
+async def replace_note(caller: Caller, args: dict[str, Any]) -> Any:
+    """The whole text anew (NOTES-28 AC-2 to AC-4), on the state read_note gave (``etag``). A change since then is
+    refused like ``PUT /api/v1/notes/{id}/content`` refuses it: nothing written, no copy."""
+    note_id = _text(args, "note_id")
+    expected = _text(args, "etag").strip().strip('"')
+    if not expected:
+        raise ToolError("Give the etag read_note showed, so that no change made since is overwritten.")
+    text = _checked_markdown(_text(args, "text"))
+
+    def check() -> str:
+        with SessionLocal() as db:
+            return _visible(db, caller.account, note_id, write=True, caller=caller).id
+
+    found = await asyncio.to_thread(check)
+    try:
+        with history.acting_via(caller.label):
+            outcome, value = await notes.change(found, apiwrite.replace_unless_changed(expected, text),
+                                                account_id=caller.account.id)
+    except HTTPException as exc:
+        if exc.status_code == 409:
+            raise ToolError("This note is locked. Its content can neither be read nor changed here.") from exc
+        raise ToolError(_problem(exc)) from exc
+    except notedoc.FormatError as exc:
+        raise ToolError("This note is in a format this server cannot change.") from exc
+    if outcome == "changed":
+        raise ToolError("The note changed since you read it, so nothing was written. Read it again with read_note "
+                        "and try once more with its new etag.")
+    logger.info("MCP text replaced note=%s kept=%s removed=%s added=%s key_id=%s", found, value["kept"],
+                value["removed"], value["added"], caller.key_id)
+    etag = await notes.change(found, notedoc.state_tag)
+    return {"id": found, "etag": etag, "kept": value["kept"], "removed": value["removed"], "added": value["added"]}
+
+
+async def set_note_style(caller: Caller, args: dict[str, Any]) -> Any:
+    """Symbol, colour, paper and title of a note (NOTES-28 AC-5, AC-6), as ``PATCH /api/v1/notes/{id}``: every field
+    checked before one changes."""
+    note_id = _text(args, "note_id")
+    given = _optional_texts(args, ("icon", "color", "paper", "title"))
+    if not given:
+        raise ToolError("Give a symbol, a color, a paper or a title.")
+    title = given.get("title")
+    if title is not None:
+        _checked_title(title)
+        if not notedoc.clean_title(title):
+            raise ToolError("A title needs at least one visible character.")
+    head = set(given) - {"title"}
+    body = SimpleNamespace(icon=given.get("icon"), color=given.get("color"), paper=given.get("paper"), pinned=None,
+                           folder_id=None)
+    api = _api_caller(caller)
+
+    def check() -> str:
+        with SessionLocal() as db:
+            found = _visible(db, caller.account, note_id, write=True, caller=caller).id
+        if head:
+            apiwrite.check_head(api, found, body, head)
+        return found
+
+    try:
+        found = await asyncio.to_thread(check)
+        if head:
+            await asyncio.to_thread(apiwrite.change_head, api, found, body, head)
+        if title is not None:
+            with history.acting_via(caller.label):
+                await notes.set_title(caller.account, found, title)
+    except apiaccess.Refused as exc:
+        raise _refused(exc) from exc
+    except HTTPException as exc:
+        raise ToolError(_problem(exc)) from exc
+
+    def answer() -> dict[str, Any]:
+        with SessionLocal() as db:
+            note = db.get(Note, found)
+            assert note is not None
+            return {**_note_head(db, caller.account, note), **_style_of(note)}
+
+    return await asyncio.to_thread(answer)
+
+
+async def set_folder_style(caller: Caller, args: dict[str, Any]) -> Any:
+    """Rename one of the account's folders or give it a symbol and colour (NOTES-28 AC-8 to AC-10), as
+    ``PATCH /api/v1/folders/{id}``."""
+    folder_id = _text(args, "folder_id")
+    given = _optional_texts(args, ("name", "icon", "color"))
+    if not given:
+        raise ToolError("Give a name, a symbol or a color.")
+    body = SimpleNamespace(name=given.get("name"), icon=given.get("icon"), color=given.get("color"), parent_id=None)
+    api = _api_caller(caller)
+
+    def run() -> dict[str, Any]:
+        try:
+            out, _moved = apiwrite.change_folder(api, folder_id, body, set(given))
+        except apiaccess.Refused as exc:
+            raise _refused(exc, folder=True) from exc
+        except HTTPException as exc:
+            raise ToolError("Folder not found." if exc.status_code == 404 else _problem(exc)) from exc
+        logger.info("MCP folder changed folder=%s fields=%s key_id=%s", out["id"], ",".join(sorted(given)),
+                    caller.key_id)
+        return {"id": out["id"], "name": out["name"], "parent_id": out["parent_id"], "icon": out["icon"],
+                "color": out["color"]}
+
+    return await asyncio.to_thread(run)
+
+
+async def duplicate_note(caller: Caller, args: dict[str, Any]) -> Any:
+    """A copy of a note with its symbol, colour and paper, a title of its own and in a folder of the account's own
+    (NOTES-28 AC-11 to AC-14). Without a folder it lies where the web's "Duplizieren" puts it: beside the original,
+    or in the inbox when the original is somebody else's."""
+    note_id = _text(args, "note_id")
+    given = _optional_texts(args, ("title", "folder_id"))
+    title = given.get("title")
+    if title is not None:
+        _checked_title(title)
+        if not notedoc.clean_title(title):
+            raise ToolError("A title needs at least one visible character.")
+    api = _api_caller(caller)
+
+    def check() -> tuple[str, str | None]:
+        with SessionLocal() as db:
+            source = _visible(db, caller.account, note_id, caller=caller)
+            if source.locked:
+                raise ToolError("This note is locked. Its content can neither be read nor changed here.")
+            if "folder_id" in given:
+                try:
+                    return source.id, apiaccess.folder(db, api, given["folder_id"], write=True, own=True).id
+                except apiaccess.Refused as exc:
+                    raise _refused(exc, folder=True) from exc
+            if source.owner_id == caller.account.id and caller.sees(db, source.folder_id):
+                return source.id, source.folder_id
+            # Somebody else's note: into the inbox, or the first of the key's folders when it is limited.
+            try:
+                return source.id, apiaccess.first_folder(db, api)
+            except apiaccess.Refused as exc:
+                raise ToolError("Folder not found.") from exc
+
+    found, target = await asyncio.to_thread(check)
+    try:
+        copy = await notes.duplicate(caller.account, found, title=title, folder_id=target, keep_color=True,
+                                     origin=caller.label)
+    except HTTPException as exc:
+        if exc.status_code == 409:
+            raise ToolError("This note is locked. Its content can neither be read nor changed here.") from exc
+        raise ToolError(_problem(exc)) from exc
+    logger.info("MCP note duplicated note=%s copy=%s key_id=%s", found, copy.id, caller.key_id)
+
+    def answer() -> dict[str, Any]:
+        with SessionLocal() as db:
+            note = db.get(Note, copy.id)
+            assert note is not None
+            return {**_note_head(db, caller.account, note), **_style_of(note)}
+
+    return await asyncio.to_thread(answer)
+
+
 # --- The list -----------------------------------------------------------------------------------------------------
 
 _ID = {"type": "string", "maxLength": 36, "description": "The id of a note, as search or a list gave it."}
 _FOLDER = {"type": "string", "maxLength": 36, "description": "The id of a folder, or 'inbox'."}
 _MARKDOWN = {"type": "string", "maxLength": s.MAX_MARKDOWN,
              "description": "Markdown: headings, lists, checklists ('- [ ] milk'), bold, italic, links, tables."}
+
+_ICON = {"type": "string", "enum": ["", *SYMBOLS], "description": "A symbol of the app's list, or '' for none."}
+_NOTE_COLOR = {"type": "string", "maxLength": 16,
+               "description": "One of " + ", ".join(folders.FOLDER_COLORS) + ", or '' for none."}
 
 Run = Callable[[Caller, dict[str, Any]], Awaitable[Any]]
 
@@ -597,6 +810,13 @@ LINES: dict[str, dict[str, str]] = {
         "move_note_unknown": "{note} in einen anderen Ordner verschieben",
         "create_folder": "Ordner „{name}“ anlegen", "create_folder_in": "Ordner „{name}“ in „{folder}“ anlegen",
         "trash_note": "{note} in den Papierkorb legen",
+        "replace_note": "Den Text {note_dative} ersetzen",
+        "set_note_style": "Symbol, Farbe, Papier oder Titel {note_dative} ändern",
+        "rename_folder": "Ordner „{folder}“ in „{name}“ umbenennen",
+        "style_folder": "Symbol oder Farbe des Ordners „{folder}“ ändern",
+        "unknown_folder": "Einen Ordner ändern",
+        "duplicate_note": "{note} duplizieren", "duplicate_note_as": "{note} als „{title}“ duplizieren",
+        "into_folder": " (in „{folder}“)", "into_inbox": " (in den Eingang)",
     },
     "en": {
         "note": "the note “{title}”", "note_dative": "the note “{title}”",
@@ -609,6 +829,13 @@ LINES: dict[str, dict[str, str]] = {
         "move_note_unknown": "Move {note} into another folder",
         "create_folder": "Make the folder “{name}”", "create_folder_in": "Make the folder “{name}” in “{folder}”",
         "trash_note": "Put {note} into the trash",
+        "replace_note": "Replace the text of {note}",
+        "set_note_style": "Change symbol, color, paper or title of {note}",
+        "rename_folder": "Rename the folder “{folder}” to “{name}”",
+        "style_folder": "Change symbol or color of the folder “{folder}”",
+        "unknown_folder": "Change a folder",
+        "duplicate_note": "Duplicate {note}", "duplicate_note_as": "Duplicate {note} as “{title}”",
+        "into_folder": " (into “{folder}”)", "into_inbox": " (into the inbox)",
     },
 }
 
@@ -651,7 +878,21 @@ def _line(name: str, args: dict[str, Any], found: Any) -> str:
             parent = folder_name("parent_id")
             line = words["create_folder_in"] if parent else words["create_folder"]
             return line.format(name=_quoted(args.get("name")), folder=parent)
+        if name == "set_folder_style":
+            folder = folder_name("folder_id")
+            if not folder:
+                return words["unknown_folder"]
+            if isinstance(args.get("name"), str) and args["name"].strip():
+                return words["rename_folder"].format(folder=folder, name=_quoted(args["name"]))
+            return words["style_folder"].format(folder=folder)
         named = note_words("note_id")
+        if name == "duplicate_note":
+            title = _quoted(args.get("title"))
+            line = (words["duplicate_note_as"] if title else words["duplicate_note"]).format(title=title, **named)
+            folder = folder_name("folder_id")
+            if folder is not None:
+                line += (words["into_folder"] if folder else words["into_inbox"]).format(folder=folder)
+            return line
         if name == "check_item":
             line = words["uncheck_item"] if args.get("checked") is False else words["check_item"]
             return line.format(text=_quoted(args.get("text")), **named)
@@ -742,6 +983,34 @@ TOOLS: tuple[nexmcp.Tool, ...] = (
     _tool("trash_note", "risky", "write", "Put a note into the trash. Its owner can bring it back from there.",
           _schema({"note_id": _ID}, ["note_id"]), trash_note,
           describe=_describe("trash_note")),
+    _tool("replace_note", "change", "write",
+          "Replace the whole text of a note with Markdown. Give the etag read_note showed: if the note changed since, "
+          "nothing is written and you read it again. Paragraphs that stay the same keep everything they had; symbol, "
+          "color, paper, folder and the day it was made stay. Tags are #words in the text: keep them to keep them.",
+          _schema({"note_id": _ID, "text": _MARKDOWN, "etag": {"type": "string", "maxLength": 64}},
+                  ["note_id", "text", "etag"]), replace_note,
+          describe=_describe("replace_note")),
+    _tool("set_note_style", "change", "write",
+          "Give a note a symbol, a color, a paper or a new title; what you leave out stays. An empty symbol or color "
+          "takes it away.",
+          _schema({"note_id": _ID, "icon": _ICON, "color": _NOTE_COLOR,
+                   "paper": {"type": "string", "enum": list(notes.PAPERS)},
+                   "title": {"type": "string", "maxLength": s.MAX_TITLE * 4}}, ["note_id"]), set_note_style,
+          describe=_describe("set_note_style")),
+    _tool("set_folder_style", "change", "write",
+          "Rename one of your folders, or give it a symbol and a color; what you leave out stays. The inbox keeps its "
+          "name and look.",
+          _schema({"folder_id": _FOLDER, "name": {"type": "string", "maxLength": 1000}, "icon": _ICON,
+                   "color": {"type": "string", "maxLength": 16,
+                             "description": "One of " + ", ".join(folders.FOLDER_COLORS) + ", '#rrggbb', or ''."}},
+                  ["folder_id"]), set_folder_style,
+          describe=_describe("set_folder_style")),
+    _tool("duplicate_note", "change", "write",
+          "Copy a note with its symbol, color and paper, under a new title (else the old one with '(Copy)') and into "
+          "one of your folders (else beside the original). Good for notes made from a template note.",
+          _schema({"note_id": _ID, "title": {"type": "string", "maxLength": s.MAX_TITLE * 4}, "folder_id": _FOLDER},
+                  ["note_id"]), duplicate_note,
+          describe=_describe("duplicate_note")),
 )
 
 #: nexnotes' MCP as the shared module knows it: the answers its endpoint gave so far (403 ``mcp_off``, 4 MB, 20 wrong

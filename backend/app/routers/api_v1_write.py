@@ -194,15 +194,9 @@ async def replace(note_id: NoteId, body: ContentIn, caller: Writer, request: Req
     markdown = apiwrite.checked_markdown(body.markdown)
     found = await asyncio.to_thread(_check, caller, note_id)
 
-    def run(doc: Any) -> tuple[str, Any]:
-        # Asked and written under the room's lock: nothing comes between.
-        current = notedoc.state_tag(doc)
-        if current != expected:
-            return "changed", current
-        return "done", edit.replace_markdown(doc, markdown)
-
     with history.acting_via(caller.label):
-        outcome, value = await _in_room(found, run, caller.account.id)
+        outcome, value = await _in_room(found, apiwrite.replace_unless_changed(expected, markdown),
+                                        caller.account.id)
     if outcome == "changed":
         raise _changed(value)
     logger.info("API text replaced note=%s kept=%s removed=%s added=%s token_id=%s", found, value["kept"],

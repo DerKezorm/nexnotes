@@ -1625,7 +1625,7 @@
       "read": "Nur lesen",
       "readHint": "Suchen, lesen, Ordner und Schlagwörter auflisten.",
       "write": "Lesen und schreiben",
-      "writeHint": "Dazu Notizen anlegen, ergänzen, abhaken, verschieben, Ordner anlegen und Notizen in den Papierkorb legen."
+      "writeHint": "Dazu Notizen anlegen, ergänzen, ersetzen, gestalten, duplizieren, abhaken, verschieben, Ordner anlegen und gestalten und Notizen in den Papierkorb legen."
     },
     "tools": {
       "search_notes": "Notizen durchsuchen",
@@ -1639,7 +1639,11 @@
       "check_item": "Eintrag abhaken",
       "move_note": "Notiz verschieben",
       "create_folder": "Ordner anlegen",
-      "trash_note": "Notiz in den Papierkorb legen"
+      "trash_note": "Notiz in den Papierkorb legen",
+      "replace_note": "Text einer Notiz ersetzen",
+      "set_note_style": "Symbol, Farbe, Papier und Titel einer Notiz",
+      "set_folder_style": "Ordner umbenennen, Symbol und Farbe",
+      "duplicate_note": "Notiz duplizieren"
     }
   },
   "smart": {

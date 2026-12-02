@@ -1625,7 +1625,7 @@
       "read": "Read only",
       "readHint": "Search, read, list folders and tags.",
       "write": "Read and write",
-      "writeHint": "Also make notes, add to them, tick items off, move them, make folders and put notes into the trash."
+      "writeHint": "Also make notes, add to them, replace, style and duplicate them, tick items off, move them, make and style folders and put notes into the trash."
     },
     "tools": {
       "search_notes": "Search notes",
@@ -1639,7 +1639,11 @@
       "check_item": "Tick an item",
       "move_note": "Move a note",
       "create_folder": "Create a folder",
-      "trash_note": "Put a note into the trash"
+      "trash_note": "Put a note into the trash",
+      "replace_note": "Replace the text of a note",
+      "set_note_style": "Symbol, color, paper and title of a note",
+      "set_folder_style": "Rename a folder, symbol and color",
+      "duplicate_note": "Duplicate a note"
     }
   },
   "smart": {

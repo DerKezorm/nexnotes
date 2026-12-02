@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -22,6 +22,7 @@ from ..db import SessionLocal
 from ..models import Folder, Note
 from ..models_api import ApiRef
 from ..notedoc import doc as notedoc
+from ..notedoc import edit
 from ..notedoc import schema as s
 from . import apiaccess, folders, notes, notes_list, shares
 from .apiaccess import Caller, Refused
@@ -86,6 +87,20 @@ def service_errors(target: str = "parent_id") -> Iterator[None]:
         if field is None:
             raise
         raise invalid(target if field == "parent_id" else field) from None
+
+
+def replace_unless_changed(expected: str, markdown: str) -> Callable[[Any], tuple[str, Any]]:
+    """The change of ``PUT …/content`` (AC-17, EC-4) and of the MCP tool ``replace_note`` (NOTES-28 AC-3): asked and
+    written in one step under the room's lock, so that nothing comes between. ``("changed", <etag now>)`` when the
+    note changed since ``expected`` (nothing written), else ``("done", <kept, removed, added>)``."""
+
+    def run(doc: Any) -> tuple[str, Any]:
+        current = notedoc.state_tag(doc)
+        if current != expected:
+            return "changed", current
+        return "done", edit.replace_markdown(doc, markdown)
+
+    return run
 
 
 def checked_folder_name(name: str) -> str:
