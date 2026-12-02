@@ -929,7 +929,7 @@
     "newAccountStorageHint": "Empty means no limit. Applies to accounts added from now on.",
     "years_one": "{{count}} year",
     "years_other": "{{count}} years",
-    "backupHolds": "A backup contains all notes with their history and trash, all attachments, the accounts with their shares, smart folders and API keys, the settings and the server’s key. Locked notes stay encrypted in it. Not included: the log, exports, caches and your own language files, nor a key set through NEXNOTES_SECRET_KEY.",
+    "backupHolds": "A backup contains all notes with their history and trash, all attachments, the accounts with their smart folders and API keys and what they share, the settings and the server’s key. Locked notes stay encrypted in it. Not included: the log, exports, caches and your own language files, nor a key set through NEXNOTES_SECRET_KEY.",
     "ocrLanguagesLabel": "Languages"
   },
   "session": {

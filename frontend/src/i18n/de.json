@@ -430,7 +430,7 @@
     "link_expiry_too_late": "Wähle ein früheres Datum.",
     "person_not_found": "Diese Person ist kein Mitglied dieses Servers.",
     "share_inbox": "Den Eingang kannst du nicht teilen.",
-    "share_links_off": "Links für Gäste hat der Betreiber abgeschaltet.",
+    "share_links_off": "Der Betreiber hat Links für Gäste ausgeschaltet.",
     "share_locked": "Eine gesperrte Notiz lässt sich nicht teilen.",
     "share_self": "Mit dir selbst kannst du nicht teilen.",
     "vault_missing": "Es gibt noch keinen Tresor. Er entsteht beim ersten Sperren einer Notiz.",
@@ -929,7 +929,7 @@
     "newAccountStorageHint": "Leer heißt ohne Grenze. Gilt für Konten, die ab jetzt dazukommen.",
     "years_one": "{{count}} Jahr",
     "years_other": "{{count}} Jahren",
-    "backupHolds": "Eine Sicherung enthält alle Notizen samt Verlauf und Papierkorb, alle Anhänge, die Konten mit ihren Freigaben, intelligenten Ordnern und API-Schlüsseln, die Einstellungen und den Schlüssel des Servers. Gesperrte Notizen bleiben darin verschlüsselt. Nicht dabei: Log, Exporte, Zwischenspeicher und eigene Sprachdateien, auch kein über NEXNOTES_SECRET_KEY gesetzter Schlüssel.",
+    "backupHolds": "Eine Sicherung enthält alle Notizen samt Verlauf und Papierkorb, alle Anhänge, die Konten mit ihren intelligenten Ordnern und API-Schlüsseln und was sie teilen, die Einstellungen und den Schlüssel des Servers. Gesperrte Notizen bleiben darin verschlüsselt. Nicht dabei: Log, Exporte, Zwischenspeicher und eigene Sprachdateien, auch kein über NEXNOTES_SECRET_KEY gesetzter Schlüssel.",
     "ocrLanguagesLabel": "Sprachen"
   },
   "session": {

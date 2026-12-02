@@ -627,7 +627,7 @@ def make_link(db: Session, account: Account, note_id: str, day: date, ends_at: d
     """A new link to read the note (AC-9), replacing the one before (which stops working). Only the owner, only
     while the operator allows links (AC-10), never for a locked note."""
     if not _links_on(db):
-        raise error("share_links_off", "Links for guests are switched off on this server.", 403)
+        raise error("share_links_off", "The operator switched links for guests off.", 403)
     note = _own(db, account, "note", note_id)
     assert isinstance(note, Note)
     _check_shareable(db, note)
