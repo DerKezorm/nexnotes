@@ -184,7 +184,8 @@ class KontenStore:
             # "Last changed on" in the box Password (konten 0.3.10); empty for a password of before 1.0.1 kept it.
             password_changed_at=row.password_changed_at,
             # konten 1.1.0: the operator's account functions and the theme at the account. nexnotes has the storage
-            # limit per account and no rights of the module's table (no AI, no Immich).
+            # limit per account; since konten 1.3.0 the right "Immich erlaubt" (NOTES-31), no AI.
+            rights=frozenset({"immich"}) if row.immich_allowed else frozenset(),
             blocked_at=row.blocked_at,
             deleted_at=row.deleted_at,
             theme=row.theme or "",
@@ -1050,8 +1051,14 @@ class KontenStore:
             self.db.flush()
 
     def set_right(self, account_id: AccountId, right: str, allowed: bool) -> None:
-        """nexnotes has none of the module's rights (``config.FEATURES``); the module never asks."""
-        raise LookupError(right)
+        """Since konten 1.3.0 nexnotes has the right "Immich erlaubt" (NOTES-31) and no other of the module's table
+        (``config.FEATURES``); the module asks only for those."""
+        if right != "immich":
+            raise LookupError(right)
+        row = self._row(account_id)
+        if row is not None:
+            row.immich_allowed = bool(allowed)
+            self.db.flush()
 
     def set_theme(self, account_id: AccountId, theme: str) -> None:
         row = self._row(account_id)
