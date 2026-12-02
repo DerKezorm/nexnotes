@@ -14,6 +14,10 @@ Fotos, PDFs, Videos und andere Dateien ziehst du einfach in die Notiz, fügst si
 - **Videos** spielen direkt in der Notiz.
 - **Links**, die du einfügst, werden auf Wunsch eine Karte mit Bild und Titel.
 
+## Vor und hinter einem Bild schreiben
+
+Bilder, Dateien, Videos und Karten sind Blöcke für sich. Um davor, dahinter oder zwischen zwei davon zu schreiben, klickst du neben den Block (obere Hälfte: davor, untere Hälfte: dahinter) oder gehst mit den Pfeiltasten hin. Steht dort noch keine Zeile, zeigt ein kurzer Strich in Honig die Stelle; sobald du tippst oder Enter drückst, entsteht dort eine neue Zeile. Enter auf einem ausgewählten Block beginnt eine Zeile dahinter.
+
 ## Skizzen und Aufnahmen
 
 Skizzen und Sprachaufnahmen entstehen in der iPhone- und iPad-App. Im Browser siehst du Skizzen als Bild und spielst Aufnahmen ab; der Text der Aufnahme läuft mit, ein Klick auf ein Wort springt an diese Stelle.

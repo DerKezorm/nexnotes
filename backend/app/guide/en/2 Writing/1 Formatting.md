@@ -3,7 +3,7 @@ icon: pen
 ---
 # Formatting
 
-Above the note sits the toolbar: text style (heading, subheading, body text), bold, italic, highlighter, lists, checklist, table, link and more. It stays on top while you scroll.
+Above the note sits the toolbar: text style (heading, subheading, body text), bold, italic, highlighter, lists, checklist, table, link, contact and more. It stays on top while you scroll.
 
 ![The toolbar above a note](shots/toolbar.webp)
 
@@ -21,9 +21,14 @@ When you select text, a small bar with the essentials appears right beside it: *
 | Ctrl+I | italic |
 | Ctrl+U | underline |
 | Ctrl+Alt+K | link |
+| Ctrl+Alt+P | contact from nexfolk |
 | Ctrl+Z | undo |
 
 On a Mac use ⌘ instead of Ctrl. The highlighter comes in five colours: honey, green, blue, rose and violet.
+
+## Contacts from nexfolk
+
+With nexfolk connected under **My account › Connections**, the button **Contact** (a person) stands beside **Link**, in the bar above a phone's keyboard too. It searches your nexfolk and puts the contact at the cursor, as its name (hover for picture, company, phone and mail) or as a card with its picture. Everybody who sees the note sees the details. If you copy the note or paste the contact into another note, the details come along as long as you may see it in the original note.
 
 ## Copying code
 

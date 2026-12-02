@@ -3,7 +3,7 @@ icon: pen
 ---
 # Formatieren
 
-Über der Notiz steht die Werkzeugleiste: Textstil (Überschrift, Zwischenüberschrift, Fließtext), fett, kursiv, Textmarker, Listen, Checkliste, Tabelle, Link und mehr. Sie bleibt beim Scrollen oben stehen.
+Über der Notiz steht die Werkzeugleiste: Textstil (Überschrift, Zwischenüberschrift, Fließtext), fett, kursiv, Textmarker, Listen, Checkliste, Tabelle, Link, Kontakt und mehr. Sie bleibt beim Scrollen oben stehen.
 
 ![Die Werkzeugleiste über einer Notiz](shots/toolbar.webp)
 
@@ -21,9 +21,14 @@ Markierst du Text, erscheint direkt daneben eine kleine Leiste mit dem Wichtigst
 | Strg+I | kursiv |
 | Strg+U | unterstrichen |
 | Strg+Alt+K | Link |
+| Strg+Alt+P | Kontakt aus nexfolk |
 | Strg+Z | rückgängig |
 
 Auf dem Mac nimmst du ⌘ statt Strg. Den Textmarker gibt es in fünf Farben: Honig, Grün, Blau, Rosa und Violett.
+
+## Kontakte aus nexfolk
+
+Ist nexfolk unter **Mein Konto › Verbindungen** verbunden, steht neben **Link** der Knopf **Kontakt** (Personenzeichen), auch in der Leiste über der Handy-Tastatur. Er sucht in deinem nexfolk und setzt den Kontakt an die Schreibmarke, als Namen (beim Darüberfahren mit Bild, Firma, Telefon und Mail) oder als Karte mit Bild. Alle, die die Notiz sehen, sehen die Kontaktdaten. Kopierst du die Notiz oder fügst den Kontakt in eine andere Notiz ein, kommen die Kontaktdaten mit, solange du ihn in der ursprünglichen Notiz sehen darfst.
 
 ## Code kopieren
 
