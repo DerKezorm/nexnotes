@@ -38,6 +38,16 @@
   margin-top: 0.55em;
 }
 
+/* The caret before, after or between blocks one cannot write in (NOTES-10 EC-12): a honey bar where the next line
+   will start, blinking like a caret, wide enough to be seen beside a picture. */
+.nn-editor .ProseMirror .ProseMirror-gapcursor { margin: 0; }
+.nn-editor .ProseMirror .ProseMirror-gapcursor::after {
+  top: -1px;
+  width: 2.2em;
+  border-top: 2px solid var(--color-accent-500);
+  border-radius: 1px;
+}
+
 .nn-editor .ProseMirror p.is-editor-empty:first-child::before,
 .nn-editor .ProseMirror .is-empty::before {
   content: attr(data-placeholder);

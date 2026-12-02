@@ -79,7 +79,7 @@ export function AttachmentBlock({ noteId, id, name, size, nodeType, actions }: {
   else if (info.kind === 'video') inner = <VideoBlock info={info} actions={actions} />
   else inner = <FileCard info={info} actions={actions} />
   return (
-    <div className="nn-attachment relative" data-attachment-id={id ?? ''} data-kind={upload ? 'upload' : (info?.kind ?? 'missing')}>
+    <div className="nn-attachment relative" data-block-frame="" data-attachment-id={id ?? ''} data-kind={upload ? 'upload' : (info?.kind ?? 'missing')}>
       {inner}
     </div>
   )

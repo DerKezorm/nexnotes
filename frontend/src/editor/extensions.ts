@@ -14,7 +14,8 @@
  * - tags painted in the accent colour, with suggestions while one is typed (`tags.ts`, NOTES-5);
  * - attachments drawn as cards, pictures and players, and files and links taken in by dropping and pasting
  *   (`attachments/editing.tsx`, NOTES-10);
- * - a button "Code kopieren" on every code block (`codeCopy.ts`, NOTES-27).
+ * - a button "Code kopieren" on every code block (`codeCopy.ts`, NOTES-27);
+ * - the caret before, after and between blocks one cannot write in (`blockGaps.ts`, NOTES-10 EC-12).
  */
 import { Extension, type AnyExtension, type Editor } from '@tiptap/core'
 import Collaboration from '@tiptap/extension-collaboration'
@@ -38,6 +39,7 @@ import { ChangeFound } from '../notify/hooks'
 import { caretLook, presentAccounts, type PresenceUser } from './presence'
 import type { EditorConnection } from './provider'
 import { HIGHLIGHT_COLORS, LINK_PROTOCOLS, noteExtensions } from './schema.mjs'
+import { blockGaps } from './blockGaps'
 import { codeCopy } from './codeCopy'
 import { COLUMN_MIN, columnWidthPlugin } from './table'
 import { noteTags } from './tags'
@@ -467,6 +469,8 @@ export function editorExtensions({ doc, provider, me, t, placeholder, hooks = {}
     // "Start writing …" only in a note whose text is empty: never on an empty paragraph between written ones.
     Placeholder.configure({ placeholder: ({ editor }) => (editor.isEmpty ? placeholder : ''), showOnlyCurrent: true, includeChildren: false }),
     LinkOpener,
+    // A line before, after and between pictures, cards and other blocks (NOTES-10 EC-12): never part of the document.
+    blockGaps(),
     // "Code kopieren" on every code block (NOTES-27): a node view, no part of the document.
     codeCopy(t),
     noteEditing(t, hooks),
