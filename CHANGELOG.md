@@ -3,7 +3,7 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
-## 1.6.0 – unreleased
+## 1.6.0 – 2026-12-02
 
 Twelve more symbols from the shared kit ui 1.7.0. Your notes are not touched.
 

@@ -86,8 +86,8 @@ without text and title (`markdown`, `title`); a folder `name` empty or over 60 c
 `paper` not in the lists; a folder's `parent_id` that is the inbox, the folder itself or one below it, or (for a key
 limited to folders) missing; a note's `folder_id` that is empty; a tag `name` that is no tag.
 
-An `icon` is a lucide name of the shared symbol catalogue (since 1.5.0: `list-checks`, `book-open`, `funnel`; 260 in
-all, the same as the symbol picker of the page and the `enum` of the MCP tools), or empty for none. Until 1.4.0
+An `icon` is a lucide name of the shared symbol catalogue (since 1.5.0: `list-checks`, `book-open`, `funnel`; 272 in
+all since 1.6.0, the same as the symbol picker of the page and the `enum` of the MCP tools), or empty for none. Until 1.4.0
 nexnotes had short names of its own (`checklist`, `book` for the open book, `filter`); they were renamed once in the
 stored data, and the API answers and takes lucide names only.
 
