@@ -15,14 +15,18 @@
  */
 import { Extension, type AnyExtension } from '@tiptap/core'
 import { GapCursor } from '@tiptap/pm/gapcursor'
-import type { Node as PMNode } from '@tiptap/pm/model'
+import type { Node as PMNode, ResolvedPos } from '@tiptap/pm/model'
 import { NodeSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 
 export type Side = 'before' | 'after'
 
+/** ProseMirror's own rule for where a gap cursor may stand (between blocks where a line of text could go); public in
+ * the library, missing from its types. */
+const gapAllowed = (GapCursor as unknown as { valid: ($pos: ResolvedPos) => boolean }).valid
+
 /** A block one cannot write in. */
-export function isWall(node: PMNode | null | undefined): node is PMNode {
+export function isWall(node: PMNode | null | undefined): boolean {
   return Boolean(node && node.isBlock && node.isAtom)
 }
 
@@ -35,7 +39,7 @@ export function besideBlock(doc: PMNode, pos: number, side: Side): Selection | n
   const $gap = doc.resolve(gap)
   const neighbour = side === 'before' ? $gap.nodeBefore : $gap.nodeAfter
   if (neighbour?.isTextblock) return TextSelection.create(doc, side === 'before' ? gap - 1 : gap + 1)
-  if (GapCursor.valid($gap)) return new GapCursor($gap)
+  if (gapAllowed($gap)) return new GapCursor($gap)
   // A list, a table or a quote beside it: the nearest text inside.
   return Selection.findFrom($gap, side === 'before' ? -1 : 1, true)
 }

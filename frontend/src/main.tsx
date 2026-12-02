@@ -23,7 +23,7 @@ import './export'
 import './devices/register'
 // The member's own nextasks (NOTES-19): its card in Settings, Connections, "An nextasks" in an open note.
 import './nextasks/register'
-// Contacts from nexfolk in notes (NOTES-30): "Einfügen › Kontakt", the tooltip, the cards.
+// Contacts from nexfolk in notes (NOTES-30): the tool "Kontakt" beside "Link", the tooltip, the cards.
 import './contacts/register'
 // The cards of the other nex apps (module verbinden), in the place of nextasks' card of before.
 import './connect/register'

@@ -1,6 +1,6 @@
 /**
  * The one toolbar over two notes side by side (NOTES-8, decision of 21.11.2026). It holds the tools that work on the
- * text (text style, bold … highlighter, lists, checklist, table, link, quote, code, indenting, divider, undo, redo) and
+ * text (text style, bold … highlighter, lists, checklist, table, link, contact, quote, code, indenting, divider, undo, redo) and
  * always works on the side used last: what it shows as chosen, possible or locked is that side's, and it changes at once
  * when the other side becomes the one used last. It stands above both sides, outside their scroll areas, so it stays in
  * sight while either text scrolls; a click in it keeps the selection in the editor (no tool takes the focus from it on
@@ -37,7 +37,7 @@ export function SharedToolbar({ entry, side, title }: { entry: ToolsEntry | unde
     >
       <div className="min-w-[34px] flex-1 basis-0">
         {entry ? (
-          <Toolbar key={keyOf(entry.editor)} editor={entry.editor} onLink={entry.onLink} part="text" label={label} locked={!entry.writable} />
+          <Toolbar key={keyOf(entry.editor)} editor={entry.editor} onLink={entry.onLink} part="text" label={label} locked={!entry.writable} inserts={entry.inserts} />
         ) : (
           // The side used last has no editor (yet, or no longer): the bar keeps its place and its name.
           <div role="toolbar" aria-label={label} aria-disabled data-testid="toolbar" className="h-[34px]" />

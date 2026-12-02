@@ -64,7 +64,7 @@ import { OutlineToggleContext, outlineFits, useOutlineShown, type OutlineToggle 
 import { TEXT_MAX, useTextWidth } from './textWidth'
 import { Toolbar } from './Toolbar'
 import { NoteViewTools } from './NoteViewTools'
-import { InsertMenu } from './InsertMenu'
+import { useInsertTools } from './InsertTools'
 import { SharedToolsContext } from './sharedTools'
 
 type Props = {
@@ -175,6 +175,8 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
   const [title, setTitle] = useState(() => provider.doc.getText('title').toString())
   const [askLeave, setAskLeave] = useState<null | (() => void)>(null)
   const [linkOpen, setLinkOpen] = useState(false)
+  // A tool that puts something at the caret (a contact, NOTES-30) by its key in the text; set once the editor is there.
+  const openInsert = useRef<(key: string) => boolean>(() => false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const [textWidth] = useTextWidth()
@@ -317,7 +319,7 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
         me: presenceUser(myId, myName, me?.avatar ?? null),
         t,
         placeholder: t('editor.placeholder'),
-        hooks: { onLink: () => setLinkOpen(true) },
+        hooks: { onLink: () => setLinkOpen(true), onInsert: (key) => openInsert.current(key) },
         noteId,
       }),
     // The editor is made once per note; the language of its few words follows on the next note.
@@ -331,14 +333,18 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
     if (editor && editor.isEditable !== editable) editor.setEditable(editable)
   }, [editor, editable])
 
+  // The tools beside "Link" that this note offers now (a contact, NOTES-30), with the dialog of the one chosen.
+  const inserts = useInsertTools({ noteId, editor: editor ?? undefined, head, sealed })
+  openInsert.current = inserts.open
+
   // Beside a second note the page draws the text tools once over both sides; this note hands it its editor.
   const toolsSlot = useContext(SharedToolsContext)
   const openLink = useCallback(() => setLinkOpen(true), [])
   useEffect(() => {
     if (!toolsSlot || !editor) return
-    toolsSlot.register({ editor, onLink: openLink, writable })
+    toolsSlot.register({ editor, onLink: openLink, writable, inserts: inserts.buttons })
     return () => toolsSlot.register(null)
-  }, [toolsSlot, editor, openLink, writable])
+  }, [toolsSlot, editor, openLink, writable, inserts.buttons])
 
   const canAttach = editable && Boolean(head?.can_write)
   const dragging = useFileDrag(sheet, canAttach)
@@ -586,7 +592,6 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
       data-testid="note-tools"
     >
       {toolsSlot && <NoteViewTools />}
-      {editor && <InsertMenu noteId={noteId} editor={editor} head={head} sealed={sealed} />}
       {editor && NOTE_HEAD_PARTS.map((Part, index) => <Part key={index} noteId={noteId} editor={editor} head={head} sealed={sealed} />)}
       {editor && canAttach && <AttachButton editor={editor} noteId={noteId} iconOnly={Boolean(toolsSlot)} immich={!sealed} />}
       <PresenceBar presence={presence} />
@@ -652,7 +657,7 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
         className="@container flex flex-wrap items-center gap-3 border-b border-ink-700 px-4 py-2 md:sticky md:top-0 md:z-20 md:bg-ink-950 md:px-5"
         data-testid="editor-head"
       >
-        <div className="hidden min-w-[34px] flex-1 basis-0 md:block">{editor && writable && <Toolbar editor={editor} onLink={openLink} />}</div>
+        <div className="hidden min-w-[34px] flex-1 basis-0 md:block">{editor && writable && <Toolbar editor={editor} onLink={openLink} inserts={inserts.buttons} />}</div>
         {noteTools}
       </div>
       )}
@@ -793,11 +798,12 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
 
       {editor && writable && (
         <div className="fixed inset-x-0 z-30 md:hidden" style={{ bottom: inset }}>
-          <Toolbar editor={editor} onLink={() => setLinkOpen(true)} compact />
+          <Toolbar editor={editor} onLink={() => setLinkOpen(true)} inserts={inserts.buttons} compact />
         </div>
       )}
 
       {linkOpen && editor && <LinkDialog editor={editor} onClose={() => setLinkOpen(false)} />}
+      {inserts.dialog}
       {noteMenu.dialogs}
       {askLeave && (
         <LeaveDialog

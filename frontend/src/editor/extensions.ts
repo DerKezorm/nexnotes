@@ -41,6 +41,7 @@ import type { EditorConnection } from './provider'
 import { HIGHLIGHT_COLORS, LINK_PROTOCOLS, noteExtensions } from './schema.mjs'
 import { blockGaps } from './blockGaps'
 import { codeCopy } from './codeCopy'
+import { INSERT_TOOLS } from './noteParts'
 import { COLUMN_MIN, columnWidthPlugin } from './table'
 import { noteTags } from './tags'
 
@@ -380,6 +381,9 @@ function formatStepsPlugin(): Plugin<boolean> {
 export type EditorHooks = {
   /** Ctrl/⌘ K: the link dialog. */
   onLink?: () => void
+  /** The key of a tool that puts something at the caret (`INSERT_TOOLS`, a contact: Ctrl/⌘+Alt+P); false when the
+   * note does not offer it now. */
+  onInsert?: (key: string) => boolean
 }
 
 function noteEditing(t: T, hooks: EditorHooks): AnyExtension {
@@ -393,6 +397,7 @@ function noteEditing(t: T, hooks: EditorHooks): AnyExtension {
           return true
         },
         'Mod-Alt-t': () => this.editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+        ...Object.fromEntries(INSERT_TOOLS.filter((tool) => tool.keys).map((tool) => [tool.keys!, () => hooks.onInsert?.(tool.key) ?? false])),
         'Mod-Shift-.': () => {
           const { $from } = this.editor.state.selection
           const top = $from.depth >= 1 ? $from.before(1) : -1

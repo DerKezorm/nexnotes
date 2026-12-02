@@ -1,6 +1,6 @@
 /**
  * The toolbar of a note (NOTES-3 AC-3): text style, bold, italic, underline, strike, highlighter, bullets, numbers,
- * checklist, table, link, quote, code, indenting, divider, undo and redo. One stop for Tab, the arrow keys move inside
+ * checklist, table, link, contact (NOTES-30, where the note offers it), quote, code, indenting, divider, undo and redo. One stop for Tab, the arrow keys move inside
  * (EC-11); Alt+F10 in the text comes here. On a phone it sits above the keyboard and scrolls sideways (drawing
  * "Handy-Editor").
  */
@@ -36,16 +36,25 @@ import { useTranslation } from 'react-i18next'
 
 import { Menu } from '../components/Menu'
 import { HIGHLIGHT_COLORS } from './extensions'
+import type { InsertButton } from './InsertTools'
 import { TableMenuItems } from './TableControls'
 import { OutlineToggleContext, useOutlineShown } from './outlineData'
 import { groupWidth, TOOL_GROUPS, TOOL_WIDTH, toolRows } from './toolbarRows'
 import { TEXT_WIDTHS, useTextWidth } from './textWidth'
 
 /** The tools that go into "More" first when the row is short: the ones used least. */
-const HIDE_ORDER = ['outline', 'width', 'divider', 'outdent', 'indent', 'code', 'quote', 'strike', 'underline', 'highlight', 'table', 'link', 'redo', 'undo', 'task', 'ordered', 'bullet', 'italic', 'bold']
+const HIDE_ORDER = ['outline', 'width', 'divider', 'outdent', 'indent', 'code', 'quote', 'strike', 'underline', 'highlight', 'contact', 'table', 'link', 'redo', 'undo', 'task', 'ordered', 'bullet', 'italic', 'bold']
 
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 const ALT = MOD === '⌘' ? '⌥' : 'Alt'
+
+/** A key as Tiptap writes it (`Mod-Alt-p`) the way the toolbar names keys (`Ctrl+Alt+P`, `⌘+⌥+P`). */
+function keysText(keys: string): string {
+  return keys
+    .split('-')
+    .map((part) => (part === 'Mod' ? MOD : part === 'Alt' ? ALT : part.length === 1 ? part.toUpperCase() : part))
+    .join('+')
+}
 
 /** What the toolbar shows as chosen, read once per change of the editor. */
 function readState(editor: Editor) {
@@ -104,9 +113,11 @@ type ToolbarProps = {
   label?: string
   /** The note is one to read only: every tool is shown but cannot be used. */
   locked?: boolean
+  /** Tools that put something at the caret through a dialog, offered by the note (`InsertTools.tsx`, NOTES-30). */
+  inserts?: InsertButton[]
 }
 
-export function Toolbar({ editor, onLink, compact = false, part = 'all', label, locked = false }: ToolbarProps) {
+export function Toolbar({ editor, onLink, compact = false, part = 'all', label, locked = false, inserts = [] }: ToolbarProps) {
   const { t } = useTranslation()
   const state = useEditorState({ editor, selector: ({ editor: current }) => readState(current) })
   const bar = useRef<HTMLDivElement>(null)
@@ -169,6 +180,8 @@ export function Toolbar({ editor, onLink, compact = false, part = 'all', label, 
       run: () => (state.table ? setMenu(menu === 'table' ? null : 'table') : chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()),
     },
     { key: 'link', label: t('editor.tools.link'), shortcut: `${MOD}+${ALT}+K`, icon: LinkIcon, active: state.link, run: onLink },
+    // Beside the link: a contact from nexfolk (NOTES-30) and what else the note offers to put at the caret.
+    ...inserts.map((insert) => ({ key: insert.key, label: insert.label, shortcut: insert.keys ? keysText(insert.keys) : undefined, icon: insert.icon, run: insert.run })),
     { key: 'quote', label: t('editor.tools.quote'), shortcut: `${MOD}+Shift+B`, icon: TextQuote, active: state.quote, run: () => chain().toggleBlockquote().run() },
     {
       key: 'code',

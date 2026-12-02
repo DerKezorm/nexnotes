@@ -104,7 +104,7 @@ sides.
 | nextasks | Send the line at the cursor, selected lines or a whole note to nextasks as tasks, with a list and an optional due date; the line keeps a mark that leads to its task, and the task leads back. You choose the areas and lists nexnotes may use. |
 | nexlore | **To nexlore** in a note's menu puts the note into a space of nexlore you pick, with its title and text. Notes in the vault are never sent. |
 | nextime | **Note in nexnotes** in an event's panel in nextime makes a note in your inbox with the event's title, time, place and notes. nextime may only add notes. |
-| nexfolk | **Insert › Contact** in a note puts a contact from [nexfolk](https://github.com/DerKezorm/nexfolk) at the cursor, as its name (hover for picture, company, phone and mail) or as a card with its picture. The details always come current from nexfolk; everybody who sees the note sees them, guests of a link too. nexnotes may only read the business cards (name, company, phone, mail, picture) of the address books you choose. |
+| nexfolk | **Contact** beside **Link** in the toolbar of a note (Ctrl/⌘+Alt+P) puts a contact from [nexfolk](https://github.com/DerKezorm/nexfolk) at the cursor, as its name (hover for picture, company, phone and mail) or as a card with its picture. The details always come current from nexfolk; everybody who sees the note sees them, guests of a link too. nexnotes may only read the business cards (name, company, phone, mail, picture) of the address books you choose. |
 
 The operator enters the address of each app once under **Settings › Server › Connections › Other nex apps**; after that
 every account only clicks. Apps in the local network (LAN, VPN) need **Connections into the local network** there as

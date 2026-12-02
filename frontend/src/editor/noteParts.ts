@@ -7,8 +7,9 @@
  * - `NOTE_HEAD_PARTS`: parts in the head of an open note that work with its text ("An nextasks", NOTES-19).
  * - `SELECTION_ACTIONS`: buttons at the end of the bar at the selection that do something with the selected text
  *   ("Als nextasks-Aufgabe"); each says for an editor whether it is offered there now.
- * - `INSERT_ITEMS`: entries of "Einfügen" in the head of an open note ("Kontakt …", NOTES-30), each with the dialog it
- *   opens; the button is there only where one of them is offered.
+ * - `INSERT_TOOLS`: tools of the toolbar beside "Link" that put something at the caret through a dialog ("Kontakt",
+ *   NOTES-30), each with its key in the text and the dialog it opens; there only where the note offers it
+ *   (`InsertTools.tsx`). A new one also needs its place in `TOOL_GROUPS` (`toolbarRows.ts`).
  */
 import type { Editor } from '@tiptap/react'
 import type { TFunction } from 'i18next'
@@ -66,14 +67,16 @@ export type InsertContext = {
   sealed: boolean
 }
 
-export type InsertItem = {
+export type InsertTool = {
   key: string
   label: (t: TFunction) => string
   icon: LucideIcon
-  /** Whether the entry is there for this note now (writable, not locked …). */
+  /** Its key in the text as Tiptap writes it (`Mod-Alt-p`), shown beside its name. */
+  keys?: string
+  /** Whether the tool is there for this note now (writable, not locked …). */
   offered: (context: InsertContext) => boolean
-  /** What the entry opens; it puts what was chosen at the caret and closes. */
+  /** What the tool opens; it puts what was chosen at the caret and closes. */
   Dialog: ComponentType<InsertContext & { onClose: () => void }>
 }
 
-export const INSERT_ITEMS: InsertItem[] = []
+export const INSERT_TOOLS: InsertTool[] = []

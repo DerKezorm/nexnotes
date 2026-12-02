@@ -5,14 +5,15 @@ export const TOOL_WIDTH = 38
 export const STYLE_WIDTH = 160
 export const GROUP_LINE = 17
 /**
- * The tools in their groups (NOTES-3 AC-3): text style | bold … highlighter | lists | table, link | quote, code |
- * indenting, divider | undo, redo | text width, outline. A row breaks only between two groups, never inside one.
+ * The tools in their groups (NOTES-3 AC-3): text style | bold … highlighter | lists | table, link, contact | quote,
+ * code | indenting, divider | undo, redo | text width, outline. A row breaks only between two groups, never inside one.
+ * The contact (NOTES-30) is there only where the note offers it.
  */
 export const TOOL_GROUPS: string[][] = [
   ['style'],
   ['bold', 'italic', 'underline', 'strike', 'highlight'],
   ['bullet', 'ordered', 'task'],
-  ['table', 'link'],
+  ['table', 'link', 'contact'],
   ['quote', 'code'],
   ['indent', 'outdent', 'divider'],
   ['undo', 'redo'],

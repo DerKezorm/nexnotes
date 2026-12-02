@@ -1,5 +1,5 @@
 /**
- * NOTES-30 Kontakte aus nexfolk on the page: "Einfügen › Kontakt" only where one writes, the dialog (search, without
+ * NOTES-30 Kontakte aus nexfolk on the page: the tool "Kontakt" beside "Link" only where one writes (Ctrl/⌘+Alt+P), the dialog (search, without
  * nexfolk the way to Connections, nexfolk away), a contact as a name and as a card at the caret (a link and a link
  * card the format knew before), the card and the tooltip with picture, name, company, numbers and mail addresses
  * current from the server, the fallback, and where a click leads. The server's side is in
@@ -14,8 +14,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import * as Y from 'yjs'
 
 import { editorExtensions, editorProps } from '../editor/extensions'
-import { InsertMenu } from '../editor/InsertMenu'
+import { useInsertTools } from '../editor/InsertTools'
 import { presenceUser } from '../editor/presence'
+import { Toolbar } from '../editor/Toolbar'
 import { NoteProvider } from '../editor/provider'
 import { noteSchema } from '../editor/schema.mjs'
 import i18n from '../i18n'
@@ -91,7 +92,8 @@ function makeEditor(html = '<p>Ruf an.</p>'): Editor {
   document.body.appendChild(element)
   const doc = new Y.Doc()
   const provider = new NoteProvider('n1', doc, { socket: () => { throw new Error('offline in tests') } })
-  const editor = new Editor({ element, extensions: editorExtensions({ doc, provider, me: presenceUser(1, 'Robin'), t, placeholder: '', noteId: 'n1' }), editorProps })
+  const hooks = { onInsert: (key: string) => openInsert(key) }
+  const editor = new Editor({ element, extensions: editorExtensions({ doc, provider, me: presenceUser(1, 'Robin'), t, placeholder: '', noteId: 'n1', hooks }), editorProps })
   editor.commands.setContent(html)
   editors.push(editor)
   return editor
@@ -108,6 +110,21 @@ function LiveNote({ content, onEditor }: { content: Record<string, unknown>; onE
     onEditor(editor)
   }, [editor, content, onEditor])
   return <EditorContent editor={editor} />
+}
+
+/** What the note does with its tools beside "Link": the toolbar (or the phone's bar) with them, and the dialog. */
+let openInsert: (key: string) => boolean = () => false
+function Tools({ editor, head, sealed, compact = false }: { editor: Editor; head: NoteHead | null; sealed: boolean; compact?: boolean }) {
+  const inserts = useInsertTools({ noteId: 'n1', editor, head, sealed })
+  useEffect(() => {
+    openInsert = inserts.open
+  }, [inserts.open])
+  return (
+    <>
+      <Toolbar editor={editor} onLink={() => {}} inserts={inserts.buttons} compact={compact} />
+      {inserts.dialog}
+    </>
+  )
 }
 
 const head = (extra: Partial<NoteHead> = {}) => ({ id: 'n1', title: 'Anrufe', can_write: true, deleted_at: null, ...extra }) as unknown as NoteHead
@@ -171,12 +188,16 @@ afterEach(async () => {
 })
 
 describe('NOTES-30 Kontakte aus nexfolk', () => {
-  it('NOTES-30 AC-1 "Einfügen › Kontakt" searches the own nexfolk and lists name, company and an address', async () => {
+  it('NOTES-30 AC-1 the tool "Kontakt" beside "Link" searches the own nexfolk and lists name, company and an address', async () => {
     const editor = makeEditor()
-    await render(<InsertMenu noteId="n1" editor={editor} head={head()} sealed={false} />)
-    await click($('note-insert'))
-    expect($('note-insert-contact')?.textContent).toContain('Kontakt …')
-    await click($('note-insert-contact'))
+    await render(<Tools editor={editor} head={head()} sealed={false} />)
+    const tools = Array.from(document.querySelectorAll('[data-testid^="tool-"]')).map((tool) => tool.getAttribute('data-testid'))
+    expect(tools.slice(tools.indexOf('tool-table'), tools.indexOf('tool-table') + 3)).toEqual(['tool-table', 'tool-link', 'tool-contact'])
+    expect($('tool-contact')?.getAttribute('aria-label')).toBe('Kontakt')
+    expect($('tool-contact')?.getAttribute('title')).toBe('Kontakt (Ctrl+Alt+P)')
+    // No "Einfügen" in the head any more.
+    expect($('note-insert')).toBeNull()
+    await click($('tool-contact'))
     expect($('contact-dialog')).not.toBeNull()
     await search('cleo')
     const rows = document.querySelectorAll('[data-testid="contact-result"]')
@@ -188,9 +209,8 @@ describe('NOTES-30 Kontakte aus nexfolk', () => {
 
   it('NOTES-30 EC-7 nothing found and nexfolk away are said, nothing is put in', async () => {
     const editor = makeEditor()
-    await render(<InsertMenu noteId="n1" editor={editor} head={head()} sealed={false} />)
-    await click($('note-insert'))
-    await click($('note-insert-contact'))
+    await render(<Tools editor={editor} head={head()} sealed={false} />)
+    await click($('tool-contact'))
     await search('niemand')
     expect($('contact-none')?.textContent).toBe('Kein Kontakt passt dazu.')
     await search('away')
@@ -201,31 +221,45 @@ describe('NOTES-30 Kontakte aus nexfolk', () => {
   it('NOTES-30 AC-9 without nexfolk the dialog says so and leads to the card under Connections', async () => {
     connected = false
     const editor = makeEditor()
-    await render(<InsertMenu noteId="n1" editor={editor} head={head()} sealed={false} />)
-    await click($('note-insert'))
-    await click($('note-insert-contact'))
+    await render(<Tools editor={editor} head={head()} sealed={false} />)
+    await click($('tool-contact'))
     expect($('contact-not-connected')?.textContent).toContain('Mein Konto › Verbindungen')
     expect($('contact-search')).toBeNull()
     await click($('contact-to-connections'))
     expect($('connections-page')).not.toBeNull()
   })
 
-  it('NOTES-30 EC-1 no "Einfügen" in a note one only reads, one open locked or one in the trash', async () => {
+  it('NOTES-30 EC-1 no "Kontakt" in a note one only reads, one open locked or one in the trash; its key does nothing there', async () => {
     const editor = makeEditor()
     for (const [given, sealed] of [[head({ can_write: false }), false], [head(), true], [head({ locked: true }), false], [head({ deleted_at: '2026-12-01' }), false]] as const) {
-      await render(<InsertMenu noteId="n1" editor={editor} head={given} sealed={sealed} />)
-      expect($('note-insert')).toBeNull()
+      await render(<Tools editor={editor} head={given} sealed={sealed} />)
+      expect($('tool-contact')).toBeNull()
+      expect($('tool-link')).not.toBeNull()
+      expect(openInsert('contact')).toBe(false)
     }
-    await render(<InsertMenu noteId="n1" editor={editor} head={head()} sealed={false} />)
-    expect($('note-insert')).not.toBeNull()
+    await render(<Tools editor={editor} head={head()} sealed={false} />)
+    expect($('tool-contact')).not.toBeNull()
+  })
+
+  it('NOTES-30 AC-1 the phone\'s bar has "Kontakt" beside "Link" too, and Ctrl/⌘+Alt+P in the text opens the dialog', async () => {
+    const editor = makeEditor()
+    await render(<Tools editor={editor} head={head()} sealed={false} compact />)
+    const tools = Array.from(document.querySelectorAll('[data-testid^="tool-"]')).map((tool) => tool.getAttribute('data-testid'))
+    expect(tools[tools.indexOf('tool-link') + 1]).toBe('tool-contact')
+    expect($('contact-dialog')).toBeNull()
+    const event = new KeyboardEvent('keydown', { key: 'p', code: 'KeyP', ctrlKey: true, altKey: true, bubbles: true, cancelable: true })
+    await act(async () => {
+      editor.view.someProp('handleKeyDown', (handler) => handler(editor.view, event))
+    })
+    await settle()
+    expect($('contact-dialog')).not.toBeNull()
   })
 
   it('NOTES-30 AC-2 "Als Name" puts the name at the caret as a link to its contact address', async () => {
     const editor = makeEditor()
     editor.commands.setTextSelection(5)
-    await render(<InsertMenu noteId="n1" editor={editor} head={head()} sealed={false} />)
-    await click($('note-insert'))
-    await click($('note-insert-contact'))
+    await render(<Tools editor={editor} head={head()} sealed={false} />)
+    await click($('tool-contact'))
     await search('cleo')
     await click($('contact-as-name'))
     expect(calls.find((call) => call.method === 'POST')!.body).toEqual({ contact: 'c1', card: false })
@@ -239,9 +273,8 @@ describe('NOTES-30 Kontakte aus nexfolk', () => {
 
   it('NOTES-30 AC-3 "Als Karte" puts a card with the picture the note keeps', async () => {
     const editor = makeEditor()
-    await render(<InsertMenu noteId="n1" editor={editor} head={head()} sealed={false} />)
-    await click($('note-insert'))
-    await click($('note-insert-contact'))
+    await render(<Tools editor={editor} head={head()} sealed={false} />)
+    await click($('tool-contact'))
     await search('cleo')
     await click($('contact-as-card'))
     const cards: Record<string, unknown>[] = []

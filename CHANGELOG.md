@@ -37,7 +37,8 @@ project uses semantic versioning.
 
 ### Contacts from nexfolk
 
-- **Insert › Contact** in the head of a note you may write opens a search in your own nexfolk (name, company, mail or
+- **Contact** beside **Link** in the toolbar of a note you may write (also in the bar above a phone's keyboard;
+  Ctrl+Alt+P, on a Mac ⌘+⌥+P) opens a search in your own nexfolk (name, company, mail or
   phone; only the address books you gave nexnotes). A contact goes in **as name** (hover or put the cursor on it for
   picture, name, company, phone and mail; phone and mail can be clicked; Ctrl or ⌘ and a click, or a click in a note
   you only read, opens the contact in nexfolk) or **as card** with its picture.

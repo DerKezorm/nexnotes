@@ -335,9 +335,6 @@
       "copy": "Code kopieren",
       "copied": "Code kopiert",
       "copyFailed": "Kopieren hat nicht geklappt"
-    },
-    "insert": {
-      "button": "Einfügen"
     }
   },
   "errors": {
@@ -1921,7 +1918,7 @@
     "none": "nexlore bietet keinen Bereich an."
   },
   "contacts": {
-    "insert": "Kontakt …",
+    "insert": "Kontakt",
     "loading": "Wird aus nexfolk geholt …",
     "unreachable": "nexfolk ist gerade nicht erreichbar; Name und Bild sind der letzte Stand.",
     "gone": "Diesen Kontakt gibt es in nexfolk nicht mehr.",

@@ -1,6 +1,6 @@
 /**
- * "Einfügen › Kontakt" (NOTES-30 AC-1 to AC-3, AC-9, EC-7): a search in the member's own nexfolk, then a contact as
- * its name (a link to its contact address, with the tooltip) or as a card with its picture, at the caret. Without
+ * The tool "Kontakt" beside "Link" (NOTES-30 AC-1 to AC-3, AC-9, EC-7): a search in the member's own nexfolk, then a
+ * contact as its name (a link to its contact address, with the tooltip) or as a card with its picture, at the caret. Without
  * nexfolk connected the dialog says so and leads to the card of nexfolk under Settings › Connections.
  */
 import type { Editor } from '@tiptap/core'

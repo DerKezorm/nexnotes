@@ -7,8 +7,11 @@
 import type { Editor } from '@tiptap/core'
 import { createContext } from 'react'
 
-/** What a note hands to the bar over both sides: its editor, its way to the link dialog, and whether it may be written. */
-export type ToolsEntry = { editor: Editor; onLink: () => void; writable: boolean }
+import type { InsertButton } from './InsertTools'
+
+/** What a note hands to the bar over both sides: its editor, its way to the link dialog, the tools it offers to put
+ * something at the caret (a contact, NOTES-30), and whether it may be written. */
+export type ToolsEntry = { editor: Editor; onLink: () => void; writable: boolean; inserts?: InsertButton[] }
 
 /** Given to a note on a side of two on show: the note registers its editor here (null when it goes). */
 export type ToolsSlot = { register: (entry: ToolsEntry | null) => void }
