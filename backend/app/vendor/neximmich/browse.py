@@ -79,9 +79,47 @@ def duration_ms(value: Any) -> int | None:
     return total + int((fraction or "0").ljust(3, "0")[:3])
 
 
-def clean_name(value: Any) -> str:
+def _plain(value: Any) -> str:
     name = " ".join(_CONTROL.sub(" ", str(value or "")).split())
-    return name.replace("/", "_").replace("\\", "_")[:NAME_MAX]
+    return name.replace("/", "_").replace("\\", "_")
+
+
+def clean_name(value: Any) -> str:
+    return _plain(value)[:NAME_MAX]
+
+
+#: A name that is no name: Immich's id of an asset or another bare UUID, as some uploaders leave as the "original" name
+#: (also the form of an iPhone's own id, ``…/L0/001``, its slashes made ``_`` by ``clean_name``).
+_NO_NAME = re.compile(r"^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}(?:_L0_\d+)?$", re.IGNORECASE)
+_ENDING = re.compile(r"\.[A-Za-z0-9]{1,8}$")
+#: The ending of an original that has none in its name, by the type Immich names (``originalMimeType``).
+TYPE_ENDINGS = {
+    "image/jpeg": ".jpg", "image/heic": ".heic", "image/heif": ".heif", "image/png": ".png", "image/webp": ".webp",
+    "image/gif": ".gif", "image/avif": ".avif", "image/tiff": ".tif", "image/x-adobe-dng": ".dng",
+    "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm", "video/x-matroska": ".mkv",
+    "video/3gpp": ".3gp", "video/x-msvideo": ".avi", "video/mpeg": ".mpg",
+}
+
+
+def file_name(item: dict[str, Any], ending: str | None = None) -> str:
+    """The name a file taken from Immich keeps in the app (since 0.1.1): Immich's original name (``originalFileName``,
+    ``IMG_1234.HEIC``), never Immich's id of it. ``ending`` (``.jpg`` for the forms ``preview`` and ``mail``) takes the
+    place of the original's; without it the original keeps its own, or gets the one of its type where the name has none.
+
+    Where Immich knows no name, or only a bare UUID (some uploaders leave the id as the name), the name is made of when
+    it was taken, the way cameras name their files: ``IMG_20261120_100000`` for a photo, ``VID_…`` for a video (Immich's
+    local time of it where it names one); without a time ``immich-<first eight of the id>``."""
+    named = _plain(item.get("originalFileName"))[:1000]
+    found = _ENDING.search(named)
+    stem = named[: found.start()] if found else named
+    own = found.group(0) if found else ""
+    if not stem.strip(" .") or _NO_NAME.match(stem):
+        moment = _moment(item.get("localDateTime")) or _moment(item.get("fileCreatedAt"))
+        prefix = "VID" if KINDS.get(str(item.get("type") or "")) == "video" else "IMG"
+        stem = moment.strftime(f"{prefix}_%Y%m%d_%H%M%S") if moment else f"immich-{str(item.get('id') or '')[:8]}"
+    if ending is None:
+        ending = own or TYPE_ENDINGS.get(str(item.get("originalMimeType") or "").split(";", 1)[0].strip().lower(), "")
+    return (stem[: NAME_MAX - len(ending)] + ending) if ending else stem[:NAME_MAX]
 
 
 def entry(item: Any) -> dict[str, Any] | None:
@@ -106,7 +144,7 @@ def entry(item: Any) -> dict[str, Any] | None:
         "taken_at": taken.isoformat(),
         "duration_ms": duration_ms(item.get("duration")) if kind == "video" else None,
         "size": size if type(size) is int and size >= 0 else None,
-        "name": clean_name(item.get("originalFileName")),
+        "name": file_name(item),
     }
 
 

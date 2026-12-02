@@ -1,7 +1,8 @@
 /**
  * The card "Immich" under Mein Konto › Verbindungen (decisions 2 and 3), beside the cards of the other nex apps and
- * like them: a `Collapsible` card with a neutral photo symbol (no mark of Immich: the card is the app's, decided by the
- * builders on 02.12.2026), the state as a `Badge` on the right, open the facts and the buttons of its state:
+ * like them: a `Collapsible` card with the mark of Immich on a neutral tile (`ImmichMark`, since 0.1.1: the owner of the
+ * apps decided on 02.12.2026 that the card names the service as a partner's card names its app), the state as a
+ * `Badge` on the right, open the facts and the buttons of its state:
  *
  * - not connected: one sentence how it goes and "Verbinden", which opens the window: a link straight to the key page
  *   of the Immich the operator named, the rights the key needs (those for "Personen" apart, where the app has them),
@@ -15,7 +16,6 @@
  *
  * Copied unchanged into frontend/src/vendor/neximmich/ by bauplaene/immich/tools/sync.py; changed only there.
  */
-import { Images } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Badge, Button, Buttons, Collapsible, ConfirmDialog, Dialog, Facts, Field, Notice, Row, Rows, formatMoment, useNexuiTexts, type Fact } from '../nexui'
@@ -33,6 +33,7 @@ import {
   type ImmichState,
   type ImmichTexts,
 } from './immich'
+import { ImmichMark } from './ImmichMark'
 
 export type ImmichCardProps = {
   /** This app's name (`nexnotes`), in the card's sentences. */
@@ -247,7 +248,7 @@ export function ImmichCard({ app, request, base = IMMICH_BASE, language, operato
     <Collapsible
       variant="card"
       id="immich"
-      icon={Images}
+      mark={<ImmichMark />}
       title={texts.title}
       subtitle={texts.subtitle}
       status={status}

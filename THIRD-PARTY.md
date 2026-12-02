@@ -12,6 +12,7 @@ fetched by the package managers alone: files that lie in this repository or go i
 | Inter for the interface (`@fontsource-variable/inter`) | in the built frontend | The Inter Project Authors | OFL-1.1 | `frontend/public/licenses/fonts.txt` |
 | SQLite 3.54.1, the database, built from sqlite.org's source by `docker/sqlite.sh` (instead of Debian's older library) | `/usr/local/lib/libsqlite3.so.0` in the image | The SQLite developers (sqlite.org) | Public Domain | none needed, see https://sqlite.org/copyright.html |
 | Swagger UI, the page of the API description at `/api/v1/docs` (`swagger-ui-dist`) | `api-docs/` in the built frontend | SmartBear Software | Apache-2.0 | `api-docs/LICENSE`, `api-docs/NOTICE` beside it |
+| The Immich logo (windmill) on the cards **Immich**, as SVG paths from the icon collection dashboard-icons (homarr-labs), drawn on a neutral tile; a trademark of the Immich project, used only to point to the service the cards connect to, no endorsement implied | `frontend/src/vendor/neximmich/ImmichMark.tsx` (from the shared module immich 0.1.1) | Immich project (logo), homarr-labs (collection) | trademark of the Immich project; collection Apache-2.0 | none needed for the paths; https://github.com/immich-app/immich |
 
 ## Python packages with a binary inside
 

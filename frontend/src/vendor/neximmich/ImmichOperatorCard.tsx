@@ -8,9 +8,10 @@
  * One "Speichern" keeps the switch and the address; "Prüfen" asks the address again. Opened at `#immich` (the person's
  * card leads here with "Einrichten"), the card comes into view once it has loaded.
  *
+ * Since 0.1.1 the card shows the mark of Immich on a neutral tile (`ImmichMark`), as the person's card does.
+ *
  * Copied unchanged into frontend/src/vendor/neximmich/ by bauplaene/immich/tools/sync.py; changed only there.
  */
-import { Images } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button, Buttons, Card, CheckboxRow, Field, Notice, TextLink } from '../nexui'
@@ -27,6 +28,7 @@ import {
   type ImmichCheck,
   type ImmichRequest,
 } from './immich'
+import { ImmichMark } from './ImmichMark'
 
 export type ImmichOperatorCardProps = {
   request: ImmichRequest
@@ -90,7 +92,7 @@ export function ImmichOperatorCard({ request, base = IMMICH_BASE, language, acco
   const connected = admin ? (admin.connected === 0 ? texts.operator.connectedNone : admin.connected === 1 ? texts.operator.connectedOne : fillImmich(texts.operator.connectedMany, { count: admin.connected })) : ''
   const hints = check?.ok ? [checkText(texts, check), check.secure ? texts.operator.secure : texts.operator.insecure] : [texts.operator.addressHint]
   return (
-    <Card id="immich" icon={Images} title={texts.title} subtitle={texts.operator.subtitle} testId={testId}>
+    <Card id="immich" mark={<ImmichMark />} title={texts.title} subtitle={texts.operator.subtitle} testId={testId}>
       {problem && <Notice tone="danger">{problem}</Notice>}
       {admin && (
         <>

@@ -1,6 +1,7 @@
 /** neximmich in the browser (bauplaene/immich). Changed only in bauplaene, copied unchanged into each app. */
 export { ImmichCard } from './ImmichCard'
 export type { ImmichCardProps } from './ImmichCard'
+export { ImmichMark } from './ImmichMark'
 export { ImmichOperatorCard } from './ImmichOperatorCard'
 export type { ImmichOperatorCardProps } from './ImmichOperatorCard'
 export { ImmichPicker } from './ImmichPicker'

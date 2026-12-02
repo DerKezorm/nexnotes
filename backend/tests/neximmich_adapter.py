@@ -109,6 +109,11 @@ class Adapter(StandardAdapter):
         return (found.status_code == 200 and found.json()["note_id"] == target["note_id"]
                 and answer["id"] == target["id"] and found.json()["size"] > 0)
 
+    def kept_name(self, role: str, target: dict[str, Any], answer: dict[str, Any]) -> str | None:
+        # The attachment's name as the note shows it, read through nexnotes' own route.
+        found = self.client(role).get(f"/api/attachments/{answer['id']}")
+        return str(found.json()["name"]) if found.status_code == 200 else ""
+
     def stored_link(self, role: str) -> str:
         from app.db import SessionLocal
         from app.models_immich import ImmichLink

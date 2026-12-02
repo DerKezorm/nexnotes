@@ -72,15 +72,20 @@ project uses semantic versioning.
 
 ### From Immich
 
-- **From Immich** beside **Attach** in a note (NOTES-31, the shared module immich 0.1.0): on a laptop the paperclip
+- **From Immich** beside **Attach** in a note (NOTES-31, the shared module immich 0.1.1): on a laptop the paperclip
   opens a small menu (**Choose files …**, **From Immich …**), on a phone the sheet has **From Immich** next to Photo,
   File and Link. It shows only while your own Immich is connected, and never in a locked note.
 - The dialog has the timeline (a month to jump to), **New in Immich** (the last 48 hours), albums and a search, and
   takes several photos and videos at once. Videos show their length; what is larger than the operator's limit per file
-  is greyed out with its size and the limit, before anything is loaded.
+  is greyed out with its size and the limit, written whole on two lines, before anything is loaded. Its head (the ways,
+  the month, the search) and its foot (how many are chosen, **Cancel**, **Add**) stay in place; only the photos scroll
+  between them, on a laptop and on a phone.
 - Every file chosen becomes a block at once and comes like an upload: the server fetches the original from Immich and
   keeps it the way of `POST /api/attachments` (place and camera data removed, its view and preview, the limit per
-  file and the storage). It is a copy: it stays when you disconnect or delete it in Immich.
+  file and the storage). It is a copy: it stays when you disconnect or delete it in Immich. It keeps its name from
+  Immich (`IMG_1234.HEIC`); a photo Immich knows by an id only is named after when it was taken
+  (`IMG_20261120_100000.HEIC`).
+- Both cards **Immich** show Immich's logo (the service they connect to; see `THIRD-PARTY.md`).
 - My account › Connections has the card **Immich**: connect with an API key of your own made in Immich (a link goes
   straight to its key page, the permissions it needs are listed, the key is checked at once and missing permissions are
   named); it shows as which Immich account you are connected, or that Immich does not answer, refused the key or was

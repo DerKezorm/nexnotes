@@ -1,30 +1,31 @@
 {
   "files": {
-    "backend/app/vendor/neximmich/__init__.py": "sha256-fpFQGsSwdPisfv2vqPkdtqd3mmZQ8niazE0g0j/Ixmg=",
+    "backend/app/vendor/neximmich/__init__.py": "sha256-/pf/s30mf1NjQBvYwmPJRArVlkL7FkELslQOHsKLlpY=",
     "backend/app/vendor/neximmich/admin.py": "sha256-GJjSWJy/oHdvfa2Aj9xs9BtkQpQnT4F8Gdi4KfeJOx0=",
     "backend/app/vendor/neximmich/api.py": "sha256-InHkivbCuEh4TAm9SfhNz1u+Lqrtlbqd08KgiTaImZc=",
-    "backend/app/vendor/neximmich/browse.py": "sha256-yb8Y7IXbIuUQwrX6z0dHnuBU/zmajB0Lkouzo214Zqg=",
+    "backend/app/vendor/neximmich/browse.py": "sha256-BL9ETzyrfi1gm8b1WjRP+3pb4CjaO6mG8uGkWFzBl8g=",
     "backend/app/vendor/neximmich/client.py": "sha256-vLSDTz/DztC2J4ZXix1OcHL0gdnVr/jUk6qID6Cmm2M=",
     "backend/app/vendor/neximmich/config.py": "sha256-rdciSyJe2vphJ/HbDlATsIpTEFJ4idLUbty3RYi4X1U=",
     "backend/app/vendor/neximmich/errors.py": "sha256-xFFRgoR885qIkSmrSZMoMclvjT9LaGAxv8sDDoebXn0=",
-    "backend/app/vendor/neximmich/fetch.py": "sha256-OXpvl2v57qpPSNjLB25fTHyp8dHvt9bud2le+4BTPGs=",
+    "backend/app/vendor/neximmich/fetch.py": "sha256-+jp6BslxjnkulPTH1v0b9yMitrFtPFVkHAfb8OCsF34=",
     "backend/app/vendor/neximmich/link.py": "sha256-yshDbqRc9SyGzXiLJXzYSujcwH42cg/XtsQ3IHh2CEQ=",
-    "backend/app/vendor/neximmich/model.py": "sha256-vMj+4La9ST37vDsqIHGAANsredZpSsSX2drEoGD2rTk=",
+    "backend/app/vendor/neximmich/model.py": "sha256-C6lb56/xi08gU4Yq0bZjsrep4HtPo9J04haSkGei0Mg=",
     "backend/app/vendor/neximmich/outbound.py": "sha256-7d9PbCZnx33j/vnXa4jODlbSwXviIEBolI0V3Wwl02Y=",
     "backend/app/vendor/neximmich/pictures.py": "sha256-2V1wpIQWVgD23jqCRb2NRRDNZ8mRzuXGAywsQbjz0bU=",
     "backend/tests/neximmich/conftest.py": "sha256-keVtnq8h9db7Jq9oDMhus8RCmW3pgd29seeSxRTitkM=",
     "backend/tests/neximmich/fake_immich.py": "sha256-IjbhbjZvkU0Uy5i027/A5nzAZRQwKYfICMfWgM8xXYw=",
-    "backend/tests/neximmich/immich_contract.py": "sha256-0nt1JWw5CgaLTpn1v5XvpqUmn42MV2zBLA+1A8ZxlRs=",
-    "backend/tests/neximmich/test_neximmich_routes.py": "sha256-uBudG9tQFd3FQb4FA/5AaQFe3ViZQ947eWlNCNf1sxw=",
+    "backend/tests/neximmich/immich_contract.py": "sha256-39WmTVYYARtSIzdtD+Fw4wGd/aQljMqR+gskU54whGE=",
+    "backend/tests/neximmich/test_neximmich_routes.py": "sha256-bUBOrxyNz/+XO7ud2oHExi15Pt/VbyLLW55S+DGE1n0=",
     "backend/tests/neximmich/test_neximmich_vendored.py": "sha256-4b8hv+EgfzLQSIa+A8PEQTCD6xVMrz5jkvCjPfeFwg0=",
-    "frontend/src/vendor/neximmich/ImmichCard.tsx": "sha256-L4U0C010OXcx2oV4hKvyRrkR5xJ8b4A1alB2ZnLvxDA=",
-    "frontend/src/vendor/neximmich/ImmichOperatorCard.tsx": "sha256-IaxARpk2twxZVKMP4Z/+ckKQswYS5G6ZPM1ZBuND+ZM=",
-    "frontend/src/vendor/neximmich/ImmichPicker.tsx": "sha256-EODQKz7lSstJchLQD5MY2nMVbPIqQnjr3JoQfzFT1mY=",
-    "frontend/src/vendor/neximmich/immich.de.json": "sha256-PIUDlmcSp1EgzsFka0aENI2zGjoQnUYGG1iYW8/9m68=",
-    "frontend/src/vendor/neximmich/immich.en.json": "sha256-C+/6LAgfY36ehdwP4BPvC8IUsIcO7noCx4jHIyGwneg=",
-    "frontend/src/vendor/neximmich/immich.fr.json": "sha256-HaulYsZ9g8jAOtOqU4Ttxe3I9cRZT4YqrRQ6mP8pTPc=",
+    "frontend/src/vendor/neximmich/ImmichCard.tsx": "sha256-dAGgzlBgbv5blqg9o0Xjf6syn7kuB87toB2+53LVBOU=",
+    "frontend/src/vendor/neximmich/ImmichMark.tsx": "sha256-ztc6HtV9Oq7McnH76pf3WSbdpbir/B/NFbOfVm5aiUo=",
+    "frontend/src/vendor/neximmich/ImmichOperatorCard.tsx": "sha256-HUmNeIt7VCJuRrrzV4IfBPkT0N2oXlYGGMkALARkAw8=",
+    "frontend/src/vendor/neximmich/ImmichPicker.tsx": "sha256-wJ9J84qjztJSK+zaCnlFZNEGEA0qn6glrtC3H+pR0vY=",
+    "frontend/src/vendor/neximmich/immich.de.json": "sha256-n0IbEjgiajlgp1G9kPD74LgHUNBLHhCYyKJvEwpwxLE=",
+    "frontend/src/vendor/neximmich/immich.en.json": "sha256-/kro90Q+id/ZvGYQ9/T3L+pauGp4PZX+DtErh9bhOO0=",
+    "frontend/src/vendor/neximmich/immich.fr.json": "sha256-1yCDxKlVSuTSaz4XDpEbQnv8HojWbrJNAT0mc6eIMZY=",
     "frontend/src/vendor/neximmich/immich.ts": "sha256-mD8sY1c+uU0FgrUyfiyC4LJmkF2Z8kKLMDdD5Bgjx64=",
-    "frontend/src/vendor/neximmich/index.ts": "sha256-2H0fmk0PA6S7dY4NBZVOQagHyNV3igY1YJ6HTzdG6CY="
+    "frontend/src/vendor/neximmich/index.ts": "sha256-hvoawLP7keRUXxwHPZbrb5keiRbjbfzvxnZKOGp4wXU="
   },
   "module": "immich",
   "requires": {
@@ -32,5 +33,5 @@
     "httpx": ">=0.28.1"
   },
   "vendor_path": "backend/app/vendor/neximmich",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
