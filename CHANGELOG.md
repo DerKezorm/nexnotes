@@ -3,7 +3,7 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
-## 1.5.0 – unreleased
+## 1.5.0 – 2026-12-02
 
 Symbols and colors are chosen the way every nex app chooses them, from one catalogue of 260 symbols (the shared kit
 ui 1.6.0). Stored symbols are renamed to lucide names once, after a backup. Your notes are not touched.
