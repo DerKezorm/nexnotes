@@ -43,7 +43,7 @@ import { groupWidth, TOOL_GROUPS, TOOL_WIDTH, toolRows } from './toolbarRows'
 import { TEXT_WIDTHS, useTextWidth } from './textWidth'
 
 /** The tools that go into "More" first when the row is short: the ones used least. */
-const HIDE_ORDER = ['outline', 'width', 'divider', 'outdent', 'indent', 'code', 'quote', 'strike', 'underline', 'highlight', 'contact', 'table', 'link', 'redo', 'undo', 'task', 'ordered', 'bullet', 'italic', 'bold']
+const HIDE_ORDER = ['outline', 'width', 'divider', 'outdent', 'indent', 'code', 'quote', 'strike', 'underline', 'highlight', 'board', 'contact', 'table', 'link', 'redo', 'undo', 'task', 'ordered', 'bullet', 'italic', 'bold']
 
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 const ALT = MOD === '⌘' ? '⌥' : 'Alt'

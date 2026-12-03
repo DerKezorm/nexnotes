@@ -113,6 +113,16 @@ class StandardAdapter:
         of ``probe("cards.read")`` (JSON of the answer)."""
         raise NotImplementedError("APP: cards")
 
+    def notes(self, answer: Any) -> list[dict[str, Any]]:
+        """APP, only for an app that grants ``notes.read`` (nexnotes, since 0.4.0, V66): the notes in the answer of
+        ``probe("notes.read")`` (JSON of the answer)."""
+        raise NotImplementedError("APP: notes")
+
+    def boards(self, answer: Any) -> list[dict[str, Any]]:
+        """APP, only for an app that grants ``boards.read`` (nexcanvas, since 0.4.0, V66): the boards in the answer of
+        ``probe("boards.read")`` (JSON of the answer)."""
+        raise NotImplementedError("APP: boards")
+
     def everything(self) -> str:
         """APP: all text the app keeps (its database as text), to look for tokens in it."""
         raise NotImplementedError("APP: everything")

@@ -468,6 +468,26 @@ class ReferenceApp:
                      "emails": [{"value": f"{title.lower()}@example.com"}], "photo": None, "open": f"/?k={index}"}
                     for index, (_, title) in enumerate(seen, 1)
                 ]
+            elif purpose == "notes.read":
+                # V66 (since 0.4.0): a note for a board names only its title, its text as plain text, its checklist,
+                # its folder, when it changed and the path that opens it.
+                items = [
+                    {"id": index, "title": title, "text": f"{title} as plain text",
+                     "checklist": [{"text": "first", "checked": False}],
+                     "folder": {"name": f"Folder {area}", "symbol": "folder", "color": "#d9a21b"},
+                     "updated": "2026-12-03T10:00:00+00:00", "open": f"/note/{index}"}
+                    for index, (area, title) in enumerate(seen, 1)
+                ]
+            elif purpose == "boards.read":
+                # V66 (since 0.4.0): a board for a note names only its title, its space, when it changed, the way to
+                # its preview picture and the path that opens it.
+                items = [
+                    {"id": index, "title": title,
+                     "space": {"name": f"Space {area}", "symbol": "layout-dashboard", "color": "#f2643f"},
+                     "updated": "2026-12-03T10:00:00+00:00", "picture": f"/api/v1/boards/{index}/picture.svg",
+                     "open": f"/board/{index}"}
+                    for index, (area, title) in enumerate(seen, 1)
+                ]
             else:
                 items = [{"area": area, "title": title, "phone": "+49 30 000000"} for area, title in seen]
             return {"purpose": purpose, "items": items, "areas": sorted({area for area, _ in seen})}

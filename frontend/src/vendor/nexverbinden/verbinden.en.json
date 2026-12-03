@@ -181,7 +181,8 @@
       "documents.about": "Find documents from a contact (only title and date)"
     },
     "nexnotes": {
-      "notes.add": "Create notes"
+      "notes.add": "Create notes",
+      "notes.read": "Read notes (title, text, checklist)"
     },
     "nexlore": {
       "notes.add": "Put notes into your spaces"
@@ -195,6 +196,9 @@
     },
     "nexmail": {
       "mails.about": "Count mails with a contact (never what they say)"
+    },
+    "nexcanvas": {
+      "boards.read": "See boards (title and preview picture)"
     }
   },
   "about": {
@@ -214,7 +218,9 @@
     "nexnotes+nextime": "A note for the event in your inbox.",
     "nexfolk+nextasks": "The open tasks about the person in the contact.",
     "nexfolk+nexpaper": "The person's documents in the contact.",
-    "nexfolk+nexnotes": "Contacts in notes, as a name or as a card with a picture."
+    "nexfolk+nexnotes": "Contacts in notes, as a name or as a card with a picture.",
+    "nexcanvas+nexfolk": "Contacts as a card with a picture on the board.",
+    "nexcanvas+nexnotes": "Notes on boards, boards in notes."
   },
   "areaActions": {
     "nextasks": {
@@ -303,6 +309,12 @@
         "verbs": [
           "file"
         ]
+      },
+      "notes.read": {
+        "object": "notes",
+        "verbs": [
+          "read"
+        ]
       }
     },
     "nexlore": {
@@ -351,6 +363,14 @@
         "object": "mails with a contact",
         "verbs": [
           "count"
+        ]
+      }
+    },
+    "nexcanvas": {
+      "boards.read": {
+        "object": "boards",
+        "verbs": [
+          "see"
         ]
       }
     }

@@ -113,16 +113,22 @@ def test_no_api_message_is_the_code_spelt_out() -> None:
 #: Files that speak of another nex app on purpose: the partner of a connection and the list of partners in use
 #: (module verbinden, Runde 2 V19, V20).
 PARTNER_FILES = {APP / "routers" / "nexlore.py", APP / "services" / "verbinden_store.py"}
+#: Files that speak of nexcanvas and its boards on purpose (verbinden 0.4.0, V66): notes for a board there
+#: (``notes.read``), boards from there in a note (``boards.read``, "Einfügen › Board"). Everything else stays free of
+#: the words of the frame nexnotes was built from.
+CANVAS_FILES = {APP / "notedoc" / "boards.py", APP / "services" / "canvas_boards.py",
+                APP / "routers" / "canvas_boards.py", APP / "services" / "note_cards.py",
+                APP / "routers" / "api_v1_cards.py", APP / "services" / "verbinden_store.py"}
 
 
 def test_no_other_app_speaks_in_the_server() -> None:
     own = "\n".join(path.read_text(encoding="utf-8") for path in sorted(APP.rglob("*.py"))
-                    if path not in PARTNER_FILES and not SHARED & set(path.parts))
+                    if path not in PARTNER_FILES | CANVAS_FILES and not SHARED & set(path.parts))
     # The router of the partner is mounted by its module name (``main.py``), the only other mention.
     own = own.replace("from .routers import nexlore as nexlore_router", "").replace("nexlore_router", "")
     assert re.findall(r"nexcanvas|nexlore|\bboards?\b|Give an address", own) == []
-    # The partner files name no app but their partner.
-    assert all("nexcanvas" not in path.read_text(encoding="utf-8") for path in PARTNER_FILES)
+    # The partner files name no app but their partner (and nexcanvas only where it is the partner, verbinden 0.4.0).
+    assert all("nexcanvas" not in path.read_text(encoding="utf-8") for path in PARTNER_FILES - CANVAS_FILES)
 
 
 def test_the_public_address_refusal_names_no_other_app(client: TestClient, operator: Account) -> None:
@@ -162,7 +168,8 @@ def test_notes2_ac3_every_refusal_with_a_placeholder_sends_its_value(client: Tes
 
 def test_notes2_ac2_no_word_of_another_app_is_left_in_the_frame() -> None:
     # Spaces, boards, teams and AI keys belong to nexlore and nexcanvas; nexnotes has none of them. Its own vault
-    # (NOTES-16, locked notes) is nexnotes' word, not one left over from nexlore.
+    # (NOTES-16, locked notes) is nexnotes' word, not one left over from nexlore. A board of nexcanvas in a note comes
+    # over the connection (verbinden 0.4.0): only the files of that speak of boards.
     import re
 
 
@@ -170,7 +177,7 @@ def test_notes2_ac2_no_word_of_another_app_is_left_in_the_frame() -> None:
     foreign = re.compile(r"\bAI (key|list)\b|\bboards?\b|\bteams?\b|Bereich|\{space\}|\bspace=|to the space \"", re.IGNORECASE)
     found = [
         f"{path.relative_to(app_dir)}:{number}: {line.strip()}"
-        for path in sorted(app_dir.rglob("*.py")) if "vendor" not in path.parts
+        for path in sorted(app_dir.rglob("*.py")) if "vendor" not in path.parts and path not in CANVAS_FILES
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1) if foreign.search(line)
     ]
     assert found == []

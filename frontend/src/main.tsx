@@ -25,6 +25,8 @@ import './devices/register'
 import './nextasks/register'
 // Contacts from nexfolk in notes (NOTES-30): the tool "Kontakt" beside "Link", the tooltip, the cards.
 import './contacts/register'
+// Boards from nexcanvas as link cards with their picture (verbinden 0.4.0).
+import './boards/register'
 // The cards of the other nex apps (module verbinden), in the place of nextasks' card of before.
 import './connect/register'
 // "Aus Immich" (NOTES-31, module immich): its card in Settings, Connections, after the other nex apps.

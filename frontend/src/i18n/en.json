@@ -1642,5 +1642,30 @@
       "notConnected": "nexnotes is not connected to your nexfolk yet. Connect it under My account › Connections; then you can insert contacts as a name or as a card.",
       "toConnections": "Go to connections"
     }
+  },
+  "boards": {
+    "insert": "Board",
+    "loading": "Fetching the picture from nexcanvas …",
+    "untitled": "Untitled board",
+    "pictureOf": "Picture of the board {{title}}",
+    "noPicture": "There is no picture for this board. It goes into the note with its name and space.",
+    "taken": "Picture of {{when}}",
+    "refresh": "Refresh",
+    "open": "Open in nexcanvas",
+    "remove": "Remove board",
+    "unreachable": "nexcanvas cannot be reached right now; the picture stays the last known.",
+    "gone": "This board is no longer in nexcanvas, or nexnotes may no longer read it. The picture stays the last known.",
+    "elsewhere": "This board is in another nexcanvas than the one connected to your account.",
+    "notConnected": "nexcanvas is not connected to your account.",
+    "dialog": {
+      "title": "Insert board",
+      "search": "Search in nexcanvas",
+      "placeholder": "Name of the board or words on it",
+      "none": "No board matches.",
+      "more": "There are more boards. Type more to narrow them down.",
+      "insert": "Insert",
+      "notConnected": "nexnotes is not connected to your nexcanvas yet. Connect it under My account › Connections; then you can insert boards with their picture into notes.",
+      "toConnections": "Go to connections"
+    }
   }
 }

@@ -3,6 +3,8 @@
 import { NodeViewWrapper, useEditorState, type ReactNodeViewProps } from '@tiptap/react'
 
 import type { LinkCard } from './api'
+import { boardOf } from '../boards/api'
+import { BoardCardBlock } from '../boards/BoardCard'
 import { contactRef } from '../contacts/api'
 import { ContactCardBlock } from '../contacts/ContactCard'
 import { DrawingBlock } from '../sketches/DrawingBlock'
@@ -34,6 +36,9 @@ export function BlockView({ node, editor, getPos, updateAttributes, deleteNode, 
       {node.type.name === 'linkPreview' && contactRef(attrs.href) ? (
         // A contact from nexfolk (NOTES-30): a link card to its contact address, drawn as the contact.
         <ContactCardBlock noteId={noteId} attrs={attrs as unknown as LinkCard} editable={editable} onRemove={remove} />
+      ) : node.type.name === 'linkPreview' && boardOf(attrs.href) ? (
+        // A board from nexcanvas (verbinden 0.4.0): a link card to its board address, its picture a snapshot.
+        <BoardCardBlock noteId={noteId} attrs={attrs as unknown as LinkCard} editable={editable} onRemove={remove} onRefreshed={(fresh) => updateAttributes(fresh)} />
       ) : node.type.name === 'linkPreview' ? (
         <LinkCardBlock attrs={attrs as unknown as LinkCard} actions={{ editable, onRemove: remove, onPlain: plain }} />
       ) : node.type.name === 'drawing' ? (

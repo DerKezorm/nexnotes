@@ -181,7 +181,8 @@
       "documents.about": "Dokumente eines Kontakts finden (nur Titel und Datum)"
     },
     "nexnotes": {
-      "notes.add": "Notizen anlegen"
+      "notes.add": "Notizen anlegen",
+      "notes.read": "Notizen lesen (Titel, Text, Checkliste)"
     },
     "nexlore": {
       "notes.add": "Notizen in deine Bereiche legen"
@@ -195,6 +196,9 @@
     },
     "nexmail": {
       "mails.about": "Mails mit einem Kontakt zählen (nie, was darin steht)"
+    },
+    "nexcanvas": {
+      "boards.read": "Boards sehen (Titel und Vorschaubild)"
     }
   },
   "about": {
@@ -214,7 +218,9 @@
     "nexnotes+nextime": "Eine Notiz zum Termin in deinem Eingang.",
     "nexfolk+nextasks": "Im Kontakt die offenen Aufgaben zu der Person.",
     "nexfolk+nexpaper": "Im Kontakt die Dokumente der Person.",
-    "nexfolk+nexnotes": "Kontakte in Notizen, als Name oder als Karte mit Bild."
+    "nexfolk+nexnotes": "Kontakte in Notizen, als Name oder als Karte mit Bild.",
+    "nexcanvas+nexfolk": "Kontakte als Karte mit Bild aufs Board.",
+    "nexcanvas+nexnotes": "Notizen auf Boards, Boards in Notizen."
   },
   "areaActions": {
     "nextasks": {
@@ -303,6 +309,12 @@
         "verbs": [
           "ablegen"
         ]
+      },
+      "notes.read": {
+        "object": "Notizen",
+        "verbs": [
+          "lesen"
+        ]
       }
     },
     "nexlore": {
@@ -351,6 +363,14 @@
         "object": "Mails mit einem Kontakt",
         "verbs": [
           "zählen"
+        ]
+      }
+    },
+    "nexcanvas": {
+      "boards.read": {
+        "object": "Boards",
+        "verbs": [
+          "sehen"
         ]
       }
     }

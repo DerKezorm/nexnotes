@@ -1,10 +1,10 @@
 """Which nex app connects with which, and for what: the one list every app reads, so that both sides of a connection
 name the same purposes (decisions V2, V3: 14 pairs, one connection per pair of apps with both directions in it; 17
-since 0.3.0).
+since 0.3.0, 19 since 0.4.0 with nexcanvas as the ninth app).
 
 A **purpose** belongs to the app that grants it (the host of that purpose): its id, the right it stands for in that
 app today (``read`` or ``write``, the levels of the apps' API keys) and whether it can be limited to areas (spaces,
-calendars, vaults, address books). The words of the purposes are the module's (``frontend/verbinden.*.json``,
+calendars, vaults, address books, folders). The words of the purposes are the module's (``frontend/verbinden.*.json``,
 ``purposes.<app>.<id>``); the server needs none.
 
 A **connection** is a pair of apps and, for each of the two, the purposes it uses at the other. Either app may start
@@ -15,7 +15,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-APPS = ("nexnotes", "nexmail", "nextasks", "nextime", "nexpaper", "nexdiary", "nexlore", "nexfolk")
+#: The apps of the catalog; nexcanvas since 0.4.0 (V65).
+APPS = ("nexnotes", "nexmail", "nextasks", "nextime", "nexpaper", "nexdiary", "nexlore", "nexfolk", "nexcanvas")
 
 
 @dataclass(frozen=True)
@@ -57,7 +58,13 @@ PURPOSES: dict[str, dict[str, Purpose]] = {
         Purpose("documents.add", "write"),
         Purpose("documents.about", "read", person=True),
     ),
-    "nexnotes": _purposes(Purpose("notes.add", "write")),
+    "nexnotes": _purposes(
+        Purpose("notes.add", "write"),
+        # V66 (since 0.4.0): notes for a board, found by words or read by id, with folders as areas; only id, title,
+        # text as plain text, the checklist, the folder (name, symbol, colour), when changed and the path that opens it;
+        # never attachments, shares or members.
+        Purpose("notes.read", "read"),
+    ),
     "nexlore": _purposes(Purpose("notes.add", "write")),
     "nexfolk": _purposes(
         Purpose("birthdays.read", "read"),
@@ -73,6 +80,9 @@ PURPOSES: dict[str, dict[str, Purpose]] = {
     # V51 (since 0.1.13): how many mails with one person and when the last came; never what they say.
     "nexmail": _purposes(Purpose("mails.about", "read", person=True, titles=False)),
     "nexdiary": {},
+    # V66 (since 0.4.0): boards for a note, listed and found by words, with spaces as areas; only id, title, the space
+    # (name, symbol, colour), when changed, the way to the preview picture and the path that opens it.
+    "nexcanvas": _purposes(Purpose("boards.read", "read")),
 }
 
 
@@ -97,7 +107,8 @@ def _pair(first: str, second: str, **uses: tuple[str, ...]) -> Pair:
 
 #: The connections: 14 since V2, 16 since 0.1.13 (V51: nexfolk asks nextasks and nexpaper about a person, and nextime
 #: and nexmail besides what they use at nexfolk), 17 since 0.3.0 (V64: nexnotes reads business cards at nexfolk for
-#: "Einfügen › Kontakt"). The order is the order of the cards when an app has several partners.
+#: "Einfügen › Kontakt"), 19 since 0.4.0 (V65: nexcanvas reads business cards at nexfolk; V66: nexcanvas reads notes
+#: at nexnotes, nexnotes boards at nexcanvas). The order is the order of the cards when an app has several partners.
 PAIRS: tuple[Pair, ...] = (
     _pair("nexnotes", "nextasks", nexnotes=("tasks.read", "tasks.write")),
     _pair("nexmail", "nextasks", nexmail=("tasks.read", "tasks.write", "tasks.complete", "members.read")),
@@ -116,6 +127,8 @@ PAIRS: tuple[Pair, ...] = (
     _pair("nexfolk", "nextasks", nexfolk=("tasks.about",)),
     _pair("nexfolk", "nexpaper", nexfolk=("documents.about",)),
     _pair("nexnotes", "nexfolk", nexnotes=("cards.read",)),
+    _pair("nexcanvas", "nexfolk", nexcanvas=("cards.read",)),
+    _pair("nexcanvas", "nexnotes", nexcanvas=("notes.read",), nexnotes=("boards.read",)),
 )
 
 

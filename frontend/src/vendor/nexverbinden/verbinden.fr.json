@@ -181,7 +181,8 @@
       "documents.about": "Trouver les documents d’un contact (seulement titre et date)"
     },
     "nexnotes": {
-      "notes.add": "Créer des notes"
+      "notes.add": "Créer des notes",
+      "notes.read": "Lire les notes (titre, texte, liste de contrôle)"
     },
     "nexlore": {
       "notes.add": "Déposer des notes dans tes espaces"
@@ -195,6 +196,9 @@
     },
     "nexmail": {
       "mails.about": "Compter les e-mails avec un contact (jamais leur contenu)"
+    },
+    "nexcanvas": {
+      "boards.read": "Voir les tableaux (titre et aperçu)"
     }
   },
   "about": {
@@ -214,7 +218,9 @@
     "nexnotes+nextime": "Une note pour le rendez-vous dans ta boîte de réception.",
     "nexfolk+nextasks": "Les tâches ouvertes concernant la personne dans le contact.",
     "nexfolk+nexpaper": "Les documents de la personne dans le contact.",
-    "nexfolk+nexnotes": "Des contacts dans les notes, comme nom ou comme carte avec photo."
+    "nexfolk+nexnotes": "Des contacts dans les notes, comme nom ou comme carte avec photo.",
+    "nexcanvas+nexfolk": "Des contacts comme carte avec photo sur le tableau.",
+    "nexcanvas+nexnotes": "Des notes sur les tableaux, des tableaux dans les notes."
   },
   "areaActions": {
     "nextasks": {
@@ -303,6 +309,12 @@
         "verbs": [
           "déposer"
         ]
+      },
+      "notes.read": {
+        "object": "des notes",
+        "verbs": [
+          "lire"
+        ]
       }
     },
     "nexlore": {
@@ -351,6 +363,14 @@
         "object": "les e-mails avec un contact",
         "verbs": [
           "compter"
+        ]
+      }
+    },
+    "nexcanvas": {
+      "boards.read": {
+        "object": "les tableaux",
+        "verbs": [
+          "voir"
         ]
       }
     }

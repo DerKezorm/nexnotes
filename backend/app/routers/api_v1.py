@@ -96,11 +96,12 @@ CONNECTION_PURPOSE = "notes.add"
 CONNECTION_PREFIX = "nnx_"
 
 
-def _connection(token: str) -> Caller:
+def _connection(token: str, purpose: str = CONNECTION_PURPOSE) -> Caller:
     """A token of a connection with another nex app (module verbinden): its purpose ``notes.add`` opens the one route
-    that adds a note (``POST /api/v1/notes``, ``wall(adds=True)``) into the folders given, nothing else of
-    ``/api/v1`` (the consent page names "Notizen anlegen" only). Its own switch "Verbindungen mit anderen nex-Apps"
-    counts, not the one of the API; a refusal answers in the module's words."""
+    that adds a note (``POST /api/v1/notes``, ``wall(adds=True)``) into the folders given, ``notes.read`` (verbinden
+    0.4.0) the notes another app shows as cards (``routers/api_v1_cards.py``), nothing else of ``/api/v1`` (the
+    consent page names only these). Its own switch "Verbindungen mit anderen nex-Apps" counts, not the one of the API;
+    a refusal answers in the module's words."""
     from datetime import UTC
 
     from ..services.verbinden_store import CONFIG, VerbindenStore
@@ -109,7 +110,7 @@ def _connection(token: str) -> Caller:
     with SessionLocal() as db:
         try:
             found = nexverbinden.authenticate(VerbindenStore(db), CONFIG, token, datetime.now(UTC))
-            nexverbinden.require(found, CONNECTION_PURPOSE)
+            nexverbinden.require(found, purpose)
         except nexverbinden.Refused as refusal:
             raise HTTPException(status_code=refusal.status, detail=refusal.as_dict()) from None
         account = db.get(AccountRow, int(found.account_id))

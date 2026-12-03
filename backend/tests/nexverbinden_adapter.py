@@ -161,11 +161,24 @@ class Adapter(StandardAdapter):
             settings_service.save(db, {"two_factor_required": required})
         self._session.expire_all()
 
-    def probe(self, purpose: str) -> tuple[str, str, Any] | None:
+    def probe(self, purpose: str) -> str | tuple[str, str, Any] | None:
+        if purpose == "notes.read":
+            # verbinden 0.4.0 (V66): notes for a board in nexcanvas, the ones changed last.
+            return "/api/v1/note-cards"
         # A connection with "notes.add" opens the one route that adds a note, into the folders given.
         return ("POST", "/api/v1/notes", {"title": "From the partner"})
 
+    def notes(self, answer: Any) -> list[dict[str, Any]]:
+        return list(answer["notes"])
+
     def areas_seen(self, purpose: str, answer: Any) -> set[str]:
+        if purpose == "notes.read":
+            # A note for a board names its folder by name only: the folder of each, as nexnotes keeps it.
+            from app.db import SessionLocal
+            from app.models import Note
+
+            with SessionLocal() as db:
+                return {str(db.get(Note, note["id"]).folder_id) for note in answer["notes"]}
         return {str(note["folder"]["id"]) for note in answer["notes"] if note.get("folder")}
 
     def everything(self) -> str:

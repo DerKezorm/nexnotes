@@ -879,10 +879,10 @@ describe('NOTES-3 AC-1 the placeholder', () => {
 
 describe('NOTES-3 EC-11 a short toolbar', () => {
   it('NOTES-3 EC-11 the groups break into a second row only between groups; two rows that do not fit leave the rest to "More"', () => {
-    // The contact (NOTES-30) stands beside the link only where the note offers it; the rows below are those of a note
-    // without it.
-    const widths = TOOL_GROUPS.map((group) => group.filter((key) => key !== 'contact')).map(groupWidth)
-    expect(TOOL_GROUPS.flat()).toEqual(['style', 'bold', 'italic', 'underline', 'strike', 'highlight', 'bullet', 'ordered', 'task', 'table', 'link', 'contact', 'quote', 'code', 'indent', 'outdent', 'divider', 'undo', 'redo', 'width', 'outline'])
+    // The contact (NOTES-30) and the board (nexcanvas) stand beside the link only where the note offers them; the rows
+    // below are those of a note without them.
+    const widths = TOOL_GROUPS.map((group) => group.filter((key) => key !== 'contact' && key !== 'board')).map(groupWidth)
+    expect(TOOL_GROUPS.flat()).toEqual(['style', 'bold', 'italic', 'underline', 'strike', 'highlight', 'bullet', 'ordered', 'task', 'table', 'link', 'contact', 'board', 'quote', 'code', 'indent', 'outdent', 'divider', 'undo', 'redo', 'width', 'outline'])
     expect(toolRows(widths, 1400)).toEqual({ rows: [[0, 1, 2, 3, 4, 5, 6, 7]], rest: [], extra: 0 })
     expect(toolRows(widths, 0)).toEqual({ rows: [[0, 1, 2, 3, 4, 5, 6, 7]], rest: [], extra: 0 })
     expect(toolRows(widths, 520)).toEqual({ rows: [[0, 1, 2], [3, 4, 5, 6, 7]], rest: [], extra: 0 })

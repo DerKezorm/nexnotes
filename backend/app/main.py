@@ -32,6 +32,7 @@ from .middleware import (
 from .routers import (
     about,
     api_v1,
+    api_v1_cards,
     api_v1_write,
     auth,
     connections,
@@ -58,6 +59,7 @@ from .routers import app_pairing as app_pairing_router
 from .routers import attachments as attachments_router
 from .routers import avatars as avatars_router
 from .routers import backups as backups_router
+from .routers import canvas_boards as canvas_boards_router
 from .routers import contacts as contacts_router
 from .routers import guide as guide_router
 from .routers import immich as immich_router
@@ -127,7 +129,7 @@ FEATURE_ROUTERS: list = [folders, notes_router, vault_router, tags_router, searc
                          mcp_router, smart_folders_router, nextasks_router, tokens_router, guide_router,
                          app_pairing_router, app1_router, app1_member_router, app1_smart_router, app1_trash_router,
                          app1_files_router, app1_share_router, app1_import_router, app_links_router,
-                         verbinden_router, nexlore_router, contacts_router]
+                         verbinden_router, nexlore_router, contacts_router, canvas_boards_router]
 
 
 def _read_log_mode() -> tuple[str, datetime | None]:
@@ -350,6 +352,8 @@ app.include_router(immich_router.module_router("/api/immich", setup=True))
 app.include_router(immich_router.module_router("/api/app/1/immich", setup=False))
 app.include_router(api_v1.router)
 app.include_router(api_v1_write.router)
+# Notes for another nex app, only for a connection's token with notes.read (module verbinden 0.4.0).
+app.include_router(api_v1_cards.router)
 app.include_router(api_v1.docs_router)
 
 # The shared sign-in module learns who it runs in before the first request (vendor/nexoidc).

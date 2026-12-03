@@ -54,8 +54,8 @@ describe('shipped languages', () => {
 
   it('never speak of boards, spaces or another app', () => {
     // nexnotes has no areas of its own; nextasks' areas ("Bereiche und Listen" in its card) and nexlore's spaces (a note
-    // into nexlore, module verbinden) are their word.
-    const foreign = [...german, ...english].filter(([key, text]) => /\bboards?\b|Whiteboard|nexcanvas/i.test(text) || (/\bBereich/i.test(text) && !key.startsWith('nextasks.') && !key.startsWith('nexlore.')))
+    // into nexlore, module verbinden) are their word, and so are nexcanvas' boards and spaces ("Einfügen › Board", verbinden 0.4.0).
+    const foreign = [...german, ...english].filter(([key, text]) => (/\bboards?\b|Whiteboard|nexcanvas/i.test(text) && !key.startsWith('boards.')) || (/\bBereich/i.test(text) && !key.startsWith('nextasks.') && !key.startsWith('nexlore.') && !key.startsWith('boards.')))
     expect(foreign.map(([key, text]) => `${key}: ${text}`)).toEqual([])
   })
 })
