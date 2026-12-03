@@ -1,4 +1,27 @@
 {
+  "1.7.0": {
+    "lead": "nexnotes und nexcanvas arbeiten jetzt zusammen: Boards kommen mit ihrem Bild in deine Notizen, und deine Notizen lassen sich als Karten auf Boards legen. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Boards aus nexcanvas",
+        "where": "Notiz › Board",
+        "body": "Neben „Kontakt“ in der Leiste einer Notiz steht jetzt „Board“. Du suchst ein Board in deinem nexcanvas, siehst vorab sein Bild und fügst es mit „Einfügen“ ein: als Karte mit Bild, Namen und Bereich. Ein Klick darauf oder „In nexcanvas öffnen“ führt zum Board. Das Bild ist ein Abzug im Aussehen deiner Seite, hell oder dunkel; „Auffrischen“ holt den neuen Stand, von selbst ändert sich nichts. Gibt es das Board nicht mehr oder ist nexcanvas nicht erreichbar, sagt die Karte das und behält das letzte Bild. Alle, die die Notiz sehen, sehen auch das Bild; das Board selbst öffnet nur, wer es in nexcanvas sehen darf.",
+        "link": {
+          "label": "nexcanvas auf GitHub",
+          "href": "https://github.com/DerKezorm/nexcanvas"
+        }
+      },
+      {
+        "title": "Notizen auf Boards",
+        "where": "Mein Konto › Verbindungen › nexcanvas",
+        "body": "Umgekehrt legt nexcanvas deine Notizen als Karten auf ein Board, mit Titel, Text und Checkliste. Bearbeitet wird eine Notiz weiter nur in nexnotes, auf dem Board wird sie nie verändert. nexcanvas darf nur die Notizen der Ordner lesen, die du beim Verbinden auswählst; gesperrte Notizen, Anhänge und Freigaben sieht es nie. Verbunden wird einmal unter Einstellungen › Mein Konto › Verbindungen mit „Mit nexcanvas verbinden“."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Die iPhone-App zeigt ein Board in einer Notiz als Link-Karte mit Bild, die das Board öffnet; einfügen und auffrischen geht im Browser."
+    ]
+  },
   "1.6.0": {
     "lead": "Zwölf Symbole mehr zur Auswahl, dieselben wie in allen nex-Apps. Deine Notizen bleiben, wie sie sind.",
     "sections": [

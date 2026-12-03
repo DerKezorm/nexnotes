@@ -3,6 +3,29 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.7.0 – 2026-12-03
+
+nexnotes and [nexcanvas](https://github.com/DerKezorm/nexcanvas) read each other (shared module verbinden 0.4.0): boards in notes, notes on boards.
+Content flows one way per thing and nothing syncs by itself, so there are no conflicts, duplicates or loops.
+
+### Boards in notes
+
+- **Board** beside **Contact** in the toolbar of a note one may write: the boards nexcanvas lets the connection read
+  (`boards.read`, the ones changed last or by words), a picture of the one chosen, **Insert** puts it at the cursor as
+  a link card of format 1 (`<nexcanvas>/b/<id>#nexnotes-board=<ms>`, the board's name, its space, site `nexcanvas`).
+- The picture is a snapshot in the page's look (light or dark): nexcanvas sends an SVG, the browser draws it, the
+  server keeps only pixels drawn anew as an attachment of the note. **Refresh** takes a new one over the connection
+  of the one who clicks (with the right to write the note); a board that is gone, nexcanvas out of reach or a board of
+  another nexcanvas are said on the card, which keeps the last picture.
+- Older readers (the published iPhone app, the guests of a link, the PDF) show it as a link card with its picture.
+
+### Notes on boards
+
+- nexnotes grants `notes.read` under `/api/v1/note-cards` (by words, by repeated `id`, the ones changed last) and
+  `/api/v1/note-cards/{id}`: only id, title, plain text, checklist, folder (name, symbol, color), when changed and the
+  path that opens it, only in the folders given, never locked notes, attachments, shares or members. The connection's
+  token opens nothing else; an API key none of these. A board in such a note is the line `Board: <title>`.
+
 ## 1.6.0 – 2026-12-02
 
 Twelve more symbols from the shared kit ui 1.7.0. Your notes are not touched.

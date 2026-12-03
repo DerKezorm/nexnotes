@@ -74,7 +74,8 @@ view at a time and installs from the browser as an app.*
   [Typst](https://typst.app); a folder or everything as a ZIP of Markdown files in their folders.
 - **Connections**: the other nex apps connect in one click (see [Connecting nex apps](#connecting-nex-apps)): send
   a line or a whole checklist to [nextasks](https://github.com/DerKezorm/nextasks) as tasks, put a note into nexlore,
-  let nextime make a note to an event, insert contacts from [nexfolk](https://github.com/DerKezorm/nexfolk). A [nexdeck](https://github.com/DerKezorm/nexdeck) card with pinned notes or a
+  let nextime make a note to an event, insert contacts from [nexfolk](https://github.com/DerKezorm/nexfolk), insert boards
+  from [nexcanvas](https://github.com/DerKezorm/nexcanvas) and lay notes on its boards. A [nexdeck](https://github.com/DerKezorm/nexdeck) card with pinned notes or a
   checklist to tick off; an **MCP** endpoint for AI tools that read, write and style notes and folders,
   with a key or by OAuth with the member's consent, and rights per tool.
 - **An API** for programs and scripts under `/api/v1`, with its own description at `/api/v1/docs`, see
@@ -95,7 +96,7 @@ An iPhone and iPad app for nexnotes is coming to the App Store.
 
 ## Connecting nex apps
 
-nexnotes works with four other nex apps. Each person connects their own account under
+nexnotes works with five other nex apps. Each person connects their own account under
 **Settings › My account › Connections**, card **Other nex apps**: **Connect with …** opens the other app, you agree
 once, and you are back, connected. No key to copy. The page where you agree says what each app may do; each may do
 only that. The card shows since when you are connected and when it was last used, and **Disconnect** ends it on both
@@ -107,6 +108,7 @@ sides.
 | nexlore | **To nexlore** in a note's menu puts the note into a space of nexlore you pick, with its title and text. Notes in the vault are never sent. |
 | nextime | **Note in nexnotes** in an event's panel in nextime makes a note in your inbox with the event's title, time, place and notes. nextime may only add notes. |
 | nexfolk | **Contact** beside **Link** in the toolbar of a note (Ctrl/⌘+Alt+P) puts a contact from [nexfolk](https://github.com/DerKezorm/nexfolk) at the cursor, as its name (hover for picture, company, phone and mail) or as a card with its picture. The details always come current from nexfolk; everybody who sees the note sees them, guests of a link too. nexnotes may only read the business cards (name, company, phone, mail, picture) of the address books you choose. |
+| nexcanvas | **Board** beside **Contact** in the toolbar of a note puts a board from [nexcanvas](https://github.com/DerKezorm/nexcanvas) at the cursor as a card with its picture, its name and its space; **Open in nexcanvas** opens the board, **Refresh** takes a new picture (never by itself). The other way round, nexcanvas lays notes on a board as cards that show title, text and checklist and are edited in nexnotes only. Each may only read: nexcanvas the notes of the folders you choose, nexnotes the boards of the spaces you choose. |
 
 The operator enters the address of each app once under **Settings › Server › Connections › Other nex apps**; after that
 every account only clicks. Apps in the local network (LAN, VPN) need **Connections into the local network** there as

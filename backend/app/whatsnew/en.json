@@ -1,4 +1,27 @@
 {
+  "1.7.0": {
+    "lead": "nexnotes and nexcanvas now work together: boards come into your notes with their picture, and your notes can be laid on boards as cards. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "Boards from nexcanvas",
+        "where": "Note › Board",
+        "body": "Beside “Contact” in the toolbar of a note there is now “Board”. Search for a board in your nexcanvas, see its picture first and put it in with “Insert”: as a card with its picture, name and space. A click on it or “Open in nexcanvas” leads to the board. The picture is a snapshot in your page’s look, light or dark; “Refresh” takes the current state, nothing changes by itself. When the board is gone or nexcanvas cannot be reached, the card says so and keeps the last picture. Everybody who sees the note sees the picture too; the board itself opens only for those who may see it in nexcanvas.",
+        "link": {
+          "label": "nexcanvas on GitHub",
+          "href": "https://github.com/DerKezorm/nexcanvas"
+        }
+      },
+      {
+        "title": "Notes on boards",
+        "where": "My account › Connections › nexcanvas",
+        "body": "The other way round, nexcanvas lays your notes on a board as cards with title, text and checklist. A note is still edited in nexnotes only; on the board it is never changed. nexcanvas may only read the notes of the folders you choose when connecting; it never sees locked notes, attachments or shares. Connect once under Settings › My account › Connections with “Connect with nexcanvas”."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "The iPhone app shows a board in a note as a link card with its picture that opens the board; inserting and refreshing work in the browser."
+    ]
+  },
   "1.6.0": {
     "lead": "Twelve more symbols to choose from, the same as in every nex app. Your notes stay as they are.",
     "sections": [
