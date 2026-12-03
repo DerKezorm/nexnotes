@@ -216,6 +216,26 @@ describe('Einfügen › Board (nexcanvas, verbinden 0.4.0)', () => {
     expect(cards).toEqual([{ type: 'linkPreview', attrs: { href: HREF, title: 'Raumplan', site: 'nexcanvas', description: 'Schule', image: 'B0ardP1cture_000000001' } }])
   })
 
+  it('the picture comes in the look the page shows now, for putting in and for "Auffrischen"', async () => {
+    const looks = () => calls.filter((call) => call.path === '/api/canvas/boards/brd_raumplan/picture').map((call) => call.query.get('look'))
+    try {
+      document.documentElement.setAttribute('data-theme', 'light')
+      const editor = makeEditor()
+      await render(<Tools editor={editor} head={head()} sealed={false} />)
+      await click($('tool-board'))
+      await search('raum')
+      await click(document.querySelector<HTMLElement>('[data-testid="board-result"]'))
+      expect(looks()).toEqual(['light'])
+      // The page without the mark is dark.
+      document.documentElement.removeAttribute('data-theme')
+      await render(<BoardCardBlock noteId="n1" attrs={{ href: HREF, title: 'Raumplan', description: 'Schule', image: null }} editable onRemove={() => {}} onRefreshed={() => {}} />)
+      await click($('board-card-refresh'))
+      expect(looks()).toEqual(['light', 'dark'])
+    } finally {
+      document.documentElement.removeAttribute('data-theme')
+    }
+  })
+
   it('without nexcanvas the dialog says so and leads to the card under Connections', async () => {
     connected = false
     const editor = makeEditor()

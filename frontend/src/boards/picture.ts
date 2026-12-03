@@ -39,8 +39,13 @@ export const drawing = {
   },
 }
 
-/** The board's picture as PNG pixels (base64), or null when there is none to have. */
+/** The look the page shows now (`lib/theme.ts` marks light on the root, dark is the page without the mark). */
+export function pageLook(): 'dark' | 'light' {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+}
+
+/** The board's picture as PNG pixels (base64) in the page's look at this moment, or null when there is none to have. */
 export async function boardPicture(board: string): Promise<string | null> {
-  const { svg } = await boardsApi.picture(board)
+  const { svg } = await boardsApi.picture(board, pageLook())
   return drawing.toPng(svg)
 }

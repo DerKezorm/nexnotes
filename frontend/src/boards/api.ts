@@ -35,7 +35,8 @@ export type BoardCardAttrs = { href: string; title: string | null; site: string;
 export const boardsApi = {
   status: () => api<{ connected: boolean }>('/api/canvas/status'),
   search: (q: string) => api<{ boards: FoundBoard[]; more: boolean }>('/api/canvas/boards', { query: { q } }),
-  picture: (board: string) => api<{ svg: string }>(`/api/canvas/boards/${encodeURIComponent(board)}/picture`),
+  /** The board's picture as an SVG in the page's look (`dark` or `light`). */
+  picture: (board: string, look: 'dark' | 'light') => api<{ svg: string }>(`/api/canvas/boards/${encodeURIComponent(board)}/picture`, { query: { look } }),
   /** A board into the note (or, with `href`, a new picture of the card with that address: "Auffrischen"). */
   put: (noteId: string, board: string, picture: string | null, href?: string) =>
     api<BoardCardAttrs>(`/api/notes/${encodeURIComponent(noteId)}/boards`, { method: 'POST', body: { board, picture, href: href ?? null } }),

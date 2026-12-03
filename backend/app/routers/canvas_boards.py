@@ -34,9 +34,11 @@ def search(account: Account, db: DbSession, q: Annotated[str, Query(max_length=2
 
 
 @router.get("/api/canvas/boards/{board_id}/picture", summary="A board's picture from nexcanvas to draw")
-def picture(board_id: BoardId, account: Account, db: DbSession) -> dict[str, Any]:
+def picture(board_id: BoardId, account: Account, db: DbSession,
+            look: Annotated[str, Query(max_length=10)] = "light") -> dict[str, Any]:
+    """``look``: the page's look (``dark`` or ``light``); anything else is drawn light."""
     try:
-        return canvas_boards.picture(db, account, board_id)
+        return canvas_boards.picture(db, account, board_id, look)
     except BoardsError as exc:
         raise exc.http() from None
 

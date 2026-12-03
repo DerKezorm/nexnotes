@@ -11,10 +11,11 @@ answers proposed to F1 to F5:
   another nexcanvas than the one connected is refused (``board_elsewhere``).
 * **N5, one level deep:** nexcanvas draws the cards on the board as their words; here the picture is only pixels.
 
-nexcanvas gives the picture as an SVG in JSON (the module reads JSON only). The browser draws it (``look`` light) and
-sends the pixels back; the server draws them anew (``linkpreview.redraw``: a WebP from the pixels alone) and keeps
-them as an attachment of the note (a ``linkimage``), so every reader of the note sees it, also the published iPhone
-app, the guests of a link and the PDF. The SVG itself is never kept or served here.
+nexcanvas gives the picture as an SVG in JSON (the module reads JSON only), in the look of the page at that moment
+(``dark`` or ``light``, decided 03.12.2026 after the first live test). The browser draws it and sends the pixels
+back; the server draws them anew (``linkpreview.redraw``: a WebP from the pixels alone) and keeps them as an
+attachment of the note (a ``linkimage``), so every reader of the note sees it, also the published iPhone app, the
+guests of a link and the PDF. The SVG itself is never kept or served here.
 """
 
 from __future__ import annotations
@@ -49,6 +50,8 @@ PICTURE_WIDTH = 800
 MAX_SVG = 2 * 1024 * 1024
 MAX_PICTURE = 4 * 1024 * 1024
 MAX_TITLE = 200
+#: The looks nexcanvas draws a picture in; the page asks for its own.
+LOOKS = ("dark", "light")
 MAX_NAME = 80
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _COLOR = re.compile(r"^#[0-9a-fA-F]{3,8}$")
@@ -189,13 +192,20 @@ def _board(db: Session, account: Account, board_id: str) -> tuple[str, dict[str,
     return base, next((board for board in found if board["id"] == board_id), None)
 
 
-def picture(db: Session, account: Account, board_id: str) -> dict[str, Any]:
-    """The board's picture as nexcanvas draws it (an SVG, light), for the browser to draw into pixels. Never kept."""
+def look_of(asked: Any) -> str:
+    """The look the picture is drawn in: the page's (``dark`` or ``light``) at the moment of putting in or
+    "Auffrischen"; anything else is ``light``."""
+    return asked if asked in LOOKS else "light"
+
+
+def picture(db: Session, account: Account, board_id: str, look: Any = "light") -> dict[str, Any]:
+    """The board's picture as nexcanvas draws it (an SVG in ``look``), for the browser to draw into pixels. Never
+    kept."""
     _base(db, account)
     if not _ID.match(board_id or ""):
         raise BoardsError("board_gone", "nexcanvas has no such board for nexnotes.", 404)
     answer = _call(account.id, f"{BOARDS_PATH}/{board_id}/picture",
-                   {"look": "light", "width": str(PICTURE_WIDTH)})
+                   {"look": look_of(look), "width": str(PICTURE_WIDTH)})
     if answer is None:
         raise BoardsError("board_gone", "nexcanvas has no such board for nexnotes.", 404)
     svg = answer.get("svg")

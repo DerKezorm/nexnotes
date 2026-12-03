@@ -60,7 +60,7 @@ export function BoardCardBlock({
     <div className="nn-attachment nn-board-card relative flex max-w-[520px] flex-col overflow-hidden rounded-[12px] border border-ink-700 bg-ink-850" data-testid="board-card">
       <button type="button" className="flex flex-col text-left" onClick={() => openLink(boardPage(attrs.href))} aria-label={t('boards.open')}>
         {attrs.image && !broken ? (
-          <img src={thumbUrl(attrs.image)} alt={t('boards.pictureOf', { title: attrs.title ?? '' })} className="block max-h-[260px] w-full bg-white object-contain" loading="lazy" onError={() => setBroken(true)} data-testid="board-card-picture" />
+          <img src={thumbUrl(attrs.image)} alt={t('boards.pictureOf', { title: attrs.title ?? '' })} className="block max-h-[260px] w-full bg-ink-800 object-contain" loading="lazy" onError={() => setBroken(true)} data-testid="board-card-picture" />
         ) : (
           <span className="flex h-24 items-center justify-center bg-ink-800 text-mist-500">
             <LayoutDashboard className="h-7 w-7" aria-hidden />

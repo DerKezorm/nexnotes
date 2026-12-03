@@ -291,6 +291,19 @@ def test_verbinden_the_picture_comes_as_svg_for_the_browser_and_only_an_svg(clie
     assert gone.status_code == 404 and gone.json()["detail"]["code"] == "board_gone"
 
 
+def test_verbinden_the_picture_comes_in_the_look_the_page_asks_for_and_light_for_anything_else(client, linked):
+    # Decided 03.12.2026 after the first live test: the picture follows the page's look at that moment.
+    looks = []
+    for asked in ("dark", "light", "sepia", "DARK", ""):
+        answer = client.get(f"/api/canvas/boards/{BOARD}/picture", params={"look": asked})
+        assert answer.status_code == 200, answer.text
+        looks.append(parse_qs(urlsplit(str(linked.requests[-1].url)).query)["look"])
+    assert looks == [["dark"], ["light"], ["light"], ["light"], ["light"]]
+    # Without one: light, as before.
+    client.get(f"/api/canvas/boards/{BOARD}/picture")
+    assert parse_qs(urlsplit(str(linked.requests[-1].url)).query)["look"] == ["light"]
+
+
 def test_verbinden_a_board_goes_in_as_a_link_card_with_its_picture_as_pixels(client, operator, linked):
     note = new_note(client, title="Unterricht")
     made = put(client, note["id"], _png())
