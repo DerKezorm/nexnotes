@@ -32,7 +32,7 @@ import { arrive } from './noteArrival'
 import { joinMoves, keepOwnNoteAddresses, noteLinksIn, noteLinksKey, ownNoteAddress } from './notelinks'
 import { presenceUser } from './presence'
 import { NoteProvider } from './provider'
-import { noteHref } from './schema.mjs'
+import { noteHref, noteLink } from './schema.mjs'
 
 const t = (key: string, values?: Record<string, unknown>) => i18n.t(key, values)
 const made: Editor[] = []
@@ -266,6 +266,14 @@ describe('NOTES-33 Verweise auf Notizen', () => {
   it('NOTES-33 AC-6 renames join, and one back where it began is none', () => {
     expect(joinMoves([{ from: 'a', to: 'b', old_text: 'A', new_text: 'B' }], [{ from: 'b', to: 'c', old_text: 'B', new_text: 'C' }])).toEqual([{ from: 'a', to: 'c', old_text: 'A', new_text: 'C' }])
     expect(joinMoves([{ from: 'a', to: 'b', old_text: 'A', new_text: 'B' }], [{ from: 'b', to: 'a', old_text: 'B', new_text: 'A' }])).toEqual([])
+  })
+
+  it('NOTES-33 EC-2 a note made in the iPhone app (22 characters of base64url as its id) is linked like any other', () => {
+    const APP = 'Qm9Wb21pUGhvbmVfMDAwMD'
+    expect(noteLink(`https://x.example/notes/${APP}#nexnotes-note=plan`)).toEqual({ note: APP, anchor: 'plan' })
+    expect(noteLink(`https://x.example/notes/${'a'.repeat(33)}#nexnotes-note`)).toBeNull()
+    expect(noteLink(`https://x.example/notes/abc.defghijklmnopq#nexnotes-note`)).toBeNull()
+    expect(ownNoteAddress(`${ORIGIN}/notes/${APP}`)).toBe(`${ORIGIN}/notes/${APP}#nexnotes-note`)
   })
 
   it('NOTES-33 EC-7 the address of a note of this server becomes a link to it, others stay', () => {

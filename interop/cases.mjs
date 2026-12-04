@@ -143,6 +143,9 @@ export const CASES = {
       t('Einkaufsliste', { type: 'link', attrs: { href: 'https://notes.example.com/notes/0b8e3c3e-6f39-4c41-9a8e-1f2b3c4d5e6f#nexnotes-note' } }),
       t(' und '),
       t('Plan › Ablauf', { type: 'link', attrs: { href: 'http://10.0.0.5:8570/notes/7d1f2a90-3b4c-4d5e-8f60-718293a4b5c6#nexnotes-note=ablauf' } }),
+      t(' und '),
+      // A note made in the iPhone app: its id is 22 characters of base64url, on the server too.
+      t('Vom iPhone', { type: 'link', attrs: { href: 'https://notes.example.com/notes/Qm9Wb21pUGhvbmVfMDAwMD#nexnotes-note' } }),
     ),
   ),
   // Sketches and recordings (NOTES-18): blocks without content that name their attachments.

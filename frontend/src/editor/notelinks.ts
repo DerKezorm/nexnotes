@@ -20,7 +20,7 @@ import { noteOf } from '../notes/workspace'
 import { noteLinksApi, placeOf, type AnchorMove, type FoundNote, type Heading } from '../notelinks/api'
 import { onTargets, openNote, targetOf, wantTargets } from '../notelinks/store'
 import { jumpTo, jumpsKey, renamed, setGoAway, showNotice } from './jumps'
-import { headingAnchors, noteHref, noteLink } from './schema.mjs'
+import { headingAnchors, NOTE_ID_PATTERN, noteHref, noteLink } from './schema.mjs'
 
 type T = (key: string, values?: Record<string, unknown>) => string
 
@@ -31,7 +31,7 @@ export const MAX_NOTE_SUGGESTIONS = 8
 const FIND_WAIT_MS = 120
 /** Heading renames gathered before the server hears of them. */
 const MOVES_WAIT_MS = 800
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const NOTE_ID = new RegExp(`^(?:${NOTE_ID_PATTERN})$`)
 
 // "Zurück" from a note reached by a link goes back to the note the link stood in (AC-3).
 setGoAway((away) => openNote(away.note, { pos: away.pos }))
@@ -70,7 +70,7 @@ export function ownNoteAddress(href: unknown): string | null {
   }
   if (url.origin !== origin()) return null
   const note = noteOf(url.pathname, url.search)
-  return note && UUID.test(note) ? noteHref(url.origin, note) : null
+  return note && NOTE_ID.test(note) ? noteHref(url.origin, note) : null
 }
 
 /** EC-7 in pasted HTML. */

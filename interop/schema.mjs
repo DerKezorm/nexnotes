@@ -41,8 +41,12 @@ export function jumpAnchor(href) {
 /** A link to another note (NOTES-33): the address of the note in the web with the mark `#nexnotes-note`, and the
  * anchor of a heading in it after `=`. Known by the mark and the note's id, never by the server's address. */
 export const NOTE_MARK = 'nexnotes-note'
+/** The id of a note: a UUID as the server and the browser make it, or 16 to 32 characters of base64url as the iPhone
+ * app makes it (its notes keep that id on the server too). */
+export const NOTE_ID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Za-z0-9_-]{16,32}'
+const NOTE_ID = NOTE_ID_PATTERN
 const NOTE_LINK = new RegExp(
-  `^https?://[^/\\s]+/notes/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})#${NOTE_MARK}(?:=([^\\s#]{1,${MAX_ANCHOR}}))?$`,
+  `^https?://[^/\\s]+/notes/(${NOTE_ID})#${NOTE_MARK}(?:=([^\\s#]{1,${MAX_ANCHOR}}))?$`,
   'u',
 )
 

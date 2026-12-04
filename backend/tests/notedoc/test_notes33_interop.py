@@ -2,7 +2,8 @@
 
 A link to a note is the mark ``link`` with the note's address in the web and the mark ``#nexnotes-note``
 (``notedoc/notelinks.py``), nothing the format did not know before. The fixture ``notelink`` (``interop/cases.mjs``)
-holds two, at two different servers' addresses; the server reads them as links to notes, keeps them through its
+holds three, at two different servers' addresses, one to a note made in the iPhone app (22 characters of
+base64url as its id); the server reads them as links to notes, keeps them through its
 cleaning and its Markdown, and the published iPhone app (its own bundle of the format, ``nexnotes-ios``) opens the
 note editable and keeps both through an edit (``interop/check-ios.mjs notelink``; skipped where the app's repository
 or Node is not next to this one).
@@ -22,7 +23,8 @@ from app.notedoc.notelinks import note_link
 from .test_notes30_interop import BUNDLE, FIXTURES, INTEROP, _ready
 from .test_notes32_interop import _links
 
-EXPECTED = [("0b8e3c3e-6f39-4c41-9a8e-1f2b3c4d5e6f", None), ("7d1f2a90-3b4c-4d5e-8f60-718293a4b5c6", "ablauf")]
+EXPECTED = [("0b8e3c3e-6f39-4c41-9a8e-1f2b3c4d5e6f", None), ("7d1f2a90-3b4c-4d5e-8f60-718293a4b5c6", "ablauf"),
+            ("Qm9Wb21pUGhvbmVfMDAwMD", None)]
 
 
 def test_notes33_ec1_the_server_reads_and_keeps_the_links_to_notes_the_browser_wrote():
@@ -43,4 +45,4 @@ def test_notes33_ec1_the_published_iphone_app_edits_the_note_and_keeps_its_links
     done = subprocess.run([node, "check-ios.mjs", str(BUNDLE), str(FIXTURES / "notelink.bin"), "notelink"], cwd=INTEROP,
                           capture_output=True, text=True, timeout=120, check=False)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert json.loads(done.stdout.strip().splitlines()[-1]) == {"readOnly": False, "unknown": [], "notelinks": 2}
+    assert json.loads(done.stdout.strip().splitlines()[-1]) == {"readOnly": False, "unknown": [], "notelinks": 3}

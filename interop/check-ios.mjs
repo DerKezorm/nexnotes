@@ -73,7 +73,8 @@ assert.deepEqual(read.unknown, [])
 const links = kind === 'jump' ? jumpLinks : kind === 'notelink' ? noteLinks : contactLinks
 const word = { jump: 'jumps', notelink: 'notelinks' }[kind] ?? 'contacts'
 const before = links(read.doc)
-assert.equal(before.length, 2, `the app sees both ${word}`)
+// The case of links to notes holds three (one to a note made in the iPhone app), the others two.
+assert.equal(before.length, kind === 'notelink' ? 3 : 2, `the app sees every one of the ${word}`)
 
 // The app changes the word before the name and adds a paragraph, as a member typing on the phone.
 const doc = plain(read.doc)

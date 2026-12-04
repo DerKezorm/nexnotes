@@ -21,10 +21,13 @@ from typing import Any
 
 from . import schema as s
 
+#: The id of a note: a UUID as the server and the browser make it, or 16 to 32 characters of base64url as the iPhone
+#: app makes it (its notes keep that id on the server too).
+NOTE_ID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Za-z0-9_-]{16,32}"
 #: The marker in the fragment that makes an address a note link.
 MARKER = "nexnotes-note"
 _NOTE_LINK = re.compile(
-    r"^(https?://[^/\s]+)/notes/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
+    r"^(https?://[^/\s]+)/notes/(" + NOTE_ID + r")"
     r"#" + MARKER + r"(?:=([^\s#]{1,200}))?$")
 #: What stands between a note's title and a heading's text in the text of a link to that heading.
 SEPARATOR = " › "

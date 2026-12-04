@@ -12,5 +12,6 @@ export declare function headingAnchor(text: string): string
 export declare function countAnchors(texts: string[]): Array<string | null>
 export declare function headingAnchors(doc: import('@tiptap/pm/model').Node): Array<{ pos: number; node: import('@tiptap/pm/model').Node; anchor: string }>
 export declare const NOTE_MARK: string
+export declare const NOTE_ID_PATTERN: string
 export declare function noteLink(href: unknown): { note: string; anchor: string | null } | null
 export declare function noteHref(origin: string, note: string, anchor?: string | null): string

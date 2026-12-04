@@ -317,6 +317,29 @@ def test_notes33_ec6_at_most_fifty_backlinks_and_how_many_more(client, operator)
     assert len(found["notes"]) == 50 and found["more"] == 3
 
 
+APP_ID = "Qm9Wb21pUGhvbmVfMDAwMD"
+
+
+def test_notes33_ec2_a_note_made_in_the_iphone_app_is_linked_found_and_followed(client, operator):
+    """The iPhone app makes its notes with 22 characters of base64url as their id, kept on the server too: a link to
+    such a note counts, is listed under the links to it and follows its new title like any other."""
+    assert note_link(link(APP_ID, "plan")) == (APP_ID, "plan")
+    assert note_link(link("a" * 16)) == ("a" * 16, None) and note_link(link("a" * 33)) is None
+    assert note_link(link("abc def ghij klmnop")) is None
+    with SessionLocal() as db:
+        account = db.get(type(operator), operator.id)
+        notes.create_from_device(db, account, note_id=APP_ID, folder_id=None, paper=None, icon=None)
+        db.commit()
+    rename(client, APP_ID, "Vom iPhone")
+    source = new_note(client, title="Quelle", markdown=f"{md('Vom iPhone', APP_ID)} {md('Vom iPhone › Plan', APP_ID, 'plan')}")
+    assert rows_of(source["id"]) == {(APP_ID, "", 1), (APP_ID, "plan", 1)}
+    found = client.get(f"/api/notes/{APP_ID}/backlinks").json()
+    assert [note["id"] for note in found["notes"]] == [source["id"]]
+    assert client.get("/api/note-links/targets", params={"ids": APP_ID}).json()["targets"][APP_ID]["state"] == "ok"
+    rename(client, APP_ID, "Vom Telefon")
+    assert link_runs(source["id"]) == [("Vom Telefon", link(APP_ID)), ("Vom Telefon › Plan", link(APP_ID, "plan"))]
+
+
 # --- AC-6: link texts follow -------------------------------------------------------------------------------------
 
 

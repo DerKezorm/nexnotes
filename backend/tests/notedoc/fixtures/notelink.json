@@ -45,6 +45,26 @@
               }
             ],
             "text": "Plan › Ablauf"
+          },
+          {
+            "type": "text",
+            "text": " und "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://notes.example.com/notes/Qm9Wb21pUGhvbmVfMDAwMD#nexnotes-note",
+                  "target": "_blank",
+                  "rel": "noopener noreferrer nofollow",
+                  "class": null,
+                  "title": null
+                }
+              }
+            ],
+            "text": "Vom iPhone"
           }
         ]
       }
