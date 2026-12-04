@@ -121,13 +121,24 @@ def replace_markdown(doc: Doc, markdown: str) -> dict[str, int]:
             if operation == "equal":
                 counts["kept"] += old_to - old_from
                 continue
-            at = old[old_from][0] if old_from < len(old) else len(body.children)
+            new = new_blocks[new_from:new_to]
+            if old_from == old_to == 0 and old and new_to < len(new_blocks):
+                # Before the first block. A block put at the very start of the text is placed by the client number
+                # of the document, often at the end (as in ``history.replace_content``): the first block is written
+                # again behind the new ones and the old one goes.
+                new, old_to = [*new, new_blocks[new_to]], 1
+                counts["kept"] -= 1
+            # The new blocks go right behind the ones they replace (never at the very start), then the old ones go.
+            if old_to > old_from:
+                at = old[old_to - 1][0] + 1
+            else:
+                at = old[old_from][0] if old_from < len(old) else len(body.children)
+            if new:
+                write_blocks(body, at, new)
+                counts["added"] += len(new)
             for gone in range(old_to - 1, old_from - 1, -1):
                 del body.children[old[gone][0]]
                 counts["removed"] += 1
-            if new_to > new_from:
-                write_blocks(body, at, new_blocks[new_from:new_to])
-                counts["added"] += new_to - new_from
     return counts
 
 

@@ -176,3 +176,32 @@ def test_notes25_ac17_a_locked_or_trashed_note_is_not_replaced(client, operator)
     assert client.delete(f"/api/notes/{other['id']}").status_code == 204
     trashed = call(token, "PUT", f"/api/v1/notes/{other['id']}/content", json={"markdown": "y", "base": etag})
     assert trashed.status_code == 410 and code(trashed) == "note_trashed"
+
+
+@pytest.mark.parametrize(("made_by", "replaced_by"), [(900, 5), (5, 900)])
+@pytest.mark.parametrize(("before", "after"), [
+    # Everything before the last block changes (the MCP tool replace_note, 04.12.2026: the first paragraph ended last).
+    ("Stand alt.\n\n- [ ] eins\n\n## Kopf\n\n- [ ] zwei\n\nDanach weg.",
+     "Stand neu.\n\n- [x] eins neu\n\n## Kopf neu\n\n- [ ] zwei neu\n\nDanach weg."),
+    # New blocks before the first one, which stays.
+    ("Bleibt.\n\nAuch.", "Neu davor.\n\nNoch einer.\n\nBleibt.\n\nAuch."),
+    # The kept block moves from the start to the end.
+    ("Danach weg.\n\n- [x] eins\n\nStand.", "Stand neu.\n\n- [ ] eins\n\nDanach weg."),
+])
+def test_notes25_ac17_the_new_text_keeps_its_order_whichever_client_wrote_the_note(made_by, replaced_by, before,
+                                                                                   after):
+    """Yjs places a block written at the very start of the text by the client number of the document; replacing never
+    writes there, so the text reads as given, in the room and for everyone who loads the note anew."""
+    from app.notedoc.edit import replace_markdown
+    from app.notedoc.markdown import from_markdown, to_markdown
+
+    def lines(doc) -> list[str]:
+        return [line for line in to_markdown(doc).splitlines() if line]
+
+    state = notedoc.new_doc("T", from_markdown(before), client_id=made_by).get_update()
+    room = notedoc.load(state, client_id=replaced_by)
+    seen = room.get_state()
+    replace_markdown(room, after)
+    wanted = [line for line in after.splitlines() if line]
+    assert lines(room) == wanted
+    assert lines(notedoc.load(state, [room.get_update(seen)], client_id=7)) == wanted
