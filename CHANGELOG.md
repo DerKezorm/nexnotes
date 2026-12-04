@@ -3,6 +3,14 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.8.3 – 2026-12-04
+
+### Fixed
+
+- Replacing the whole text of a note (`PUT /api/v1/notes/{id}/content`, MCP `replace_note`) keeps the order of the
+  new text. Before, when the beginning of the note changed, new paragraphs could end up at the end of the note,
+  depending on an internal number of the document.
+
 ## 1.8.2 – 2026-12-04
 
 ### Added
