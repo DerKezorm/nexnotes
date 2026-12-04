@@ -38,9 +38,11 @@ import { ATTACHMENT_NODES, attachmentEditing, withAttachmentView } from '../atta
 import { ChangeFound } from '../notify/hooks'
 import { caretLook, presentAccounts, type PresenceUser } from './presence'
 import type { EditorConnection } from './provider'
-import { HIGHLIGHT_COLORS, LINK_PROTOCOLS, noteExtensions } from './schema.mjs'
+import { HIGHLIGHT_COLORS, LINK_PROTOCOLS, jumpAnchor, noteExtensions } from './schema.mjs'
 import { blockGaps } from './blockGaps'
 import { codeCopy } from './codeCopy'
+import { clickedJump, jumpsKey, keepKnownJumps, noteJumps, setFoldedRanges } from './jumps'
+import { clickedNoteLink, keepOwnNoteAddresses, noteLinks } from './notelinks'
 import { INSERT_TOOLS } from './noteParts'
 import { COLUMN_MIN, columnWidthPlugin } from './table'
 import { noteTags } from './tags'
@@ -78,7 +80,7 @@ export function openLink(href: string): boolean {
   return true
 }
 
-const LinkOpener = Extension.create({
+const linkOpener = (self: string) => Extension.create({
   name: 'noteLinkOpener',
   addProseMirrorPlugins() {
     return [
@@ -86,18 +88,24 @@ const LinkOpener = Extension.create({
         key: new PluginKey('noteLinkOpener'),
         props: {
           handleDOMEvents: {
-            click: (_view, event) => {
+            click: (view, event) => {
               const anchor = (event.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
               if (!anchor) return false
               // A plain click puts the caret into the link; Ctrl or ⌘ opens it. Never does the page itself follow it.
               event.preventDefault()
+              // A jump link (NOTES-32 AC-3) leads inside the note, never to a page.
+              if (clickedJump(view, anchor.getAttribute('href'), event.ctrlKey || event.metaKey) !== null) return true
+              // A link to a note (NOTES-33 AC-3) opens it in nexnotes.
+              if (clickedNoteLink(view, anchor, anchor.getAttribute('href'), event.ctrlKey || event.metaKey, false, self) !== null) return true
               if (event.ctrlKey || event.metaKey) openLink(anchor.getAttribute('href') ?? '')
               return true
             },
-            auxclick: (_view, event) => {
+            auxclick: (view, event) => {
               const anchor = (event.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
               if (!anchor || event.button !== 1) return false
               event.preventDefault()
+              if (clickedJump(view, anchor.getAttribute('href'), true) !== null) return true
+              if (clickedNoteLink(view, anchor, anchor.getAttribute('href'), true, true, self) !== null) return true
               openLink(anchor.getAttribute('href') ?? '')
               return true
             },
@@ -153,7 +161,8 @@ export function cleanPastedHtml(html: string): string {
     }
     if (name === 'a') {
       const href = element.getAttribute('href')
-      if (href !== null && !safeHref(href)) element.removeAttribute('href')
+      // A jump link (NOTES-32) stays for now; `keepKnownJumps` keeps it only when the note has its heading (EC-2).
+      if (href !== null && !safeHref(href) && jumpAnchor(href) === null) element.removeAttribute('href')
     }
   })
   return parsed.body.innerHTML
@@ -164,7 +173,7 @@ export function cleanPastedHtml(html: string): string {
 export const collapseKey = new PluginKey<DecorationSet>('noteCollapse')
 
 /** The top-level blocks a folded heading hides: everything up to the next heading of the same or a higher level. */
-export function foldedRanges(doc: PMNode): Array<{ heading: number; from: number; to: number; count: number }> {
+export function foldedRanges(doc: PMNode, opened: number[] = []): Array<{ heading: number; from: number; to: number; count: number }> {
   const ranges: Array<{ heading: number; from: number; to: number; count: number }> = []
   let open: { heading: number; level: number; from: number; to: number; count: number } | null = null
   doc.forEach((node, offset) => {
@@ -174,7 +183,8 @@ export function foldedRanges(doc: PMNode): Array<{ heading: number; from: number
         ranges.push(open)
         open = null
       }
-      if (!open && node.attrs.collapsed) {
+      // A heading opened in this view by a jump (NOTES-32 AC-4) hides nothing.
+      if (!open && node.attrs.collapsed && !opened.includes(offset)) {
         open = { heading: offset, level, from: offset + node.nodeSize, to: offset + node.nodeSize, count: 0 }
         return
       }
@@ -195,13 +205,16 @@ export function toggleFold(view: EditorView, headingPos: number): boolean {
   return true
 }
 
+setFoldedRanges(foldedRanges)
+
 function foldDecorations(state: EditorState, t: T): DecorationSet {
   const decorations: Decoration[] = []
-  const ranges = foldedRanges(state.doc)
+  const opened = jumpsKey.getState(state)?.opened ?? []
+  const ranges = foldedRanges(state.doc, opened)
   const byHeading = new Map(ranges.map((range) => [range.heading, range]))
   state.doc.forEach((node, offset) => {
     if (node.type.name !== 'heading') return
-    const collapsed = Boolean(node.attrs.collapsed)
+    const collapsed = Boolean(node.attrs.collapsed) && !opened.includes(offset)
     decorations.push(
       Decoration.widget(
         offset + 1,
@@ -255,7 +268,7 @@ function foldingPlugin(t: T): Plugin<DecorationSet> {
     key: collapseKey,
     state: {
       init: (_config, state) => foldDecorations(state, t),
-      apply: (tr, old, _before, state) => (tr.docChanged ? foldDecorations(state, t) : old),
+      apply: (tr, old, _before, state) => (tr.docChanged || tr.getMeta(jumpsKey) ? foldDecorations(state, t) : old),
     },
     props: {
       decorations: (state) => collapseKey.getState(state),
@@ -473,7 +486,11 @@ export function editorExtensions({ doc, provider, me, t, placeholder, hooks = {}
     }),
     // "Start writing …" only in a note whose text is empty: never on an empty paragraph between written ones.
     Placeholder.configure({ placeholder: ({ editor }) => (editor.isEmpty ? placeholder : ''), showOnlyCurrent: true, includeChildren: false }),
-    LinkOpener,
+    linkOpener(noteId),
+    // Jump links to the note's headings (NOTES-32); before the folding, which reads what a jump opened.
+    noteJumps(t),
+    // Links to other notes (NOTES-33).
+    noteLinks(t, noteId),
     // A line before, after and between pictures, cards and other blocks (NOTES-10 EC-12): never part of the document.
     blockGaps(),
     // "Code kopieren" on every code block (NOTES-27): a node view, no part of the document.
@@ -490,7 +507,10 @@ export function editorExtensions({ doc, provider, me, t, placeholder, hooks = {}
 
 /** The editor's props for pasting. */
 export const editorProps = {
-  transformPastedHTML: (html: string) => cleanPastedHtml(html),
+  transformPastedHTML: (html: string, view?: EditorView) => {
+    const clean = keepOwnNoteAddresses(cleanPastedHtml(html))
+    return view ? keepKnownJumps(clean, view.state.doc) : clean
+  },
 }
 
 /** Whether the note's text is empty (nothing but an empty paragraph). */

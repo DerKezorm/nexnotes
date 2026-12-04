@@ -1,0 +1,53 @@
+{
+  "title": "Case notelink",
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Siehe "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://notes.example.com/notes/0b8e3c3e-6f39-4c41-9a8e-1f2b3c4d5e6f#nexnotes-note",
+                  "target": "_blank",
+                  "rel": "noopener noreferrer nofollow",
+                  "class": null,
+                  "title": null
+                }
+              }
+            ],
+            "text": "Einkaufsliste"
+          },
+          {
+            "type": "text",
+            "text": " und "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "http://10.0.0.5:8570/notes/7d1f2a90-3b4c-4d5e-8f60-718293a4b5c6#nexnotes-note=ablauf",
+                  "target": "_blank",
+                  "rel": "noopener noreferrer nofollow",
+                  "class": null,
+                  "title": null
+                }
+              }
+            ],
+            "text": "Plan › Ablauf"
+          }
+        ]
+      }
+    ]
+  }
+}

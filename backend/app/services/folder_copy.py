@@ -39,6 +39,7 @@ from ..models_attachments import Attachment
 from ..models_ocr import OCR_DONE, OCR_FAILED, AttachmentOcr, AttachmentText
 from ..notedoc import doc as notedoc
 from ..notedoc.markdown import to_plain
+from ..notedoc.notelinks import note_href, note_link, relinked
 from ..notedoc.room import Access
 from . import attachments, contacts, folders, notes
 
@@ -241,16 +242,27 @@ def _write(account: Account, source: _Source, name: str) -> tuple[dict[str, Any]
             copied: list[str] = []
             pairs: list[tuple[str, str]] = []
             now = utcnow()
+            # Links between notes of the branch lead to their copies, links elsewhere stay (NOTES-33 AC-10).
+            copies = {row.id: new_uuid() for row, _title, _body in source.notes if made.get(row.folder_id or "")}
+
+            def to_copy(href: str) -> str | None:
+                found = note_link(href)
+                if found is None or found[0] not in copies:
+                    return None
+                return note_href(href, copies[found[0]], found[1])
+
             for row, title, body in source.notes:
                 target = made.get(row.folder_id or "")
                 if target is None:
                     continue
+                body = relinked(body, to_copy)
                 own = [found for found in notedoc.attachment_refs(body) if found in wanted]
                 for found in own:
                     if found not in mapping:
                         mapping[found] = attachments.new_id()
                 document = notedoc.new_doc(title, _renamed(body, mapping))
-                note = Note(owner_id=account.id, folder_id=target, title=title, title_check=bool(row.title_check),
+                note = Note(id=copies[row.id], owner_id=account.id, folder_id=target, title=title,
+                            title_check=bool(row.title_check),
                             origin=row.origin or "", ydoc=document.get_update(), text=to_plain(document),
                             created_at=now, updated_at=now, updated_by_id=account.id,
                             paper=row.paper or notes.PAPERS[0], icon=row.icon or "", color=row.color or "")

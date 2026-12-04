@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 from pycrdt import Doc, Map, Text, XmlElement, XmlFragment, XmlText, merge_updates
 
 from . import schema as s
+from .anchors import jump_href
 
 
 class FormatError(ValueError):
@@ -325,7 +326,8 @@ def clean_marks(marks: Any) -> list[dict[str, Any]]:
         given = mark.get("attrs") if isinstance(mark.get("attrs"), dict) else {}
         attrs = dict(s.MARK_ATTRS[kind])
         if kind == s.LINK:
-            href = safe_href(given.get("href"))
+            # A jump link to a heading of the note (NOTES-32) is a link too.
+            href = safe_href(given.get("href")) or jump_href(given.get("href"))
             if href is None:
                 continue
             attrs["href"] = href

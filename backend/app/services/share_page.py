@@ -24,7 +24,9 @@ from datetime import date
 from typing import Any
 
 from ..notedoc import schema as s
+from ..notedoc.anchors import heading_anchors, jump_anchor
 from ..notedoc.contacts import reference_of
+from ..notedoc.notelinks import note_link
 from . import locales
 
 #: The texts of the page. Keys as in an operator's locale file under ``readLink.page``.
@@ -182,6 +184,12 @@ class Writer:
         self.file_url = file_url
         self.contacts = contacts or {}
         self.contact_photo = contact_photo
+        # The headings jump links may lead to (NOTES-32 AC-8), by the identity of their node.
+        self.anchors: dict[int, str] = {}
+
+    def know_anchors(self, document: dict[str, Any]) -> None:
+        """Takes in the anchors of the document's headings before it is written."""
+        self.anchors = {id(node): anchor for node, anchor in heading_anchors(document)}
 
     def contact_details(self, ref: str, found: dict[str, Any]) -> str:
         """Picture, name, company, numbers and mail addresses of a contact, the numbers and addresses as links; while
@@ -235,8 +243,15 @@ class Writer:
             color = attrs.get("color") if attrs.get("color") in s.HIGHLIGHT_COLORS else "honey"
             return f'<mark class="hl-{color}">{inner}</mark>'
         if kind == s.LINK:
+            anchor = jump_anchor(attrs.get("href"))
+            if anchor is not None:
+                # A jump link (NOTES-32 AC-8): to its heading in the same tab, without script; without one only text.
+                if anchor not in self.anchors.values():
+                    return inner
+                return f'<a class="jump" href="#h-{_e(anchor)}">{inner}</a>'
             href = safe_href(attrs.get("href"))
-            if href is None:
+            if href is None or note_link(href) is not None:
+                # A link to another note (NOTES-33 AC-8) is text here: the guest may see this note only.
                 return inner
             ref = reference_of(href)
             if ref is not None:
@@ -260,7 +275,9 @@ class Writer:
             return f"<p>{self.inline(children) or '<br>'}</p>"
         if kind == s.HEADING:
             level = attrs.get("level") if attrs.get("level") in s.HEADING_LEVELS else 1
-            return f"<h{level + 1}>{self.inline(children)}</h{level + 1}>"
+            anchor = self.anchors.get(id(node))
+            where = f' id="h-{_e(anchor)}"' if anchor else ""
+            return f"<h{level + 1}{where}>{self.inline(children)}</h{level + 1}>"
         if kind == s.BULLET_LIST:
             return f"<ul>{self.blocks(children)}</ul>"
         if kind == s.ORDERED_LIST:
@@ -522,6 +539,7 @@ def note_page(*, lang: str, texts: dict[str, str], title: str, document: dict[st
     a last day), "Als PDF laden", the note, "Erstellt mit nexnotes"."""
     shown = title or texts["untitled"]
     writer = Writer(texts, file_url, contacts, contact_photo)
+    writer.know_anchors(document)
     who = _fill(_e(texts["sharedBy"]), "name", f"<strong>{_e(owner)}</strong>")
     # A link without a last day (since the module teilen, 1.3.0) holds until it is revoked: no day to name.
     until = f' · {_fill(_e(texts["validUntil"]), "date", _e(day_text(expires_on, lang)))}' if expires_on else ""

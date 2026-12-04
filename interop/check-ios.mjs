@@ -1,4 +1,4 @@
-// NOTES-30 AC-10: what the published iPhone app makes of a note with contacts. Runs the app's own bundle of the note
+// NOTES-30 AC-10, NOTES-32 EC-1: what the published iPhone app makes of a note with contacts or jump links. Runs the app's own bundle of the note
 // format (nexnotes-ios, NotesCore/Resources/notedoc.js, built from the same schema.mjs) the way the app runs it, in a
 // bare context with nothing but the language, `console` and `crypto.getRandomValues`, on a fixture of this folder:
 //
@@ -7,7 +7,8 @@
 //   its contact address and the contact card with its address, title and photo,
 // * the browser reads the result (y-prosemirror with the schema) with both contacts in it.
 //
-//   node check-ios.mjs <bundle> <fixture.bin>    prints a JSON line with what it found, exits 1 on a failed check
+//   node check-ios.mjs <bundle> <fixture.bin> [contact|jump]    prints a JSON line with what it found, exits 1 on a
+//   failed check; `jump` looks at the links to `#<anchor>` instead of the contacts
 
 import assert from 'node:assert/strict'
 import { randomFillSync } from 'node:crypto'
@@ -17,7 +18,7 @@ import * as Y from 'yjs'
 import * as yProsemirror from 'y-prosemirror'
 import { noteSchema } from './schema.mjs'
 
-const [bundlePath, fixturePath] = process.argv.slice(2)
+const [bundlePath, fixturePath, kind = 'contact'] = process.argv.slice(2)
 const sandbox = vm.createContext({
   console: { log() {}, warn() {}, error() {}, info() {}, debug() {} },
   crypto: { getRandomValues: (array) => randomFillSync(array) },
@@ -29,6 +30,28 @@ assert.ok(D, 'the bundle defines NoteDocJS')
 const b64 = (bytes) => Buffer.from(bytes).toString('base64')
 const bytes = (text) => new Uint8Array(Buffer.from(text, 'base64'))
 const plain = (value) => JSON.parse(JSON.stringify(value))
+const jumpLinks = (doc) => {
+  const found = []
+  const walk = (node) => {
+    for (const mark of node.marks ?? []) {
+      if (mark.type === 'link' && /^#/.test(mark.attrs?.href ?? '')) found.push({ name: node.text, href: mark.attrs.href })
+    }
+    for (const child of node.content ?? []) walk(child)
+  }
+  walk(doc)
+  return found
+}
+const noteLinks = (doc) => {
+  const found = []
+  const walk = (node) => {
+    for (const mark of node.marks ?? []) {
+      if (mark.type === 'link' && /#nexnotes-note(=|$)/.test(mark.attrs?.href ?? '')) found.push({ name: node.text, href: mark.attrs.href })
+    }
+    for (const child of node.content ?? []) walk(child)
+  }
+  walk(doc)
+  return found
+}
 const contactLinks = (doc) => {
   const found = []
   const walk = (node) => {
@@ -47,8 +70,10 @@ const handle = D.open(b64(update))
 const read = JSON.parse(D.read(handle))
 assert.equal(read.readOnly, false, `the app would open the note read only: ${read.unknown.join(', ')}`)
 assert.deepEqual(read.unknown, [])
-const before = contactLinks(read.doc)
-assert.equal(before.length, 2, 'the app sees the name and the card')
+const links = kind === 'jump' ? jumpLinks : kind === 'notelink' ? noteLinks : contactLinks
+const word = { jump: 'jumps', notelink: 'notelinks' }[kind] ?? 'contacts'
+const before = links(read.doc)
+assert.equal(before.length, 2, `the app sees both ${word}`)
 
 // The app changes the word before the name and adds a paragraph, as a member typing on the phone.
 const doc = plain(read.doc)
@@ -63,8 +88,8 @@ Y.applyUpdate(ydoc, update)
 Y.applyUpdate(ydoc, bytes(made))
 const node = yProsemirror.yXmlFragmentToProseMirrorRootNode(ydoc.getXmlFragment('body'), noteSchema())
 node.check()
-const after = contactLinks(node.toJSON())
-assert.deepEqual(plain(after), plain(before), 'the contacts are as they were')
+const after = links(node.toJSON())
+assert.deepEqual(plain(after), plain(before), `the ${word} are as they were`)
 assert.equal(node.toJSON().content[0].content[0].text, 'Bitte ruf ')
 D.close(handle)
-console.log(JSON.stringify({ readOnly: read.readOnly, unknown: read.unknown, contacts: after.length }))
+console.log(JSON.stringify({ readOnly: read.readOnly, unknown: read.unknown, [word]: after.length }))

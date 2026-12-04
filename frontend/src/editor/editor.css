@@ -75,6 +75,32 @@
   cursor: text;
 }
 
+/* Jump links (NOTES-32): a heading comes below the note's toolbar, never under it; it lights up for a moment (AC-3). A
+   link whose heading is gone is dashed (AC-7). */
+.nn-editor h1, .nn-editor h2, .nn-editor h3 { scroll-margin-top: calc(var(--nn-head-h, 0px) + 16px); }
+.nn-editor .nn-jump-flash { background: var(--color-accent-wash); box-shadow: 0 0 0 6px var(--color-accent-wash); border-radius: 4px; transition: background-color 600ms, box-shadow 600ms; }
+.nn-editor .nn-jump-gone, .nn-editor .nn-jump-gone a { text-decoration-style: dashed; text-decoration-color: var(--color-mist-500); color: var(--color-mist-300); }
+/* AC-11: Ctrl or ⌘ held shows that a click follows the link; reading, a jump link follows on a plain click. */
+.nn-follow .ProseMirror a[href], .ProseMirror[contenteditable="false"] .nn-jump:not(.nn-jump-gone) { cursor: pointer; }
+/* NOTES-33 AC-4: a link to a note has a small note symbol before it. */
+.nn-editor .nn-notelink-icon {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.18em;
+  vertical-align: -0.08em;
+  background-color: var(--color-accent-400);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.nn-editor .nn-notelink-icon:has(+ .nn-jump-gone), .nn-editor .nn-notelink-icon:has(+ a .nn-jump-gone) { background-color: var(--color-mist-500); }
+.ProseMirror[contenteditable="false"] .nn-notelink:not(.nn-jump-gone) { cursor: pointer; }
+.nn-note-menu { min-width: 240px; max-width: 360px; }
+.nn-note-menu .nn-tag-option-count { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nn-jumpbar { --nn-jumpbar-gap: 76px; }
+@media (min-width: 768px) { .nn-jumpbar { --nn-jumpbar-gap: 16px; } }
+.nn-link-place[aria-current='true'] { color: var(--color-accent-400); }
+
 .nn-editor ul:not([data-type='taskList']) { list-style: disc; padding-left: 1.4em; }
 .nn-editor ol { list-style: decimal; padding-left: 1.6em; }
 .nn-editor li > p { margin: 0; }

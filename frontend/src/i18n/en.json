@@ -195,6 +195,13 @@
       "folded_other": "folded · {{count}} paragraphs",
       "open": "Unfold section"
     },
+    "jump": {
+      "back": "Back",
+      "gone": "This place no longer exists",
+      "ctrl": "Ctrl",
+      "hint": "{{key}} + click: jump to “{{heading}}”",
+      "open": "{{key}} + click: open the link"
+    },
     "leave": {
       "fallback": "Note of {{date}}",
       "hint": "If the tab is closed anyway, the suggestion is used. Nothing is lost.",
@@ -206,9 +213,15 @@
     },
     "link": {
       "address": "Address",
-      "invalid": "Only addresses with http, https or mailto become links.",
+      "invalid": "Only addresses with http, https or mailto and places in this note (#…) become links.",
+      "noHeadings": "This note has no headings yet.",
+      "place": "Place in this note",
       "save": "Apply",
-      "title": "Link"
+      "title": "Link",
+      "other": "Other note",
+      "findNote": "Search titles …",
+      "wholeNote": "Whole note “{{title}}”",
+      "kind": "Kind of link"
     },
     "meta": {
       "changed": "changed {{when}}",
@@ -335,6 +348,18 @@
       "copy": "Copy code",
       "copied": "Code copied",
       "copyFailed": "Copying did not work"
+    },
+    "noteLink": {
+      "open": "{{key}} + click: open “{{title}}”",
+      "self": "{{key}} + click: to the start of this note",
+      "trash": "This note is in the trash",
+      "gone": "This note no longer exists",
+      "hidden": "You can't see this note",
+      "suggestions": "Notes",
+      "noMatch": "No matching note",
+      "backlinks": "Links to this note",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more"
     }
   },
   "errors": {

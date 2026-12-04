@@ -127,6 +127,24 @@ export const CASES = {
       },
     },
   ),
+  // Jump links (NOTES-32): no node, mark or attribute of their own, a link to `#<anchor>` of a heading of the note.
+  // Every reader of format 1 keeps them; only readers that know them jump.
+  jump: doc(
+    p(t('Zum '), t('Ziel', { type: 'link', attrs: { href: '#ziel' } }), t(' und '), t('weiter', { type: 'link', attrs: { href: '#zweites-kapitel' } })),
+    { type: 'heading', attrs: { level: 2 }, content: [t('Ziel')] },
+    p(t('Text')),
+    { type: 'heading', attrs: { level: 3 }, content: [t('Zweites Kapitel')] },
+  ),
+  // Links to other notes (NOTES-33): no node, mark or attribute of their own, a link to the note's address in the web
+  // with the mark `#nexnotes-note`. Every reader of format 1 keeps them; only readers that know them open the note.
+  notelink: doc(
+    p(
+      t('Siehe '),
+      t('Einkaufsliste', { type: 'link', attrs: { href: 'https://notes.example.com/notes/0b8e3c3e-6f39-4c41-9a8e-1f2b3c4d5e6f#nexnotes-note' } }),
+      t(' und '),
+      t('Plan › Ablauf', { type: 'link', attrs: { href: 'http://10.0.0.5:8570/notes/7d1f2a90-3b4c-4d5e-8f60-718293a4b5c6#nexnotes-note=ablauf' } }),
+    ),
+  ),
   // Sketches and recordings (NOTES-18): blocks without content that name their attachments.
   drawing: doc(
     p(t('Ablauf:')),

@@ -59,6 +59,7 @@ from ..models import FOLDER_INBOX, Account, Folder, Note, NoteUpdate, utcnow
 from ..models_export import FAILED, QUEUED, READY, RUNNING, ExportJob
 from ..notedoc import doc as notedoc
 from ..notedoc.markdown import to_markdown
+from ..notedoc.notelinks import note_link
 from ..notedoc.room import Access
 from ..security import account_out
 from . import notes, tags
@@ -250,6 +251,8 @@ class NoteData:
     #: The photos of the note's contact cards (NOTES-30 AC-8), by the id of their attachment: the PDF draws the card
     #: with name and photo as the note keeps them, without asking nexfolk. No file of the export.
     contact_pictures: dict[str, bytes] = field(default_factory=dict)
+    #: Another address for a link in the Markdown: a note of the same ZIP as a relative link (NOTES-33 AC-9).
+    link_href: Callable[[str], str | None] | None = None
 
 
 def current_doc(db: Session, note_id: str) -> Any:
@@ -362,7 +365,7 @@ def note_markdown(data: NoteData, words: dict[str, str], *, attachment_dir: str 
         targets = {file.id: link_target(attachment_dir, name)
                    for file, name in zip(data.files, attachment_names, strict=True)}
     body = to_markdown(data.document, title=data.title or words["untitled"],
-                       attachment_href=lambda found, _name: targets.get(found))
+                       attachment_href=lambda found, _name: targets.get(found), link_href=data.link_href)
     placed = set(notedoc.attachment_refs(data.document))
     rest = [(file, name) for file, name in zip(data.files, attachment_names, strict=False) if file.id not in placed]
     if not rest or attachment_dir is None:
@@ -456,9 +459,12 @@ class ZipWriter:
         self.count += 1
 
 
-def write_note(out: ZipWriter, data: NoteData, words: dict[str, str], folder: Sequence[str], namer: Namer) -> None:
-    """One note into the ZIP: ``<title>.md`` in ``folder``, its attachments in ``<title> (Attachments)`` beside it."""
-    stem = namer.take(safe_name(data.title, words["untitled"]), ".md")[:-3]
+def write_note(out: ZipWriter, data: NoteData, words: dict[str, str], folder: Sequence[str], namer: Namer, *,
+               stem: str | None = None) -> None:
+    """One note into the ZIP: ``<title>.md`` in ``folder`` (``stem`` when its name was taken before), its attachments
+    in ``<title> (Attachments)`` beside it."""
+    if stem is None:
+        stem = namer.take(safe_name(data.title, words["untitled"]), ".md")[:-3]
     attachment_dir = None
     names: list[str] = []
     if data.files and not data.locked:
@@ -594,6 +600,7 @@ def write_plan(account: Account, plan: Plan, out: ZipWriter, words: dict[str, st
     open for hours). Returns the number of notes."""
     for folder in plan.folders:
         out.folder(zip_path(*folder))
+    files = _file_names(plan, words)
     written = 0
     for start in range(0, len(plan.notes), 200):
         batch = plan.notes[start:start + 200]
@@ -607,9 +614,43 @@ def write_plan(account: Account, plan: Plan, out: ZipWriter, words: dict[str, st
                     continue
                 data = note_data(db, note, locked=note_id in locked)
                 db.expunge_all()
-            write_note(out, data, words, path, plan.namer(path))
+            data.link_href = _linked_in_zip(path, files)
+            write_note(out, data, words, path, plan.namer(path), stem=files[note_id][1])
             written += 1
     return written
+
+
+def _file_names(plan: Plan, words: dict[str, str]) -> dict[str, tuple[tuple[str, ...], str]]:
+    """The folder and file name (without ``.md``) of every planned note, taken before any is written: a link to a note
+    of the same ZIP leads to its file (NOTES-33 AC-9)."""
+    ids = [note_id for _path, note_id in plan.notes]
+    titles: dict[str, str] = {}
+    with SessionLocal() as db:
+        for start in range(0, len(ids), 500):
+            for note_id, title in db.execute(select(Note.id, Note.title).where(Note.id.in_(ids[start:start + 500]))):
+                titles[note_id] = title
+    return {note_id: (path, plan.namer(path).take(safe_name(titles.get(note_id), words["untitled"]), ".md")[:-3])
+            for path, note_id in plan.notes}
+
+
+def _linked_in_zip(folder: tuple[str, ...],
+                   files: dict[str, tuple[tuple[str, ...], str]]) -> Callable[[str], str | None]:
+    """Links to a note of the same ZIP as relative links to its file from ``folder``, with the heading as ``#anchor``
+    (NOTES-33 AC-9), as other Markdown programs read them. A link to a note outside the ZIP keeps its address."""
+
+    def href_of(href: str) -> str | None:
+        target = note_link(href)
+        found = files.get(target[0]) if target is not None else None
+        if target is None or found is None:
+            return None
+        path, stem = found
+        common = 0
+        while common < min(len(folder), len(path)) and folder[common] == path[common]:
+            common += 1
+        link = link_target(*([".."] * (len(folder) - common)), *path[common:], stem + ".md")
+        return link + ("#" + target[1] if target[1] else "")
+
+    return href_of
 
 
 # --- The size before (AC-7) -------------------------------------------------------------------------------------------

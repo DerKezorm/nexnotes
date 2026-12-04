@@ -1,0 +1,19 @@
+{
+  "about": "NOTES-32 AC-2: the anchors of a note's headings, in text order, as web, server and the iPhone app reckon them. Each case: the heading texts and the anchors they get (null = no anchor).",
+  "cases": [
+    { "headings": ["Einführung"], "anchors": ["einführung"] },
+    { "headings": ["Was ist neu?"], "anchors": ["was-ist-neu"] },
+    { "headings": ["  Mit  zwei Leerzeichen "], "anchors": ["mit--zwei-leerzeichen"] },
+    { "headings": ["Kapitel 1: Start & Ziel (Teil 2)"], "anchors": ["kapitel-1-start--ziel-teil-2"] },
+    { "headings": ["snake_case-und-Bindestrich"], "anchors": ["snake_case-und-bindestrich"] },
+    { "headings": ["ÄÖÜ ß Straße"], "anchors": ["äöü-ß-straße"] },
+    { "headings": ["Ελληνικά και 日本語"], "anchors": ["ελληνικά-και-日本語"] },
+    { "headings": ["🎉 Party 🎉"], "anchors": ["-party-"] },
+    { "headings": ["🎉", "!!!"], "anchors": [null, null] },
+    { "headings": ["Ziel", "Ziel", "Ziel"], "anchors": ["ziel", "ziel-1", "ziel-2"] },
+    { "headings": ["Ziel-1", "Ziel", "Ziel"], "anchors": ["ziel-1", "ziel", "ziel-2"] },
+    { "headings": ["A", "", "a"], "anchors": ["a", null, "a-1"] },
+    { "headings": ["Preis: 5 €, ½ Liter², x²"], "anchors": ["preis-5--½-liter²-x²"] },
+    { "headings": ["Tab\tund NBSP"], "anchors": ["tabundnbsp"] }
+  ]
+}

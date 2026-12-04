@@ -26,8 +26,10 @@ from typing import TYPE_CHECKING, Any
 
 from ..errors import error
 from ..notedoc import schema as s
+from ..notedoc.anchors import heading_anchors, jump_anchor
 from ..notedoc.contacts import reference_of
 from ..notedoc.doc import safe_href
+from ..notedoc.notelinks import note_link
 from .folders import FOLDER_COLORS
 from .typeset_worker import TypesetFailed, compile_apart, compile_here
 
@@ -157,6 +159,8 @@ class Writer:
         self.root = root
         self.placed: set[str] = set()
         self.contact_pictures = contact_pictures or {}
+        # The headings jump links lead to (NOTES-32 AC-9), by the identity of their node.
+        self.anchors: dict[int, str] = {}
 
     def blocks(self, nodes: list[dict[str, Any]]) -> str:
         return "\n\n".join(part for part in (self.block(node) for node in nodes) if part)
@@ -171,8 +175,11 @@ class Writer:
             return "#par" + content(self.inline(inner))
         if kind == s.HEADING:
             level = min(3, max(1, int(attrs.get("level") or 1)))
-            # Folded or not, the PDF shows everything (AC-2).
-            return f"#heading(level: {level})" + content(self.inline(inner))
+            # Folded or not, the PDF shows everything (AC-2). A heading with an anchor carries it as a label, the target
+            # of jump links (NOTES-32 AC-9).
+            anchor = self.anchors.get(id(node))
+            label = " #label(" + string("nn-" + anchor) + ")" if anchor else ""
+            return f"#heading(level: {level})" + content(self.inline(inner)) + label
         if kind == s.BULLET_LIST:
             return "#list(tight: true, " + ", ".join(content(self.item(item)) for item in inner) + ")"
         if kind == s.ORDERED_LIST:
@@ -351,9 +358,16 @@ class Writer:
             if s.HIGHLIGHT in marks:
                 colour = MARKS.get(str(marks[s.HIGHLIGHT].get("color") or "honey"), MARKS["honey"])
                 piece = f"#highlight(fill: {colour}, extent: 1pt)" + content(piece)
-            if s.LINK in marks:
+            anchor = jump_anchor(marks[s.LINK].get("href")) if s.LINK in marks else None
+            if anchor is not None:
+                # A jump inside the PDF (NOTES-32 AC-9); Typst refuses a label that is not there, so without its
+                # heading only the text.
+                if anchor in self.anchors.values():
+                    piece = "#link(label(" + string("nn-" + anchor) + "))" + content(piece)
+            elif s.LINK in marks:
                 href = safe_href(marks[s.LINK].get("href"))
-                if href:
+                # A link to another note (NOTES-33 AC-8) is only its text: the PDF holds this note alone.
+                if href and note_link(href) is None:
                     piece = "#link(" + string(href) + ")" + content(piece)
             out.append(piece)
         return "".join(out)
@@ -508,6 +522,7 @@ def document(data: NoteData, labels: dict[str, str], language: str, root: Path) 
         return "\n\n".join(parts) + "\n"
     numbered = {file.id: (file, number) for number, file in enumerate(data.files, start=1)}
     writer = Writer(numbered, root, data.contact_pictures)
+    writer.anchors = {id(node): anchor for node, anchor in heading_anchors(data.document)}
     parts.append(writer.blocks(data.document.get("content") or []))
     # What no block of the text names follows the text.
     rest = [(number, file) for number, file in enumerate(data.files, start=1) if file.id not in writer.placed]

@@ -195,6 +195,13 @@
       "folded_other": "zugeklappt · {{count}} Absätze",
       "open": "Abschnitt aufklappen"
     },
+    "jump": {
+      "back": "Zurück",
+      "gone": "Diese Stelle gibt es nicht mehr",
+      "ctrl": "Strg",
+      "hint": "{{key}} + Klick: zu „{{heading}}“ springen",
+      "open": "{{key}} + Klick: Link öffnen"
+    },
     "leave": {
       "fallback": "Notiz vom {{date}}",
       "hint": "Wird der Tab trotzdem geschlossen, gilt der Vorschlag. Nichts geht verloren.",
@@ -206,9 +213,15 @@
     },
     "link": {
       "address": "Adresse",
-      "invalid": "Nur Adressen mit http, https oder mailto werden zum Link.",
+      "invalid": "Nur Adressen mit http, https oder mailto und Stellen dieser Notiz (#…) werden zum Link.",
+      "noHeadings": "Diese Notiz hat noch keine Überschriften.",
+      "place": "Stelle in dieser Notiz",
       "save": "Übernehmen",
-      "title": "Link"
+      "title": "Link",
+      "other": "Andere Notiz",
+      "findNote": "Titel suchen …",
+      "wholeNote": "Ganze Notiz „{{title}}“",
+      "kind": "Art des Links"
     },
     "meta": {
       "changed": "geändert {{when}}",
@@ -335,6 +348,18 @@
       "copy": "Code kopieren",
       "copied": "Code kopiert",
       "copyFailed": "Kopieren hat nicht geklappt"
+    },
+    "noteLink": {
+      "open": "{{key}} + Klick: „{{title}}“ öffnen",
+      "self": "{{key}} + Klick: an den Anfang dieser Notiz",
+      "trash": "Diese Notiz liegt im Papierkorb",
+      "gone": "Diese Notiz gibt es nicht mehr",
+      "hidden": "Diese Notiz kannst du nicht sehen",
+      "suggestions": "Notizen",
+      "noMatch": "Keine passende Notiz",
+      "backlinks": "Verweise hierher",
+      "more_one": "und {{count}} weitere",
+      "more_other": "und {{count}} weitere"
     }
   },
   "errors": {

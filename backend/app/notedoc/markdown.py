@@ -37,6 +37,7 @@ from urllib.parse import unquote
 from pycrdt import Doc
 
 from . import schema as s
+from .anchors import jump_href
 from .contacts import reference_of
 from .doc import clean_doc, clean_title, safe_href, to_json
 
@@ -45,6 +46,9 @@ AttachmentHref = Callable[[str, str | None], str | None]
 #: The scheme of an attachment's address when nobody gives another one.
 ATTACHMENT_SCHEME = "attachment:"
 _href_of: ContextVar[AttachmentHref | None] = ContextVar("attachment_href", default=None)
+#: Another address for a link in Markdown: ``href -> href``, ``None`` keeps it (a note of the same ZIP, NOTES-33).
+LinkHref = Callable[[str], str | None]
+_link_of: ContextVar[LinkHref | None] = ContextVar("link_href", default=None)
 
 # --- Writing Markdown ---------------------------------------------------------------------------------------------
 
@@ -54,14 +58,17 @@ def _document(source: Doc | dict[str, Any]) -> dict[str, Any]:
 
 
 def to_markdown(source: Doc | dict[str, Any], *, title: str | None = None,
-                attachment_href: AttachmentHref | None = None) -> str:
+                attachment_href: AttachmentHref | None = None, link_href: LinkHref | None = None) -> str:
     """The note as Markdown. With ``title``, it comes first as a level-one heading. ``attachment_href`` gives the
-    address of each attachment (``attachment:<id>`` without it)."""
+    address of each attachment (``attachment:<id>`` without it), ``link_href`` another address for a link (a relative
+    one, which the note itself cannot hold)."""
     token = _href_of.set(attachment_href)
+    links = _link_of.set(link_href)
     try:
         lines = _blocks_md(_document(source)["content"])
     finally:
         _href_of.reset(token)
+        _link_of.reset(links)
     head = clean_title(title) if title else ""
     if head:
         lines = ["# " + _escape(head, line_start=True), "", *lines]
@@ -242,6 +249,8 @@ def _delimiters(mark: dict[str, Any], before: str) -> tuple[str, str]:
     kind = mark["type"]
     if kind == s.LINK:
         href = (mark.get("attrs") or {}).get("href") or ""
+        other = _link_of.get()
+        href = (other(href) if other is not None else None) or href
         return "[", "](" + re.sub(r"([()\\<>])", r"\\\1", href) + ")"
     if kind == s.HIGHLIGHT:
         color = (mark.get("attrs") or {}).get("color")
@@ -808,7 +817,7 @@ def _flatten(tokens: list[Any], outer: list[dict[str, Any]], runs: list[tuple[st
         elif token[0] == "code":
             runs.append((token[1], [{"type": s.CODE}]))
         elif token[0] == "link":
-            href = safe_href(token[1])
+            href = safe_href(token[1]) or jump_href(token[1])
             _flatten(token[2], marks + ([{"type": s.LINK, "attrs": {"href": href}}] if href else []), runs)
         elif token[0] == "tag" and index not in used:
             runs.append(("<" + ("/" if token[2] else "") + token[1] + ">", marks))

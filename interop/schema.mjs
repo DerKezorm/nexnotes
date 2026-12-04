@@ -20,6 +20,83 @@ export const HIGHLIGHT_COLORS = ['honey', 'green', 'blue', 'rose', 'violet']
 /** Links only to these schemes (NOTES-3 EC-8); everything else is not a link. */
 export const LINK_PROTOCOLS = ['http', 'https', 'mailto']
 
+/**
+ * Jump links (NOTES-32): a link whose target is `#<anchor>` leads to a heading of the same note, never to a page. The
+ * anchor of a heading is its text as GitHub makes it (lower case; letters, marks, digits, connector punctuation, `-`
+ * and spaces kept; every space a `-`), the same anchor again gets `-1`, `-2` … in text order; a heading with nothing
+ * kept has none. The server (`backend/app/notedoc/anchors.py`) and the iPhone app reckon the same, checked against
+ * `interop/anchor-cases.json`. Nothing of it is in the document: format 1 stays as it was.
+ */
+export const MAX_ANCHOR = 200
+const JUMP = new RegExp(`^#([^\\s#]{1,${MAX_ANCHOR}})$`, 'u')
+
+/** The anchor a jump link names (`#einführung` → `einführung`), or null for any other target. */
+export function jumpAnchor(href) {
+  if (typeof href !== 'string') return null
+  const found = JUMP.exec(href.trim())
+  if (!found || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}]/u.test(found[1])) return null
+  return found[1]
+}
+
+/** A link to another note (NOTES-33): the address of the note in the web with the mark `#nexnotes-note`, and the
+ * anchor of a heading in it after `=`. Known by the mark and the note's id, never by the server's address. */
+export const NOTE_MARK = 'nexnotes-note'
+const NOTE_LINK = new RegExp(
+  `^https?://[^/\\s]+/notes/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})#${NOTE_MARK}(?:=([^\\s#]{1,${MAX_ANCHOR}}))?$`,
+  'u',
+)
+
+/** The note and the anchor a link to a note names, or null for any other target. */
+export function noteLink(href) {
+  if (typeof href !== 'string') return null
+  const found = NOTE_LINK.exec(href.trim())
+  if (!found) return null
+  const anchor = found[2] ?? null
+  if (anchor !== null && /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}]/u.test(anchor)) return null
+  return { note: found[1], anchor }
+}
+
+/** The target of a link to a note, at the address `origin` (`https://notes.example.com`). */
+export function noteHref(origin, note, anchor = null) {
+  return `${String(origin).replace(/\/+$/, '')}/notes/${note}#${NOTE_MARK}${anchor ? `=${anchor}` : ''}`
+}
+
+/** The anchor a heading of this text gets before counting ('' when nothing of it is kept). */
+export function headingAnchor(text) {
+  return [...String(text).trim().toLowerCase()]
+    .filter((ch) => ch === '-' || ch === ' ' || /[\p{L}\p{M}\p{N}\p{Pc}]/u.test(ch))
+    .join('')
+    .replace(/ /g, '-')
+}
+
+/** The anchors of headings with these texts, in text order, counted as GitHub counts them (null = none). */
+export function countAnchors(texts) {
+  const seen = new Map()
+  return texts.map((text) => {
+    const base = headingAnchor(text)
+    if (!base) return null
+    let anchor = base
+    while (seen.has(anchor)) {
+      seen.set(base, seen.get(base) + 1)
+      anchor = `${base}-${seen.get(base)}`
+    }
+    seen.set(anchor, 0)
+    return anchor
+  })
+}
+
+/** Every heading of a document (a ProseMirror node) that has an anchor: `{pos, node, anchor}` in text order. */
+export function headingAnchors(doc) {
+  const headings = []
+  doc.descendants((node, pos) => {
+    if (node.type.name !== 'heading') return true
+    headings.push({ pos, node })
+    return false
+  })
+  const anchors = countAnchors(headings.map((heading) => heading.node.textContent))
+  return headings.map((heading, index) => ({ ...heading, anchor: anchors[index] })).filter((heading) => heading.anchor)
+}
+
 /** The id of an attachment (NOTES-10): 22 characters of base64url the browser makes; never a path. */
 export const ATTACHMENT_ID = /^[A-Za-z0-9_-]{16,32}$/
 
@@ -217,7 +294,7 @@ export function noteExtensions() {
         autolink: true,
         protocols: [],
         defaultProtocol: 'https',
-        isAllowedUri: (url) => /^(https?:|mailto:)/i.test(String(url).trim()),
+        isAllowedUri: (url) => /^(https?:|mailto:)/i.test(String(url).trim()) || jumpAnchor(url) !== null,
       },
     }),
     CollapsibleHeading,

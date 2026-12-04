@@ -56,6 +56,12 @@ import { cleanTitle, suggestTitle } from './title'
 import { whenText } from './when'
 import { TitleField, type TitleFieldHandle } from './TitleField'
 import { Outline } from './Outline'
+import { JumpBar } from './JumpBar'
+import { headingAnchors, jumpAnchor, noteHref, noteLink } from './schema.mjs'
+import { linkText, ownNoteAddress } from './notelinks'
+import { useNoteArrival } from './noteArrival'
+import { Backlinks } from '../notelinks/Backlinks'
+import { noteLinksApi, placeOf, type FoundNote, type Heading } from '../notelinks/api'
 import { SelectionBar } from './SelectionBar'
 import { TableControls } from './TableControls'
 import { TitleIcon } from './TitleIcon'
@@ -66,6 +72,7 @@ import { Toolbar } from './Toolbar'
 import { NoteViewTools } from './NoteViewTools'
 import { useInsertTools } from './InsertTools'
 import { SharedToolsContext } from './sharedTools'
+import { Segment } from '../vendor/nexui'
 
 type Props = {
   noteId: string
@@ -351,6 +358,8 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
   useJumpToAttachment(Boolean(editor) && provider.synced)
   // Notifications (NOTES-14): opened at the line a notification named (AC-5); none here while it is in view (AC-9).
   useJumpToChange(editor, Boolean(editor) && provider.synced)
+  // Links between notes (NOTES-33 AC-3, AC-5): the place the way here asked for.
+  useNoteArrival(editor, noteId, Boolean(editor) && provider.synced)
   useViewing(noteId, guarded)
 
   useEffect(() => {
@@ -773,7 +782,9 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
         {problem && <p className="text-sm text-bad-500">{problem}</p>}
         <div className="nn-paper mt-1 flex flex-1 flex-col" data-paper={paperOf(head?.paper)} data-testid="note-paper">
           <EditorContent editor={editor} className="nn-editor flex-1" />
+              {!sealed && <Backlinks note={noteId} />}
         </div>
+            {editor && <JumpBar editor={editor} bottom={writable ? inset : 0} />}
         {editor && writable && <SelectionBar editor={editor} onLink={() => setLinkOpen(true)} headHeight={headHeight} />}
         {editor && dragging && <DropHint editor={editor} noteId={noteId} />}
         <RefusalList noteId={noteId} />
@@ -802,7 +813,7 @@ export function LiveNote({ provider, noteId, fresh, onDeleted, guarded = true, o
         </div>
       )}
 
-      {linkOpen && editor && <LinkDialog editor={editor} onClose={() => setLinkOpen(false)} />}
+      {linkOpen && editor && <LinkDialog editor={editor} onClose={() => setLinkOpen(false)} self={noteId} />}
       {inserts.dialog}
       {noteMenu.dialogs}
       {askLeave && (
@@ -868,16 +879,70 @@ function LeaveDialog({ suggestion, onTake, onType }: { suggestion: string; onTak
   )
 }
 
-/** A link on the selection, or a new one with the address as its text; only http, https and mailto (EC-8). */
-export function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }) {
+type LinkKind = 'place' | 'address' | 'note'
+
+/** A link on the selection, or a new one with the address as its text; only http, https and mailto (EC-8), or a
+ * heading of this note (NOTES-32 AC-1): picked under "Stelle in dieser Notiz", or typed as `#anchor`; or another note
+ * (NOTES-33 AC-1). One kind at a time, chosen at the top; an existing link opens on its own kind. */
+export function LinkDialog({ editor, onClose, self }: { editor: Editor; onClose: () => void; self?: string }) {
   const { t } = useTranslation()
   const [href, setHref] = useState<string>(() => (editor.getAttributes('link').href as string | undefined) ?? '')
+  // NOTES-33 AC-1: another note, found by its title; picked, its headings.
+  const [query, setQuery] = useState('')
+  const [notes, setNotes] = useState<FoundNote[]>([])
+  const [picked, setPicked] = useState<{ note: FoundNote; headings: Heading[] } | null>(null)
+  useEffect(() => {
+    let current = true
+    const timer = setTimeout(() => {
+      noteLinksApi
+        .find(query.trim(), 8)
+        .then((answer) => {
+          if (current) setNotes(answer.notes.filter((note) => note.id !== self))
+        })
+        .catch(() => {})
+    }, 150)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [query, self])
+  const pick = (note: FoundNote) => {
+    noteLinksApi
+      .headings(note.id)
+      .then((answer) => setPicked({ note, headings: answer.headings }))
+      .catch(() => setPicked({ note, headings: [] }))
+  }
+  const toNote = (note: FoundNote, heading: Heading | null) =>
+    apply(noteHref(window.location.origin, note.id, heading?.anchor ?? null), linkText(note.title || t('notes.untitled'), heading?.text))
+  const linked = noteLink(href)
   const [invalid, setInvalid] = useState(false)
+  const places = useMemo(
+    () => headingAnchors(editor.state.doc).map((heading) => ({ anchor: heading.anchor, text: heading.node.textContent.trim(), level: Number(heading.node.attrs.level) || 1 })),
+    [editor],
+  )
+  const current = jumpAnchor(href)
+  // Which kind of link the dialog shows: an existing link opens on its own kind, a new one on the address.
+  const [kind, setKind] = useState<LinkKind>(() => (current !== null && href.startsWith('#') ? 'place' : linked ? 'note' : 'address'))
+  const apply = (target: string, text: string = target) => {
+    const { empty } = editor.state.selection
+    if (empty && !editor.isActive('link')) editor.chain().focus().insertContent({ type: 'text', text, marks: [{ type: 'link', attrs: { href: target } }] }).run()
+    else editor.chain().focus().extendMarkRange('link').setLink({ href: target }).run()
+    onClose()
+  }
   const save = () => {
     const value = href.trim()
     if (!value) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run()
       onClose()
+      return
+    }
+    if (value.startsWith('#')) {
+      const anchor = jumpAnchor(value)
+      if (anchor === null) {
+        setInvalid(true)
+        return
+      }
+      apply(`#${anchor}`, places.find((place) => place.anchor === anchor)?.text || value)
       return
     }
     const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`
@@ -886,10 +951,8 @@ export function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () =>
       setInvalid(true)
       return
     }
-    const { empty } = editor.state.selection
-    if (empty && !editor.isActive('link')) editor.chain().focus().insertContent({ type: 'text', text: safe, marks: [{ type: 'link', attrs: { href: safe } }] }).run()
-    else editor.chain().focus().extendMarkRange('link').setLink({ href: safe }).run()
-    onClose()
+    // EC-7: the address of a note of this server is a link to it.
+    apply(ownNoteAddress(safe) ?? safe)
   }
   return (
     <Dialog title={t('editor.link.title')} onClose={onClose}>
@@ -897,32 +960,150 @@ export function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () =>
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
-          save()
+          // Enter in the search takes the note found first, or the whole of the picked one.
+          if (kind === 'note') {
+            if (picked) toNote(picked.note, null)
+            else if (notes[0]) pick(notes[0])
+          } else if (kind === 'address') save()
         }}
       >
-        <label className="flex flex-col gap-1.5 text-sm text-mist-300">
-          {t('editor.link.address')}
-          <input
-            className="nn-field"
-            value={href}
-            onChange={(event) => {
-              setHref(event.target.value)
-              setInvalid(false)
-            }}
-            placeholder="https://"
-            inputMode="url"
-            aria-invalid={invalid || undefined}
-            data-testid="link-input"
-          />
-        </label>
-        {invalid && <p className="text-sm text-bad-500">{t('editor.link.invalid')}</p>}
+        <Segment
+          label={t('editor.link.kind')}
+          hideLabel
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'place', label: t('editor.link.place'), testId: 'link-kind-place' },
+            { value: 'address', label: t('editor.link.address'), testId: 'link-kind-address' },
+            { value: 'note', label: t('editor.link.other'), testId: 'link-kind-note' },
+          ]}
+          testId="link-kind"
+        />
+        {kind === 'address' && (
+          <>
+            <label className="flex flex-col gap-1.5 text-sm text-mist-300">
+              <span className="sr-only">{t('editor.link.address')}</span>
+              <input
+                autoFocus
+                className="nn-field"
+                value={href}
+                onChange={(event) => {
+                  setHref(event.target.value)
+                  setInvalid(false)
+                }}
+                placeholder="https://"
+                inputMode="url"
+                aria-invalid={invalid || undefined}
+                data-testid="link-input"
+              />
+            </label>
+            {invalid && <p className="text-sm text-bad-500">{t('editor.link.invalid')}</p>}
+          </>
+        )}
+        {kind === 'place' && (
+          <div className="flex flex-col gap-1.5" data-testid="link-places">
+            {places.length ? (
+              <ul className="nn-scroll -mx-1 flex max-h-72 flex-col overflow-y-auto" aria-label={t('editor.link.place')}>
+                {places.map((place) => (
+                  <li key={place.anchor}>
+                    <button
+                      type="button"
+                      className="nn-link-place w-full truncate rounded-md py-1.5 pr-2 text-left text-[13.5px] text-mist-200 hover:bg-ink-800 focus-visible:bg-ink-800"
+                      style={{ paddingLeft: `${8 + (place.level - 1) * 14}px` }}
+                      aria-current={current === place.anchor || undefined}
+                      onClick={() => apply(`#${place.anchor}`, place.text)}
+                      data-testid="link-place"
+                    >
+                      {place.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[13px] text-mist-500" data-testid="link-no-places">
+                {t('editor.link.noHeadings')}
+              </p>
+            )}
+          </div>
+        )}
+        {kind === 'note' && (
+          <div className="flex flex-col gap-1.5" data-testid="link-notes">
+            <label className="flex flex-col gap-1.5 text-sm text-mist-300">
+              <span className="sr-only">{t('editor.link.other')}</span>
+              <input
+                autoFocus
+                className="nn-field"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setPicked(null)
+                }}
+                placeholder={t('editor.link.findNote')}
+                data-testid="link-note-search"
+              />
+            </label>
+            {picked ? (
+              <ul className="nn-scroll -mx-1 flex max-h-72 flex-col overflow-y-auto" data-testid="link-note-headings">
+                <li>
+                  <button
+                    type="button"
+                    className="nn-link-place w-full truncate rounded-md px-2 py-1.5 text-left text-[13.5px] font-medium text-mist-100 hover:bg-ink-800 focus-visible:bg-ink-800"
+                    onClick={() => toNote(picked.note, null)}
+                    data-testid="link-note-whole"
+                  >
+                    {t('editor.link.wholeNote', {
+                      title: picked.note.title || t('notes.untitled'),
+                    })}
+                  </button>
+                </li>
+                {picked.headings.map((heading) => (
+                  <li key={heading.anchor}>
+                    <button
+                      type="button"
+                      className="nn-link-place w-full truncate rounded-md py-1.5 pr-2 text-left text-[13.5px] text-mist-200 hover:bg-ink-800 focus-visible:bg-ink-800"
+                      style={{ paddingLeft: `${8 + heading.level * 14}px` }}
+                      aria-current={(linked?.note === picked.note.id && linked.anchor === heading.anchor) || undefined}
+                      onClick={() => toNote(picked.note, heading)}
+                      data-testid="link-note-heading"
+                    >
+                      {heading.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : notes.length ? (
+              <ul className="nn-scroll -mx-1 flex max-h-72 flex-col overflow-y-auto">
+                {notes.map((note) => (
+                  <li key={note.id}>
+                    <button
+                      type="button"
+                      className="nn-link-place flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] text-mist-200 hover:bg-ink-800 focus-visible:bg-ink-800"
+                      aria-current={linked?.note === note.id || undefined}
+                      onClick={() => pick(note)}
+                      data-testid="link-note"
+                    >
+                      <span className="truncate">{note.title || t('notes.untitled')}</span>
+                      {placeOf(note, t('notes.inbox')) && <span className="ml-auto shrink-0 truncate text-[12px] text-mist-500">{placeOf(note, t('notes.inbox'))}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[13px] text-mist-500" data-testid="link-no-notes">
+                {t('editor.noteLink.noMatch')}
+              </p>
+            )}
+          </div>
+        )}
         <div className="flex justify-end gap-2">
           <button type="button" className="nn-btn nn-btn-ghost" onClick={onClose}>
             {t('common.cancel')}
           </button>
-          <button type="submit" className="nn-btn nn-btn-accent">
-            {t('editor.link.save')}
-          </button>
+          {kind === 'address' && (
+            <button type="submit" className="nn-btn nn-btn-accent">
+              {t('editor.link.save')}
+            </button>
+          )}
         </div>
       </form>
     </Dialog>

@@ -173,15 +173,22 @@ def tags_in(document: dict[str, Any]) -> Counter[str]:
 # --- Keeping the table in step --------------------------------------------------------------------------------------
 
 
-def tags_of_note(db: Session, note: Note) -> Counter[str]:
+def stored_document(db: Session, note: Note) -> dict[str, Any]:
+    """The stored document of a note (state and the updates since) as ProseMirror JSON."""
+    updates = db.connection().execute(
+        select(NoteUpdate.update).where(NoteUpdate.note_id == note.id).order_by(NoteUpdate.id)).scalars().all()
+    return notedoc.to_json(notedoc.load(note.ydoc or None, updates))
+
+
+def tags_of_note(db: Session, note: Note, document: dict[str, Any] | None = None) -> Counter[str]:
     """The tags of a stored note. Without a ``#`` in its plain text there are none, and nothing needs reading; else the
-    stored document (state and the updates since) is read, so that code and links are left out."""
+    stored document (state and the updates since; ``document`` when it was read already) is read, so that code and
+    links are left out."""
     if "#" not in (note.text or ""):
         return Counter()
     try:
-        updates = db.connection().execute(
-            select(NoteUpdate.update).where(NoteUpdate.note_id == note.id).order_by(NoteUpdate.id)).scalars().all()
-        document = notedoc.to_json(notedoc.load(note.ydoc or None, updates))
+        if document is None:
+            document = stored_document(db, note)
     except Exception:  # noqa: BLE001 - a document that cannot be read: the plain text is the best there is
         logger.warning("Reading the tags from the document failed note=%s", note.id)
         return Counter(tag.label for line in (note.text or "").split("\n") for tag in find_tags(line))
@@ -214,10 +221,20 @@ def _text_set(target: Note, _value: Any, _old: Any, _initiator: Any) -> None:
 
 @event.listens_for(Session, "after_flush")
 def _follow_text(session: Session, _context: Any) -> None:
-    """After the notes are written: the tags of every note whose text was set, in the same transaction."""
+    """After the notes are written: the tags of every note whose text was set, in the same transaction; the links to
+    other notes (NOTES-33) from the same reading of the document."""
+    from . import notelinks
+
     for item in (*session.new, *session.dirty):
         if isinstance(item, Note) and item.__dict__.pop(_STALE, False):
-            write_tags(session, item.id, tags_of_note(session, item))
+            document: dict[str, Any] | None = None
+            if not item.locked:
+                try:
+                    document = stored_document(session, item)
+                except Exception:  # noqa: BLE001 - unreadable: the tags fall back to the plain text, the links stay
+                    document = None
+            write_tags(session, item.id, tags_of_note(session, item, document))
+            notelinks.follow_text(session, item, document)
 
 
 def rebuild_if_needed() -> int:
