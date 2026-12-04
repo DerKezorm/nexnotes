@@ -1,4 +1,32 @@
 {
+  "1.8.0": {
+    "lead": "Links now also lead to a heading in the same note and to other notes. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "Jumping to a heading",
+        "where": "Note › Link › Place in this note",
+        "body": "In the link dialog choose “Place in this note” at the top and then a heading, or type #anchor as the address. Ctrl+click (⌘+click on a Mac) jumps there: a folded section unfolds, the heading lights up briefly, and “Back” takes you to the place of the link again. In notes you only read, a click is enough. When you rename the heading, the link follows. Hovering over a link shows a hint where it leads; with Ctrl held down the pointer turns into a hand."
+      },
+      {
+        "title": "Links to other notes",
+        "where": "Note › Link › Other note",
+        "body": "Under “Other note” you search a note by its title and link it whole or at one of its headings. It is quicker in the text with [[: type the title, Enter. Ctrl+click opens the note in the same tab, “Back” leads back, the middle mouse button opens it in a new tab. A small note symbol stands before every link to a note, and when you rename the note, the text of every link to it changes along."
+      },
+      {
+        "title": "Links to this note",
+        "where": "Note › below the text",
+        "body": "Below the text of a note you now see which notes link to it. A click opens one of them at the place of its link."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "The link dialog offers “Place in this note”, “Address” and “Other note” at the top and shows only what belongs to the one chosen.",
+      "Pasting the address of one of your notes makes a link to it.",
+      "In the ZIP export, links to notes become links between the Markdown files; guests of a link and the PDF show them as text. When you duplicate a folder, links between the copied notes point to the copies.",
+      "The guide has a new chapter on it, “Links in and between notes”.",
+      "The iPhone app shows jump links and links to notes as plain links for now."
+    ]
+  },
   "1.7.0": {
     "lead": "nexnotes and nexcanvas now work together: boards come into your notes with their picture, and your notes can be laid on boards as cards. Your notes stay as they are.",
     "sections": [

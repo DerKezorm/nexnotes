@@ -46,6 +46,9 @@ view at a time and installs from the browser as an app.*
   Markdown as you type or by the bar at selected text: headings that fold, checklists that move what is done to the
   bottom, tables, code blocks with a button to copy them, highlights, links that become a card. An outline beside long
   notes, a paper and a symbol per note.
+- **Links that hold notes together.** Link a heading of the same note (`#anchor`, as on GitHub) or another note, by
+  the link dialog or by typing `[[`. Ctrl/⌘+click jumps or opens it, **Back** returns; **Links to this note** below
+  the text shows what links here, and the text of a link follows when a title or heading is renamed.
 - **Live together.** Every note is a shared document (Yjs): people with access write at the same time, with their
   cursors and names, and nothing is ever overwritten.
 - **Order without effort.** An inbox for what has no place yet, folders and subfolders with symbol and colour,

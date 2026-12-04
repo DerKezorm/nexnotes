@@ -3,6 +3,49 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.8.0 – 2026-12-04
+
+Links inside a note and between notes. The format of a note (nexnotes-doc 1) is unchanged: both are links as before,
+so the published iPhone app reads them.
+
+### Jump links (NOTES-32)
+
+- A link with `href="#<anchor>"` leads to a heading of the same note; anchors are made as GitHub makes them (lower
+  case, punctuation dropped, spaces to `-`, `-1`, `-2` for repeats, as github-slugger), counted in text order, the same on the server,
+  in the browser and in the iOS exchange cases (`interop/anchor-cases.json`).
+- The link dialog lists the headings by level; `#anchor` can be typed as the address. Writing, a click puts the cursor
+  and Ctrl/⌘+click or the middle button jumps; read only, a click jumps. A folded section unfolds, the heading lights
+  up, **Back** returns to the link. A link to a heading that is gone says so.
+- Renaming a heading takes the links to it along, in the same change. Guests of a link, the PDF and Markdown keep the
+  jump links.
+- Hovering shows where a link leads (`Ctrl + click: …`), and the pointer is a hand while Ctrl/⌘ is held.
+
+### Links between notes (NOTES-33)
+
+- A link to another note is a link mark with `href=<origin>/notes/<id>#nexnotes-note` or
+  `…#nexnotes-note=<anchor>`; it is known by the marker and the id, never by the host. Pasting or typing the address
+  of a note of this server makes one.
+- In the link dialog under **Other note** (search by title, then the whole note or a heading) and by typing `[[` in the
+  text (`Title#` lists the headings). Ctrl/⌘+click opens the note in the same tab at the heading, **Back** returns to
+  the link; the middle button opens a new tab. A note symbol stands before every such link; its title says when the
+  target is in the trash, gone or not visible.
+- **Links to this note** below the text: the notes that link here and that the reader may see (50 at most, then
+  "and n more"); a click opens one at its link.
+- The text of a link follows the target's title and heading: the server rewrites it in the background when a title
+  changes (without an author and without notifications), the browser posts renamed headings to
+  `POST /api/notes/{id}/anchors-moved`.
+- New table `note_links` (source, target, anchor), kept with every change of a note's text. New endpoints for the web
+  app: `GET /api/note-links/find`, `GET /api/note-links/targets`, `GET /api/notes/{id}/headings`,
+  `GET /api/notes/{id}/backlinks`, `POST /api/notes/{id}/anchors-moved`.
+- The ZIP export turns links between exported notes into relative links between the Markdown files; a duplicated
+  folder points links between its copied notes to the copies; the guest page and the PDF show them as text.
+
+### Changed
+
+- The link dialog chooses first: **Place in this note**, **Address** or **Other note**, and shows only that part. An
+  existing link opens on its own kind.
+- The guide has the chapter "Links in and between notes".
+
 ## 1.7.0 – 2026-12-03
 
 nexnotes and [nexcanvas](https://github.com/DerKezorm/nexcanvas) read each other (shared module verbinden 0.4.0): boards in notes, notes on boards.

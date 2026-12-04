@@ -1,4 +1,32 @@
 {
+  "1.8.0": {
+    "lead": "Links führen jetzt auch zu einer Überschrift in derselben Notiz und zu anderen Notizen. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Zu einer Überschrift springen",
+        "where": "Notiz › Link › Stelle in dieser Notiz",
+        "body": "Im Link-Dialog wählst du oben „Stelle in dieser Notiz“ und dann eine Überschrift, oder du tippst #anker als Adresse. Strg+Klick (am Mac ⌘+Klick) springt hin: Ein zugeklappter Abschnitt klappt auf, die Überschrift leuchtet kurz auf, und „Zurück“ bringt dich wieder an die Stelle des Links. In Notizen, die du nur liest, reicht ein Klick. Benennst du die Überschrift um, zieht der Link mit. Beim Darüberfahren sagt ein Hinweis, wohin ein Link führt; mit gehaltener Strg-Taste wird der Mauszeiger zur Hand."
+      },
+      {
+        "title": "Verweise auf andere Notizen",
+        "where": "Notiz › Link › Andere Notiz",
+        "body": "Unter „Andere Notiz“ suchst du eine Notiz nach ihrem Titel und verlinkst sie ganz oder an einer ihrer Überschriften. Schneller geht es im Text mit [[: Titel tippen, Enter. Strg+Klick öffnet die Notiz im selben Tab, „Zurück“ führt zurück, die mittlere Maustaste öffnet sie in einem neuen Tab. Ein kleines Notizsymbol steht vor jedem Verweis, und benennst du die Notiz um, ändert sich der Linktext in allen Verweisen mit."
+      },
+      {
+        "title": "Verweise hierher",
+        "where": "Notiz › unter dem Text",
+        "body": "Unter dem Text einer Notiz steht jetzt, welche Notizen auf sie verweisen. Ein Klick öffnet eine davon an der Stelle ihres Verweises."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Der Link-Dialog zeigt oben die Wahl zwischen „Stelle in dieser Notiz“, „Adresse“ und „Andere Notiz“ und darunter nur, was dazugehört.",
+      "Fügst du die Adresse einer deiner Notizen ein, wird daraus ein Verweis.",
+      "Im ZIP-Export werden Verweise zu Links zwischen den Markdown-Dateien; Gäste eines Links und das PDF zeigen sie als Text. Duplizierst du einen Ordner, zeigen Verweise zwischen den kopierten Notizen auf die Kopien.",
+      "Die Anleitung hat dazu das Kapitel „Links in und zwischen Notizen“.",
+      "Die iPhone-App zeigt Sprungmarken und Verweise vorerst als Links."
+    ]
+  },
   "1.7.0": {
     "lead": "nexnotes und nexcanvas arbeiten jetzt zusammen: Boards kommen mit ihrem Bild in deine Notizen, und deine Notizen lassen sich als Karten auf Boards legen. Deine Notizen bleiben, wie sie sind.",
     "sections": [
