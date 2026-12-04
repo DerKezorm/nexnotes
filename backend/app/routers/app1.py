@@ -46,6 +46,7 @@ from ..services import (
     folders,
     geraete_store,
     logs,
+    notelinks,
     notes,
     notes_list,
     settings_service,
@@ -53,6 +54,7 @@ from ..services import (
     symbols,
 )
 from ..services.devices import Caller, Refusal
+from .notelinks import AnchorMovesIn
 from ..services.geraete_config import CONFIG as DEVICES
 from ..services.geraete_config import clock
 from ..services.inbox import inbox_for
@@ -83,7 +85,7 @@ WAIT_RECHECK = 5.0
 SYNC_NOTES = 50
 #: The parts of the interface beyond 0.4 this server has (``hello``): an app tells an older server by their absence.
 FEATURES = ("smart_folders", "history", "trash", "gallery", "texts", "import", "sharing", "shares", "live", "notify",
-            "locked_import", "nextasks", "folder_copy", "immich", "lucide_symbols")
+            "locked_import", "nextasks", "folder_copy", "immich", "lucide_symbols", "anchors_moved")
 
 
 def _bearer(request: Request) -> str | None:
@@ -458,6 +460,15 @@ async def trash(note_id: str, found: Device) -> Response:
     await asyncio.to_thread(check)
     await notes.delete_note(found.account, note_id)
     return Response(status_code=204)
+
+
+@router.post("/notes/{note_id}/anchors-moved", summary="Links from other notes follow renamed headings")
+async def anchors_moved(note_id: str, body: AnchorMovesIn, found: Device) -> dict[str, int]:
+    """NOTES-33 AC-6 for the app (NOTESIOS-33): its editor renamed headings of ``note_id``; links from every other note
+    follow, as after the same rename in the browser. Needs the right to write the note."""
+    moves = [{"from": move.from_, "to": move.to, "old_text": move.old_text, "new_text": move.new_text}
+             for move in body.moves]
+    return {"changed": await notelinks.anchors_moved(found.account, note_id, moves)}
 
 
 @router.post("/notes/{note_id}/restore", summary="Back from the trash")

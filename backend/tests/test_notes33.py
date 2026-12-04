@@ -30,6 +30,7 @@ from .notes_live import Live
 from .test_notes3 import new_note, stored_doc, token_for
 from .test_notes13_link import DE, fresh_brake_and_clock, make_link  # noqa: F401
 from .test_notes20 import key_for, ok
+from .test_notes24 import paired
 from .test_notes32 import D, P, T, hrefs
 
 HOST = "http://testserver"
@@ -408,6 +409,31 @@ def test_notes33_ac6_links_follow_a_moved_heading_from_other_notes(client, opera
     # Only who may write the note says its headings moved.
     with new_client(lena) as theirs:
         assert theirs.post(f"/api/notes/{target['id']}/anchors-moved", json={"moves": moves}).status_code == 404
+
+
+def test_notes33_ac6_the_iphone_app_says_headings_moved_and_links_follow(client, operator, sharing):
+    """NOTESIOS-33: the app renamed a heading in its editor and says so over ``/api/app/1``; links from other notes
+    follow as after a rename in the browser. Only a device of who may write the note may say it."""
+    lena = make_account("lena")
+    app_ = paired(client)
+    assert "anchors_moved" in app_.get("/hello").json()["features"]
+    target = new_note(client, title="Handbuch", markdown="## Einleitung")
+    source = new_note(client, title="Quelle", markdown=f"{md('Handbuch › Einleitung', target['id'], 'einleitung')} "
+                                                       f"{md('Anfang', target['id'], 'einleitung')}")
+    moves = [{"from": "einleitung", "to": "überblick", "old_text": "Einleitung", "new_text": "Überblick"}]
+    answer = app_.post(f"/notes/{target['id']}/anchors-moved", {"moves": moves})
+    assert answer.status_code == 200, answer.text
+    assert answer.json() == {"changed": 1}
+    assert link_runs(source["id"]) == [("Handbuch › Überblick", link(target["id"], "überblick")),
+                                       ("Anfang", link(target["id"], "überblick"))]
+    # A device without the key, and the device of somebody who may only read the note, may not.
+    assert client.post(f"/api/app/1/notes/{target['id']}/anchors-moved", json={"moves": moves}).status_code == 401
+    sharing[lena.id] = {target["id"]}
+    with new_client(lena) as theirs:
+        hers = paired(theirs, "Lenas iPhone")
+        refused = hers.post(f"/notes/{target['id']}/anchors-moved", {"moves": moves})
+    assert refused.status_code == 404, refused.text
+    assert link_runs(source["id"])[0] == ("Handbuch › Überblick", link(target["id"], "überblick"))
 
 
 # --- EC-3: locked notes -----------------------------------------------------------------------------------------
