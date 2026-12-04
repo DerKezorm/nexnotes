@@ -3,6 +3,16 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.8.1 – 2026-12-04
+
+### Fixed
+
+- Links to notes made in the iPhone and iPad app work like any other: such a note keeps the app's id (16 to 32
+  characters of base64url, not a UUID) on the server too, and the server and the browser now know it as the target of
+  a link (`#nexnotes-note`). Before, a link to it was a plain address: no note symbol, no opening in the same tab, no
+  entry under **Links to this note**, and its text did not follow a new title. Links written before count as soon as
+  their note is changed again. The exchange case `notelink` holds such a link now.
+
 ## 1.8.0 – 2026-12-04
 
 Links inside a note and between notes. The format of a note (nexnotes-doc 1) is unchanged: both are links as before,
