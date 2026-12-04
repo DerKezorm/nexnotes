@@ -54,7 +54,6 @@ from ..services import (
     symbols,
 )
 from ..services.devices import Caller, Refusal
-from .notelinks import AnchorMovesIn
 from ..services.geraete_config import CONFIG as DEVICES
 from ..services.geraete_config import clock
 from ..services.inbox import inbox_for
@@ -62,6 +61,7 @@ from ..services.oidc_store import SqlStore
 from ..vendor import nexgeraete
 from ..vendor.nexgeraete import api as geraete_api
 from ..vendor.nexoidc import providers
+from .notelinks import AnchorMovesIn
 
 logger = logging.getLogger("nexnotes.app")
 

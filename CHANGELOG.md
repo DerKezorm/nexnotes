@@ -3,6 +3,14 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.8.2 – 2026-12-04
+
+### Added
+
+- `POST /api/app/1/notes/{id}/anchors-moved` for the iPhone and iPad app: when a heading is renamed in the app, links
+  from other notes follow it, as after the same rename in the browser. Needs the right to write the note. `hello` names
+  the feature `anchors_moved`.
+
 ## 1.8.1 – 2026-12-04
 
 ### Fixed

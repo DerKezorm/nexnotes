@@ -1,3 +1,3 @@
 """nexnotes: quick notes, self-hosted, in the browser and on iPhone and iPad."""
 
-__version__ = "1.8.1"
+__version__ = "1.8.2"
