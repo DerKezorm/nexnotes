@@ -3,6 +3,35 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.9.0 – 2026-12-06
+
+Sign-in and security as in every nex app (shared module konten 1.4.0).
+
+### Added
+
+- **Recovery codes for every second factor**: a passkey alone brings them too, the first passkey along with it when
+  the account has none. New codes are confirmed with the password or, for an account without one, by signing in at
+  the provider again. Removing the last passkey of an account without an authenticator takes its codes along.
+- **A passkey after a provider**: after a provider that is not trusted with the second factor, nexnotes asks for the
+  code or the passkey as after the password (`/login?step=code`, `&passkey=1` offers the passkey, `&code=0` hides the
+  code field for a passkey alone without recovery codes). A passkey counts as a second factor for the sign-in through
+  a provider.
+
+### Changed
+
+- **My account › Security** is built from the shared boxes: password, authenticator app, passkeys (one window to add
+  one, a name suggested from the device), recovery codes (shown once, copyable over http too), the devices signed in
+  with their address, and a confirmation before signing out everywhere else. The browser's side of passkeys comes from
+  the module (`vendor/nexkonten/webauthn`).
+- **"Second factor for everybody" counts for accounts without a password too.** Such an account owes a passkey (it
+  gets no authenticator app); the page that asks for the factor shows the box Passkeys, whose routes stay open, and the
+  first passkey frees it. Spared are a sign-in through a provider trusted with the second factor, and an account
+  without a password where no passkey can be added (passkeys switched off, or no public https address entered).
+  Paired devices and API keys of an account without a password are spared only when every provider it is linked to
+  checks the second factor itself; otherwise they answer `second_factor_required` until it has a passkey.
+- Where a provider checks the second factor itself, an account may remove its last factor.
+- "These devices still have access" shows an empty list only where the operator made the link.
+
 ## 1.8.3 – 2026-12-04
 
 ### Fixed

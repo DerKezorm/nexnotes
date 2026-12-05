@@ -87,9 +87,9 @@ view at a time and installs from the browser as an app.*
   what another app shares lands in the inbox.
 - **A guide as the first content**: every account starts with a folder "Guide" that explains nexnotes with pictures,
   in its own language.
-- **Accounts** by invitation only, sign-in with username or email, passkeys, a second factor (TOTP with recovery
-  codes), a list of the devices you are signed in on, a forgotten password by mail, profile pictures, sign-in through
-  any number of OpenID Connect providers side by side.
+- **Accounts** by invitation only, sign-in with username or email, passkeys, a second factor (an authenticator app
+  or a passkey, with recovery codes for either), a list of the devices you are signed in on, a forgotten password by
+  mail, profile pictures, sign-in through any number of OpenID Connect providers side by side.
 - **For the operator**: backups at a time of day of your choice, to download, upload and restore; a log in four
   levels; a page that says what nexnotes takes on the disk; a check whether the server is ready for the internet;
   switches for links for guests, link previews, the API, MCP, connections with other nex apps and password sign-in.

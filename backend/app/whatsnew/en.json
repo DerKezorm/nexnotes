@@ -1,4 +1,34 @@
 {
+  "1.9.0": {
+    "lead": "Signing in and security now work the same in all nex apps: one section Security, passkeys as a second factor for every account and recovery codes for every second factor. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "Everything in one place",
+        "where": "Settings › My account › Security",
+        "body": "Password, authenticator app, passkeys, recovery codes and the devices you are signed in on are now in one section, laid out as in the other nex apps. You add a passkey in one window, and nexnotes suggests a name after your device."
+      },
+      {
+        "title": "A passkey as the second factor, without a password too",
+        "where": "Settings › My account › Security › Passkeys",
+        "body": "When the operator asks for a second factor, a passkey counts as one. That now holds for accounts without a password of their own too, which sign in only through a provider such as authentik: they add a passkey when nexnotes asks for it. When the provider checks the second factor itself, nexnotes does not ask again."
+      },
+      {
+        "title": "A passkey after signing in at the provider",
+        "where": "Sign-in",
+        "body": "When you sign in through a provider that does not check the second factor itself, nexnotes asks for it as after the password: for the code from your authenticator app or for your passkey."
+      },
+      {
+        "title": "Recovery codes for every second factor",
+        "where": "Settings › My account › Security › Recovery codes",
+        "body": "Whoever has only a passkey as the second factor now gets recovery codes too, along with the first passkey. You make new codes with your password or, without one, after signing in at the provider again. nexnotes shows the codes only once: save them before you close the window."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "“Sign out everywhere else” now asks before it signs out your other browsers and devices.",
+      "When the operator asks for a second factor your account does not have yet, the iPhone app syncs again once you have set it up in the browser."
+    ]
+  },
   "1.8.0": {
     "lead": "Links now also lead to a heading in the same note and to other notes. Your notes stay as they are.",
     "sections": [

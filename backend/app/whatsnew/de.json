@@ -1,4 +1,34 @@
 {
+  "1.9.0": {
+    "lead": "Anmelden und Sicherheit sind jetzt in allen nex-Apps gleich: ein Abschnitt Sicherheit, Passkeys als zweiter Faktor für jedes Konto und Wiederherstellungscodes für jeden zweiten Faktor. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Alles an einem Ort",
+        "where": "Einstellungen › Mein Konto › Sicherheit",
+        "body": "Passwort, Authenticator-App, Passkeys, Wiederherstellungscodes und die Geräte, auf denen du angemeldet bist, stehen jetzt in einem Abschnitt, aufgebaut wie in den anderen nex-Apps. Einen Passkey fügst du in einem Fenster hinzu, den Namen schlägt nexnotes nach deinem Gerät vor."
+      },
+      {
+        "title": "Passkey als zweiter Faktor, auch ohne Passwort",
+        "where": "Einstellungen › Mein Konto › Sicherheit › Passkeys",
+        "body": "Verlangt der Betreiber einen zweiten Faktor, zählt ein Passkey dafür. Das gilt jetzt auch für Konten ohne eigenes Passwort, die sich nur über einen Anbieter wie authentik anmelden: Sie fügen einen Passkey hinzu, wenn nexnotes danach fragt. Prüft der Anbieter den zweiten Faktor selbst, fragt nexnotes nicht noch einmal."
+      },
+      {
+        "title": "Passkey nach der Anmeldung beim Anbieter",
+        "where": "Anmeldung",
+        "body": "Meldest du dich über einen Anbieter an, der den zweiten Faktor nicht selbst prüft, fragt nexnotes danach wie nach dem Passwort: nach dem Code aus deiner Authenticator-App oder nach deinem Passkey."
+      },
+      {
+        "title": "Wiederherstellungscodes für jeden zweiten Faktor",
+        "where": "Einstellungen › Mein Konto › Sicherheit › Wiederherstellungscodes",
+        "body": "Auch wer als zweiten Faktor nur einen Passkey hat, bekommt jetzt Wiederherstellungscodes, mit dem ersten Passkey gleich dazu. Neue Codes erzeugst du mit deinem Passwort oder, ohne Passwort, nach einer frischen Anmeldung beim Anbieter. nexnotes zeigt die Codes nur einmal: Speichere sie, bevor du das Fenster schließt."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "„Überall sonst abmelden“ fragt jetzt nach, bevor es deine anderen Browser und Geräte abmeldet.",
+      "Verlangt der Betreiber einen zweiten Faktor, den dein Konto noch nicht hat, gleicht die iPhone-App erst wieder ab, wenn du ihn im Browser eingerichtet hast."
+    ]
+  },
   "1.8.0": {
     "lead": "Links führen jetzt auch zu einer Überschrift in derselben Notiz und zu anderen Notizen. Deine Notizen bleiben, wie sie sind.",
     "sections": [
