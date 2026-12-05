@@ -15,7 +15,7 @@ from app.db import SessionLocal
 from app.main import app
 from app.models import SIGN_IN_OIDC, Account
 from app.security import MAX_FAILURES, SESSION_COOKIE, brake, start_session
-from app.services import totp
+from app.services import settings_service, totp
 from app.vendor.nexkonten import factor
 
 from .conftest import PASSWORD, make_account, sign_in
@@ -403,7 +403,12 @@ def test_required_mode_lets_an_account_without_a_second_factor_only_enrol(
     assert anna.get("/api/oidc/me").status_code == 200
 
 
-def test_accounts_from_a_provider_bring_their_own_second_factor(client: TestClient, operator: Account) -> None:
+def test_accounts_from_a_provider_are_spared_only_where_no_passkey_can_be_added(
+    client: TestClient, operator: Account
+) -> None:
+    """konten 1.4.0 (``common.factor_spared``): an account without a password gets no authenticator; where no passkey
+    can be added here (no public address entered, a page on localhost does not count), required mode does not lock it
+    out, so that nobody is shut out without a way in."""
     with SessionLocal() as db:
         row = Account(name="idp-user", role="member", sign_in=SIGN_IN_OIDC, email="u@example.com")
         db.add(row)
@@ -413,10 +418,11 @@ def test_accounts_from_a_provider_bring_their_own_second_factor(client: TestClie
     other.cookies.set(SESSION_COOKIE, token)
     refused = other.post("/api/auth/totp/begin")
     assert refused.status_code == 409 and refused.json()["detail"]["code"] == "oidc_account"
-    # Required mode does not lock such an account out either.
     enrol(client)
     assert client.put("/api/settings", json={"two_factor_required": True}).status_code == 200
-    assert other.get("/api/oidc/me").status_code == 200
+    assert other.get("/api/oidc/me", headers={"origin": PAGE}).status_code == 200
+    me = other.get("/api/auth/me", headers={"origin": PAGE}).json()
+    assert me["factor_state"] == "none" and me["second_factor_setup_required"] is False
     with SessionLocal() as db:
         assert db.scalar(select(Account.totp_secret_enc).where(Account.name == "idp-user")) == ""
 
@@ -440,24 +446,77 @@ def test_required_mode_lets_an_account_add_a_passkey_instead_and_go_on(client: T
     assert [key["uid"] for key in anna.get("/api/auth/passkeys").json()] == [made["uid"]]
 
 
-def test_an_account_without_a_password_adds_a_passkey_where_a_factor_is_required(
+#: A public https address of the app: there an account without a password can add a passkey (``passkeys.can_add``).
+PUBLIC = "https://notes.example.com"
+
+
+def public_address(url: str = PUBLIC) -> None:
+    with SessionLocal() as db:
+        settings_service.save(db, {"public_url": url})
+
+
+def test_an_account_without_a_password_is_locked_until_it_adds_a_passkey(
     client: TestClient, operator: Account
 ) -> None:
-    """An account through a provider gets no authenticator (``oidc_account``); where the operator requires a factor,
-    ``factor_state`` says ``required`` (the box reads ``account.factorPasskeyHere``) and a passkey is its way, after a
-    fresh sign-in at the provider. nexnotes locks such an account out of nothing meanwhile (it brings the provider's
-    factor), and afterwards the factor counts as there."""
+    """konten 1.4.0 (the same in every app): where the operator requires a factor and a passkey can be added here, an
+    account through a provider that does not check the factor owes one, a passkey (no authenticator, ``oidc_account``).
+    It reaches only the page that asks for it, ``factor_state`` and the lock say the same; the passkey frees it."""
+    public_address()
     other, _seed = provider_account()
     enrol(client)
     assert client.put("/api/settings", json={"two_factor_required": True}).status_code == 200
     me = other.get("/api/auth/me").json()
-    assert me["factor_state"] == "required" and me["second_factor_setup_required"] is False
+    assert me["factor_state"] == "required" and me["second_factor_setup_required"] is True
+    blocked = other.get("/api/oidc/me")
+    assert blocked.status_code == 403 and blocked.json()["detail"]["code"] == "second_factor_setup_required"
     assert other.post("/api/auth/totp/begin").json()["detail"]["code"] == "oidc_account"
-    made = add_passkey(other, "")
+    made = add_passkey(other, "", page=PUBLIC)
     assert len(made["recovery_codes"]) == factor.RECOVERY_CODES
     me = other.get("/api/auth/me").json()
     assert me["factor_state"] == "passkey" and me["second_factor_setup_required"] is False
     assert other.get("/api/oidc/me").status_code == 200
+
+
+@pytest.mark.parametrize("how", ["http", "passkeys_off"])
+def test_an_account_without_a_password_is_spared_where_no_passkey_can_be_added(
+    client: TestClient, operator: Account, how: str
+) -> None:
+    """The public address is not https, or the operator switched passkeys off: no way to a factor here, no lock."""
+    if how == "http":
+        public_address("http://notes.example.com")
+    else:
+        public_address()
+        with SessionLocal() as db:
+            settings_service.save(db, {"passkeys_allowed": False})
+    other, _seed = provider_account()
+    enrol(client)
+    assert client.put("/api/settings", json={"two_factor_required": True}).status_code == 200
+    me = other.get("/api/auth/me").json()
+    assert me["factor_state"] == "none" and me["second_factor_setup_required"] is False
+    assert other.get("/api/oidc/me").status_code == 200
+
+
+def test_an_account_without_a_password_through_a_provider_that_checks_the_factor_is_not_locked(
+    client: TestClient, operator: Account
+) -> None:
+    """A session through a provider whose entry checks the second factor (``provider_checked``) asks nothing here,
+    though a passkey could be added; ``factor_state`` says so too."""
+    public_address()
+    enrol(client)
+    assert client.put("/api/settings", json={"two_factor_required": True}).status_code == 200
+    with SessionLocal() as db:
+        row = Account(name="idp-trust", role="member", sign_in=SIGN_IN_OIDC, email="t@example.com")
+        db.add(row)
+        db.commit()
+        checked = start_session(db, row, "127.0.0.1", "tests", provider_checked=True)
+        unchecked = start_session(db, row, "127.0.0.1", "tests")
+    for token, locked in ((checked, False), (unchecked, True)):
+        browser = TestClient(app, base_url="http://testserver", headers={"X-Nexnotes-Client": "tab-idptrust"})
+        browser.cookies.set(SESSION_COOKIE, token)
+        me = browser.get("/api/auth/me").json()
+        assert me["second_factor_setup_required"] is locked
+        assert me["factor_state"] == ("required" if locked else "none")
+        assert browser.get("/api/oidc/me").status_code == (403 if locked else 200)
 
 
 def test_a_waiting_setup_shows_the_same_qr_code_again(client: TestClient, operator: Account) -> None:
@@ -493,14 +552,16 @@ def test_turning_it_off_goes_through_the_module_with_its_brake(client: TestClien
 PAGE = "http://localhost:5173"
 
 
-def add_passkey(client: TestClient, password: str = PASSWORD) -> dict:
-    """Adds a passkey in software to the signed-in account; returns the answer of ``finish``."""
+def add_passkey(client: TestClient, password: str = PASSWORD, *, page: str = PAGE) -> dict:
+    """Adds a passkey in software to the signed-in account, on ``page``; returns the answer of ``finish``."""
+    from urllib.parse import urlsplit
+
     from .nexkonten.webauthn_device import Device
 
-    begun = client.post("/api/auth/passkeys/begin", json={"password": password}, headers={"origin": PAGE})
+    begun = client.post("/api/auth/passkeys/begin", json={"password": password}, headers={"origin": page})
     assert begun.status_code == 200, begun.text
-    credential = Device(PAGE, "localhost").create(begun.json()["options"])
-    finished = client.post("/api/auth/passkeys/finish", headers={"origin": PAGE},
+    credential = Device(page, urlsplit(page).hostname or "").create(begun.json()["options"])
+    finished = client.post("/api/auth/passkeys/finish", headers={"origin": page},
                            json={"token": begun.json()["token"], "credential": credential, "name": "Phone"})
     assert finished.status_code == 200, finished.text
     return finished.json()

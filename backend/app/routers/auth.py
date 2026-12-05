@@ -270,7 +270,9 @@ def account_view(account: AccountRow, db: Session | None = None) -> dict[str, An
         "mail_server": kontenpost.can_mail(db) if db is not None else False,
         "two_factor": bool(account.totp_secret_enc),
         # "On" or "Off" beside the heading of the second factor (``SECOND_FACTOR_STATE``, konten 0.3.6).
-        "factor_state": nexkonten.factor.state(KontenStore(db), account.id) if db is not None else (
+        # The same as the lock (``totp.setup_required``): with the provider's check of this session (konten 1.4.0).
+        "factor_state": nexkonten.factor.state(KontenStore(db), account.id,
+                                               provider_checked=account.provider_checked) if db is not None else (
             nexkonten.SECOND_FACTOR_ACTIVE if account.totp_secret_enc else nexkonten.SECOND_FACTOR_NONE),
         # NEXNOTES_SECOND_FACTOR_OFF: the emergency hammer holds, no second factor is asked of anybody (the page says
         # so plainly, ``account.secondFactorOff``).
@@ -342,6 +344,7 @@ def sign_in(db: DbSession, request: Request, response: Response, account: Accoun
             if kontenpost.queue(db, mail, where=request.headers.get("user-agent", "")):
                 logger.info("Mail about a new sign-in queued name=%s", account.name)
     logger.info("Signed in name=%s", account.name)
+    account.provider_checked = provider_checked
     return account_view(account, db)
 
 
