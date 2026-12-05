@@ -77,6 +77,7 @@ logger = logging.getLogger("nexnotes.oidc")
 
 #: Where the sign-in page asks for the code of nexnotes' own second factor after a provider that is not trusted.
 CODE_STEP = "/login?step=code"
+
 #: Codes that cost nothing to produce (a forged return, a braked sender): they do not count against the sender.
 FREE_REFUSALS = ("oidc_state_mismatch", "too_many_attempts", "oidc_not_configured")
 #: The page a direct link asked for travels next to the attempt (the module's cookie knows nothing of it), at the same
@@ -314,13 +315,16 @@ async def _returned(slug: str, request: Request) -> RedirectResponse:
         row = s.db.get(AccountRow, signed.account_id)
         assert row is not None
         logs.set_actor(row.name)
-        if signed.second_factor_due:
-            # The provider is not trusted with the second factor and the account has one here: the same waiting
-            # sign-in as after the password, the code step of the sign-in page finishes it.
-            response = _redirect(flow.arrived(arrival, CODE_STEP + (f"&next={quote(landing, safe='')}" if landing
-                                                                    else "")), request)
-            response.set_cookie(PENDING_COOKIE, totp.start_pending(row.id), max_age=totp.PENDING_SECONDS,
-                                httponly=True, samesite="lax", secure=secure_cookie(request), path="/api/auth")
+        step = _step_after_provider(s.db, row.id, landing, trusted=arrival.provider.trusts_second_factor) \
+            if signed.second_factor_due else ""
+        if step:
+            # The provider is not trusted with the second factor and nexnotes asks one of the account, as after the
+            # password (``common.next_step``, konten 1.4.0): the same waiting sign-in, finished on the code step of
+            # the sign-in page by a code or by a passkey.
+            response = _redirect(flow.arrived(arrival, step), request)
+            response.set_cookie(PENDING_COOKIE, totp.start_pending(row.id, by_provider=True),
+                                max_age=totp.PENDING_SECONDS, httponly=True, samesite="lax",
+                                secure=secure_cookie(request), path="/api/auth")
             logger.info("Provider accepted, second factor waiting name=%s", row.name)
             return response
         response = _redirect(flow.arrived(arrival, landing), request)
@@ -329,6 +333,26 @@ async def _returned(slug: str, request: Request) -> RedirectResponse:
         # A provider that checks the second factor itself has checked it: this sign-in is not sent to set one up.
         sign_in(s.db, request, response, row, provider_checked=arrival.provider.trusts_second_factor, tell=True)
         return response
+
+
+def _step_after_provider(db: Any, account_id: int, landing: str | None, *, trusted: bool) -> str:
+    """konten 1.4.0, the same as after the password: where ``common.next_step`` sends the account after a provider,
+    as the address of the sign-in page's code step (``passkey=1`` offers "Use a passkey": the account has passkeys;
+    ``code=0`` hides the code field: a passkey alone and no recovery code left; the password step's answer
+    ``passkey`` and ``code``), or "" where it goes straight on (the required page, if it owes a factor)."""
+    store = KontenStore(db)
+    konto = store.get_account(account_id)
+    if konto is None:
+        return ""
+    step = nexkonten.common.next_step(store, konto, provider_checked=trusted)
+    if step not in (nexkonten.NEXT_SECOND_FACTOR, nexkonten.NEXT_PASSKEY):
+        return ""
+    where = CODE_STEP
+    if store.passkeys_of(account_id):
+        where += "&passkey=1"
+    if step == nexkonten.NEXT_PASSKEY and not store.recovery_hashes(account_id):
+        where += "&code=0"
+    return where + (f"&next={quote(landing, safe='')}" if landing else "")
 
 
 @router.get("/callback", summary="The return from the provider of the entry oidc (the address before the list)")

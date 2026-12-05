@@ -132,6 +132,28 @@ describe('the sign-in page', () => {
     await render(<LoginPage />, '/login?step=code')
     expect(box.textContent).toContain(i18n.t('auth.code.title'))
     expect(box.querySelector('input[autocomplete="one-time-code"]')).not.toBeNull()
+    expect(buttons()).not.toContain(i18n.t('account.passkeySignIn'))
+  })
+
+  it('offers the passkey after a provider as after the password (?step=code&passkey=1, &code=0 without a code)', async () => {
+    const { LoginPage } = await import('./AuthPages')
+    // A browser that can do passkeys (taken away again below: the other tests run without).
+    Object.defineProperty(window, 'PublicKeyCredential', { value: function PublicKeyCredential() {}, configurable: true })
+    Object.defineProperty(navigator, 'credentials', { value: { get: vi.fn() }, configurable: true })
+    onTestFinished(() => {
+      delete (window as { PublicKeyCredential?: unknown }).PublicKeyCredential
+      delete (navigator as { credentials?: unknown }).credentials
+    })
+    handler = (_m, path) => (path === '/api/auth/methods' ? { status: 200, body: { password: true, providers } } : undefined)
+    await render(<LoginPage />, '/login?step=code&passkey=1')
+    expect(box.querySelector('input[autocomplete="one-time-code"]')).not.toBeNull()
+    expect(buttons()).toContain(i18n.t('account.passkeySignIn'))
+    act(() => root.unmount())
+    root = createRoot(box)
+    await render(<LoginPage />, '/login?step=code&passkey=1&code=0')
+    expect(box.textContent).toContain(i18n.t('account.passkeysHint'))
+    expect(box.querySelector('input[autocomplete="one-time-code"]')).toBeNull()
+    expect(buttons()).toContain(i18n.t('account.passkeySignIn'))
   })
 })
 
