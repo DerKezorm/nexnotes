@@ -421,6 +421,45 @@ def test_accounts_from_a_provider_bring_their_own_second_factor(client: TestClie
         assert db.scalar(select(Account.totp_secret_enc).where(Account.name == "idp-user")) == ""
 
 
+def test_required_mode_lets_an_account_add_a_passkey_instead_and_go_on(client: TestClient, operator: Account) -> None:
+    """konten 1.4.0: the page that asks for the factor shows the box "Passkeys" too. Its routes stay open while the
+    account may only set up its factor; the first passkey brings the recovery codes and frees the account."""
+    anna = person("anna")
+    enrol(client)
+    assert client.put("/api/settings", json={"two_factor_required": True}).status_code == 200
+    me = anna.get("/api/auth/me").json()
+    assert me["second_factor_setup_required"] is True and me["factor_state"] == "required"
+    assert anna.get("/api/oidc/me").status_code == 403
+    assert anna.get("/api/auth/passkeys").json() == []
+    made = add_passkey(anna)
+    assert made["uid"] and len(made["recovery_codes"]) == factor.RECOVERY_CODES
+    me = anna.get("/api/auth/me").json()
+    assert me["second_factor_setup_required"] is False and me["factor_state"] == "passkey"
+    assert me["passkeys"] == 1 and me["two_factor_recovery_left"] == factor.RECOVERY_CODES
+    assert anna.get("/api/oidc/me").status_code == 200
+    assert [key["uid"] for key in anna.get("/api/auth/passkeys").json()] == [made["uid"]]
+
+
+def test_an_account_without_a_password_adds_a_passkey_where_a_factor_is_required(
+    client: TestClient, operator: Account
+) -> None:
+    """An account through a provider gets no authenticator (``oidc_account``); where the operator requires a factor,
+    ``factor_state`` says ``required`` (the box reads ``account.factorPasskeyHere``) and a passkey is its way, after a
+    fresh sign-in at the provider. nexnotes locks such an account out of nothing meanwhile (it brings the provider's
+    factor), and afterwards the factor counts as there."""
+    other, _seed = provider_account()
+    enrol(client)
+    assert client.put("/api/settings", json={"two_factor_required": True}).status_code == 200
+    me = other.get("/api/auth/me").json()
+    assert me["factor_state"] == "required" and me["second_factor_setup_required"] is False
+    assert other.post("/api/auth/totp/begin").json()["detail"]["code"] == "oidc_account"
+    made = add_passkey(other, "")
+    assert len(made["recovery_codes"]) == factor.RECOVERY_CODES
+    me = other.get("/api/auth/me").json()
+    assert me["factor_state"] == "passkey" and me["second_factor_setup_required"] is False
+    assert other.get("/api/oidc/me").status_code == 200
+
+
 def test_a_waiting_setup_shows_the_same_qr_code_again(client: TestClient, operator: Account) -> None:
     """konten 0.3.4 (``factor.pending_setup``): after a reload the page gets the same secret and QR code back, until
     a code confirms it; nothing waits before ``begin`` and after the confirmation."""

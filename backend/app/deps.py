@@ -125,9 +125,12 @@ def client_ip(request: Request) -> str:
     return normal_address(hops[0] if hops else peer)
 
 
-#: What an account that must set up its second factor may still reach: itself, the way out, and the setup.
+#: What an account that must set up its second factor may still reach: itself, the way out, and the setup, of an
+#: authenticator or of a passkey (konten 1.4.0: the page that asks for the factor shows the box "Passkeys" too; the
+#: first passkey frees the account, ``totp.factor_missing``).
 SETUP_ONLY_PATHS = {
     "/api/auth/me", "/api/auth/logout", "/api/auth/totp/begin", "/api/auth/totp/setup", "/api/auth/totp/confirm",
+    "/api/auth/passkeys", "/api/auth/passkeys/begin", "/api/auth/passkeys/finish",
 }
 #: And its API keys (module schluessel, Bauplan E33): it may list and make them, they rest until the second factor is
 #: there ("Wirkt erst, wenn du einen zweiten Faktor einrichtest."; ``KeyStore.keys_wait``, refused on use).
