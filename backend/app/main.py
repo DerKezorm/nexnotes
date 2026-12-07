@@ -65,6 +65,7 @@ from .routers import guide as guide_router
 from .routers import immich as immich_router
 from .routers import logs as logs_router
 from .routers import mcp as mcp_router
+from .routers import nexdesign_designs as nexdesign_designs_router
 from .routers import nexlore as nexlore_router
 from .routers import nextasks as nextasks_router
 from .routers import notelinks as notelinks_router
@@ -130,7 +131,8 @@ FEATURE_ROUTERS: list = [folders, notes_router, vault_router, tags_router, searc
                          mcp_router, smart_folders_router, nextasks_router, tokens_router, guide_router,
                          app_pairing_router, app1_router, app1_member_router, app1_smart_router, app1_trash_router,
                          app1_files_router, app1_share_router, app1_import_router, app_links_router,
-                         verbinden_router, nexlore_router, contacts_router, canvas_boards_router, notelinks_router]
+                         verbinden_router, nexlore_router, contacts_router, canvas_boards_router, notelinks_router,
+                         nexdesign_designs_router]
 
 
 def _read_log_mode() -> tuple[str, datetime | None]:

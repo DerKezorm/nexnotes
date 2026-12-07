@@ -406,3 +406,36 @@ def test_boards_for_a_note_show_only_title_space_and_picture(world: Any) -> None
         assert set(board) <= BOARD_FIELDS and {"id", "title"} <= set(board), board
         assert board.get("picture") is None or isinstance(board["picture"], str), board
         _only_a_place(board.get("space"))
+
+
+#: V67 (since 0.5.0): what a design for a note or a page may name; never what lies on it, its folder or its shares.
+DESIGN_FIELDS = {"id", "name", "updated", "picture", "open"}
+
+
+def test_designs_for_a_note_show_only_name_and_the_picture_of_the_first_page(world: Any) -> None:
+    """V67 (since 0.5.0): the narrow purpose ``designs.read`` (nexdesign for nexnotes and nexlore, "Einfügen ›
+    Design") gives a design's id, name, when it changed, the way to the picture of its first page and the path that
+    opens it, never its texts, folder or shares; nexnotes and nexlore read it, nexdesign uses nothing at them (a design
+    goes into a note or a page as a picture with "Auffrischen", DESIGN-23)."""
+    app_name = world.app.config().app_name
+    catalog = world.pkg.CATALOG
+    assert catalog.uses("nexnotes", "nexdesign") == ("designs.read",)
+    assert catalog.uses("nexlore", "nexdesign") == ("designs.read",)
+    assert catalog.uses("nexdesign", "nexnotes") == () and catalog.uses("nexdesign", "nexlore") == ()
+    assert set(world.pkg.PURPOSES["nexdesign"]) == {"designs.read"}
+    designs = world.pkg.PURPOSES["nexdesign"]["designs.read"]
+    assert designs.level == "read" and designs.areas and not designs.person
+    readers = sorted(app for pair in catalog.pairs for app, uses in pair.uses.items() if "designs.read" in uses)
+    assert readers == ["nexlore", "nexnotes"], readers
+    granted = world.pkg.PURPOSES[app_name]
+    if "designs.read" not in granted or "designs.read" not in catalog.uses(world.partner.name, app_name):
+        # Only nexdesign grants it, and only its partners nexnotes and nexlore read it; elsewhere the catalog suffices.
+        return
+    assert world.connect("partner").status_code == 200
+    answer = world.partner_calls_app(world.app.probe("designs.read"))
+    assert getattr(answer, "status", None) == 200, answer
+    found = world.app.designs(answer.data)
+    assert found, "APP: the owner has at least one design"
+    for design in found:
+        assert set(design) <= DESIGN_FIELDS and {"id", "name"} <= set(design), design
+        assert design.get("picture") is None or isinstance(design["picture"], str), design

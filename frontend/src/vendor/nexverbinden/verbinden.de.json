@@ -199,6 +199,9 @@
     },
     "nexcanvas": {
       "boards.read": "Boards sehen (Titel und Vorschaubild)"
+    },
+    "nexdesign": {
+      "designs.read": "Designs sehen (Name und Bild der ersten Seite)"
     }
   },
   "about": {
@@ -220,7 +223,9 @@
     "nexfolk+nexpaper": "Im Kontakt die Dokumente der Person.",
     "nexfolk+nexnotes": "Kontakte in Notizen, als Name oder als Karte mit Bild.",
     "nexcanvas+nexfolk": "Kontakte als Karte mit Bild aufs Board.",
-    "nexcanvas+nexnotes": "Notizen auf Boards, Boards in Notizen."
+    "nexcanvas+nexnotes": "Notizen auf Boards, Boards in Notizen.",
+    "nexdesign+nexnotes": "Designs als Bild in Notizen.",
+    "nexdesign+nexlore": "Designs als Bild in Seiten."
   },
   "areaActions": {
     "nextasks": {
@@ -369,6 +374,14 @@
     "nexcanvas": {
       "boards.read": {
         "object": "Boards",
+        "verbs": [
+          "sehen"
+        ]
+      }
+    },
+    "nexdesign": {
+      "designs.read": {
+        "object": "Designs",
         "verbs": [
           "sehen"
         ]

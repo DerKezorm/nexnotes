@@ -5,7 +5,8 @@ nexnotes is a guest at nextasks (tasks to read and write, NOTES-19) and at the o
 add), since NOTES-30 a guest at nexfolk (business cards, ``services/contacts.py``), and the host of nextime (it adds
 notes into the folders it was given). Since verbinden 0.4.0 (V66) nexnotes and nexcanvas read each other: nexcanvas
 reads notes here for a card on a board (``notes.read``, ``routers/api_v1_cards.py``), nexnotes reads boards there for
-"Einfügen › Board" (``boards.read``, ``services/canvas_boards.py``). What a connection opens here is
+"Einfügen › Board" (``boards.read``, ``services/canvas_boards.py``). Since verbinden 0.5.0 (V67) nexnotes reads designs
+at nexdesign for "Einfügen › Design" (``designs.read``, ``services/designs.py``). What a connection opens here is
 ``POST /api/v1/notes`` (``notes.add``) or ``/api/v1/note-cards`` (``notes.read``) in the folders given, nothing else
 (``routers/api_v1.wall``).
 
@@ -45,10 +46,10 @@ logger = logging.getLogger("nexnotes.connect")
 #: nexnotes' tokens for its partners: never the start of one of its API keys (``nn_api_``, ``nn_mcp_``, ``nnd_``).
 #: Partners in use (V20): nextasks (tasks, NOTES-19), nexlore (a note into it), nextime (adds notes here), nexfolk
 #: (business cards for a contact in a note, NOTES-30, verbinden 0.3.0), nexcanvas (notes on boards, boards in notes,
-#: verbinden 0.4.0).
+#: verbinden 0.4.0), nexdesign (designs in notes, verbinden 0.5.0).
 CONFIG = nexverbinden.AppConfig(app_name="nexnotes", version=__version__, access_prefix="nnx_",
                                 refresh_prefix="nnxr_", code_prefix="nnxc_",
-                                in_use=("nextasks", "nexlore", "nextime", "nexfolk", "nexcanvas"))
+                                in_use=("nextasks", "nexlore", "nextime", "nexfolk", "nexcanvas", "nexdesign"))
 #: The module's settings under nexnotes' names (``connect.connections``, ``connect.addresses``).
 SETTING_PREFIX = "connect."
 #: How the sealing of the module's secrets is told apart from nexnotes' other sealed texts.

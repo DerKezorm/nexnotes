@@ -199,6 +199,9 @@
     },
     "nexcanvas": {
       "boards.read": "Voir les tableaux (titre et aperçu)"
+    },
+    "nexdesign": {
+      "designs.read": "Voir les designs (nom et image de la première page)"
     }
   },
   "about": {
@@ -220,7 +223,9 @@
     "nexfolk+nexpaper": "Les documents de la personne dans le contact.",
     "nexfolk+nexnotes": "Des contacts dans les notes, comme nom ou comme carte avec photo.",
     "nexcanvas+nexfolk": "Des contacts comme carte avec photo sur le tableau.",
-    "nexcanvas+nexnotes": "Des notes sur les tableaux, des tableaux dans les notes."
+    "nexcanvas+nexnotes": "Des notes sur les tableaux, des tableaux dans les notes.",
+    "nexdesign+nexnotes": "Des designs en image dans les notes.",
+    "nexdesign+nexlore": "Des designs en image dans les pages."
   },
   "areaActions": {
     "nextasks": {
@@ -369,6 +374,14 @@
     "nexcanvas": {
       "boards.read": {
         "object": "les tableaux",
+        "verbs": [
+          "voir"
+        ]
+      }
+    },
+    "nexdesign": {
+      "designs.read": {
+        "object": "designs",
         "verbs": [
           "voir"
         ]

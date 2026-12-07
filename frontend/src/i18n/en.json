@@ -1675,5 +1675,32 @@
       "notConnected": "nexnotes is not connected to your nexcanvas yet. Connect it under My account › Connections; then you can insert boards with their picture into notes.",
       "toConnections": "Go to connections"
     }
+  },
+  "designs": {
+    "insert": "Design",
+    "loading": "Fetching the picture from nexdesign …",
+    "untitled": "Untitled design",
+    "pictureOf": "Picture of the design {{name}}",
+    "taken": "Picture of {{when}}",
+    "refresh": "Refresh",
+    "open": "Open in nexdesign",
+    "remove": "Remove design",
+    "unreachable": "nexdesign cannot be reached right now; the picture stays the last known.",
+    "gone": "This design is no longer in nexdesign, or nexnotes may no longer read it. The picture stays the last known.",
+    "elsewhere": "This design is in another nexdesign than the one connected to your account.",
+    "notConnected": "nexdesign is not connected to your account.",
+    "dialog": {
+      "title": "Insert design",
+      "search": "Search in nexdesign",
+      "placeholder": "Name of the design or words on it",
+      "empty": "No designs yet",
+      "emptyHint": "Create something in nexdesign first.",
+      "none": "No design matches.",
+      "more": "There are more designs. Type more to narrow them down.",
+      "hint": "Several pages: the first page comes in. The picture stays until you refresh it.",
+      "insert": "Insert",
+      "notConnected": "nexnotes is not connected to your nexdesign yet. Connect it under My account › Connections; then you can insert designs with their picture into notes.",
+      "toConnections": "Go to connections"
+    }
   }
 }

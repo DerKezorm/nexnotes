@@ -7,6 +7,8 @@ import { boardOf } from '../boards/api'
 import { BoardCardBlock } from '../boards/BoardCard'
 import { contactRef } from '../contacts/api'
 import { ContactCardBlock } from '../contacts/ContactCard'
+import { designOf } from '../nexdesign/api'
+import { DesignCardBlock } from '../nexdesign/DesignCard'
 import { DrawingBlock } from '../sketches/DrawingBlock'
 import { RecordingBlock } from '../sketches/RecordingBlock'
 import { AttachmentBlock, LinkCardBlock, SealedOr } from './blocks'
@@ -39,6 +41,9 @@ export function BlockView({ node, editor, getPos, updateAttributes, deleteNode, 
       ) : node.type.name === 'linkPreview' && boardOf(attrs.href) ? (
         // A board from nexcanvas (verbinden 0.4.0): a link card to its board address, its picture a snapshot.
         <BoardCardBlock noteId={noteId} attrs={attrs as unknown as LinkCard} editable={editable} onRemove={remove} onRefreshed={(fresh) => updateAttributes(fresh)} />
+      ) : node.type.name === 'linkPreview' && designOf(attrs.href) ? (
+        // A design from nexdesign (verbinden 0.5.0): a link card to its design address, its picture a snapshot.
+        <DesignCardBlock noteId={noteId} attrs={attrs as unknown as LinkCard} editable={editable} onRemove={remove} onRefreshed={(fresh) => updateAttributes(fresh)} />
       ) : node.type.name === 'linkPreview' ? (
         <LinkCardBlock attrs={attrs as unknown as LinkCard} actions={{ editable, onRemove: remove, onPlain: plain }} />
       ) : node.type.name === 'drawing' ? (

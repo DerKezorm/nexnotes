@@ -27,6 +27,8 @@ import './nextasks/register'
 import './contacts/register'
 // Boards from nexcanvas as link cards with their picture (verbinden 0.4.0).
 import './boards/register'
+// Designs from nexdesign as link cards with the picture of their first page (verbinden 0.5.0).
+import './nexdesign/register'
 // The cards of the other nex apps (module verbinden), in the place of nextasks' card of before.
 import './connect/register'
 // "Aus Immich" (NOTES-31, module immich): its card in Settings, Connections, after the other nex apps.

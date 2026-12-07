@@ -5,16 +5,16 @@ export const TOOL_WIDTH = 38
 export const STYLE_WIDTH = 160
 export const GROUP_LINE = 17
 /**
- * The tools in their groups (NOTES-3 AC-3): text style | bold … highlighter | lists | table, link, contact, board |
+ * The tools in their groups (NOTES-3 AC-3): text style | bold … highlighter | lists | table, link, contact, board, design |
  * quote, code | indenting, divider | undo, redo | text width, outline. A row breaks only between two groups, never
- * inside one. The contact (NOTES-30) and the board (nexcanvas, verbinden 0.4.0) are there only where the note offers
- * them.
+ * inside one. The contact (NOTES-30), the board (nexcanvas, verbinden 0.4.0) and the design (nexdesign, verbinden 0.5.0)
+ * are there only where the note offers them.
  */
 export const TOOL_GROUPS: string[][] = [
   ['style'],
   ['bold', 'italic', 'underline', 'strike', 'highlight'],
   ['bullet', 'ordered', 'task'],
-  ['table', 'link', 'contact', 'board'],
+  ['table', 'link', 'contact', 'board', 'design'],
   ['quote', 'code'],
   ['indent', 'outdent', 'divider'],
   ['undo', 'redo'],

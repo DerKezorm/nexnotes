@@ -488,6 +488,14 @@ class ReferenceApp:
                      "open": f"/board/{index}"}
                     for index, (area, title) in enumerate(seen, 1)
                 ]
+            elif purpose == "designs.read":
+                # V67 (since 0.5.0): a design for a note or a page names only its name, when it changed, the way to
+                # the picture of its first page and the path that opens it.
+                items = [
+                    {"id": index, "name": title, "updated": "2026-12-07T10:00:00+00:00",
+                     "picture": f"/api/v1/design-cards/{index}/picture", "open": f"/d/{index}"}
+                    for index, (_, title) in enumerate(seen, 1)
+                ]
             else:
                 items = [{"area": area, "title": title, "phone": "+49 30 000000"} for area, title in seen]
             return {"purpose": purpose, "items": items, "areas": sorted({area for area, _ in seen})}

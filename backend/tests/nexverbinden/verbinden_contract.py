@@ -123,6 +123,11 @@ class StandardAdapter:
         ``probe("boards.read")`` (JSON of the answer)."""
         raise NotImplementedError("APP: boards")
 
+    def designs(self, answer: Any) -> list[dict[str, Any]]:
+        """APP, only for an app that grants ``designs.read`` (nexdesign, since 0.5.0, V67): the designs in the answer
+        of ``probe("designs.read")`` (JSON of the answer)."""
+        raise NotImplementedError("APP: designs")
+
     def everything(self) -> str:
         """APP: all text the app keeps (its database as text), to look for tokens in it."""
         raise NotImplementedError("APP: everything")

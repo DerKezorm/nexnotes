@@ -199,6 +199,9 @@
     },
     "nexcanvas": {
       "boards.read": "See boards (title and preview picture)"
+    },
+    "nexdesign": {
+      "designs.read": "See designs (name and picture of the first page)"
     }
   },
   "about": {
@@ -220,7 +223,9 @@
     "nexfolk+nexpaper": "The person's documents in the contact.",
     "nexfolk+nexnotes": "Contacts in notes, as a name or as a card with a picture.",
     "nexcanvas+nexfolk": "Contacts as a card with a picture on the board.",
-    "nexcanvas+nexnotes": "Notes on boards, boards in notes."
+    "nexcanvas+nexnotes": "Notes on boards, boards in notes.",
+    "nexdesign+nexnotes": "Designs as a picture in notes.",
+    "nexdesign+nexlore": "Designs as a picture in pages."
   },
   "areaActions": {
     "nextasks": {
@@ -369,6 +374,14 @@
     "nexcanvas": {
       "boards.read": {
         "object": "boards",
+        "verbs": [
+          "see"
+        ]
+      }
+    },
+    "nexdesign": {
+      "designs.read": {
+        "object": "designs",
         "verbs": [
           "see"
         ]
