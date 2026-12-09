@@ -3,6 +3,14 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.10.1 – 2026-12-09
+
+### Added
+
+- Designs from nexdesign in the iPhone and iPad app: `hello` under `/api/app/1` names the feature `designs`. A paired
+  device uses the routes of the browser with its own token (`/api/nexdesign/status`, `/api/nexdesign/designs`, the
+  small picture, `POST /api/notes/{id}/designs`), the card's picture comes as every attachment.
+
 ## 1.10.0 – 2026-12-09
 
 ### Added

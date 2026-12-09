@@ -30,5 +30,9 @@
   "1.9.0": {
     "de": "sha256-6dCpsbPz/WrJVx7dFBBHBMwJCvhYDvEDbr6XjheqcoU=",
     "en": "sha256-1+LMWA4KkZYCshZfXjUh6b8tyIHaaTLVCbvh6ZQ5apY="
+  },
+  "1.10.0": {
+    "de": "sha256-RyyA6K1fgpw1LCv4wOChwJZv/dwCNNrwBUqOpKdf22g=",
+    "en": "sha256-9hwyPxjHFPVJWHm2vHl9SU7LgxWzQglP9mPymACYTF0="
   }
 }
