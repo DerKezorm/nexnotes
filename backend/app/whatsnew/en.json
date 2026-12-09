@@ -1,4 +1,21 @@
 {
+  "1.10.0": {
+    "lead": "Designs from nexdesign now come into your notes with their picture. Your notes stay as they are.",
+    "sections": [
+      {
+        "title": "Designs from nexdesign",
+        "where": "Note › Design",
+        "body": "Beside “Board” in the toolbar of a note there is now “Design”. You look for a design in your nexdesign, by name or by words on it, see a small picture of its first page beforehand and put it in with “Insert”: as a card with picture and name. “Open in nexdesign” leads to the design. The picture is a snapshot; “Refresh” fetches the new state, nothing changes by itself. When the design is gone or nexdesign cannot be reached, the card says so and keeps the last picture."
+      },
+      {
+        "title": "Connect with one click",
+        "where": "Settings › My account › Connections › nexdesign",
+        "body": "You connect once, as with the other nex apps. nexnotes may only read the designs, never change them. “Disconnect” ends the connection on both sides."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.9.0": {
     "lead": "Signing in and security now work the same in all nex apps: one section Security, passkeys as a second factor for every account and recovery codes for every second factor. Your notes stay as they are.",
     "sections": [

@@ -3,6 +3,16 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.10.0 – 2026-12-09
+
+### Added
+
+- **Designs from nexdesign** (module verbinden 0.5.0, `designs.read`): **Design** beside **Board** in the toolbar of a
+  note finds a design in nexdesign (the ones changed last, or by name and words on them) with a small picture of its
+  first page and puts it at the cursor as a card with picture and name. **Open in nexdesign** opens it, **Refresh**
+  takes a new picture (never by itself); a design that is gone or a nexdesign that cannot be reached is said, the last
+  picture stays. nexnotes only reads designs.
+
 ## 1.9.0 – 2026-12-06
 
 Sign-in and security as in every nex app (shared module konten 1.4.0).

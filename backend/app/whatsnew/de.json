@@ -1,4 +1,21 @@
 {
+  "1.10.0": {
+    "lead": "Designs aus nexdesign kommen jetzt mit ihrem Bild in deine Notizen. Deine Notizen bleiben, wie sie sind.",
+    "sections": [
+      {
+        "title": "Designs aus nexdesign",
+        "where": "Notiz › Design",
+        "body": "Neben „Board“ in der Leiste einer Notiz steht jetzt „Design“. Du suchst ein Design in deinem nexdesign, nach Namen oder nach Wörtern darauf, siehst vorab ein kleines Bild der ersten Seite und fügst es mit „Einfügen“ ein: als Karte mit Bild und Namen. „In nexdesign öffnen“ führt zum Design. Das Bild ist ein Abzug; „Auffrischen“ holt den neuen Stand, von selbst ändert sich nichts. Gibt es das Design nicht mehr oder ist nexdesign nicht erreichbar, sagt die Karte das und behält das letzte Bild."
+      },
+      {
+        "title": "Verbinden mit einem Klick",
+        "where": "Einstellungen › Mein Konto › Verbindungen › nexdesign",
+        "body": "Verbunden wird einmal, wie bei den anderen nex-Apps. nexnotes darf die Designs nur lesen, nie ändern. „Trennen“ beendet die Verbindung auf beiden Seiten."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.9.0": {
     "lead": "Anmelden und Sicherheit sind jetzt in allen nex-Apps gleich: ein Abschnitt Sicherheit, Passkeys als zweiter Faktor für jedes Konto und Wiederherstellungscodes für jeden zweiten Faktor. Deine Notizen bleiben, wie sie sind.",
     "sections": [

@@ -26,5 +26,9 @@
   "1.8.0": {
     "de": "sha256-ViFXPZRoj6yIdpzbU6nJ0JnbEdip/HZ1SYPqF/MohPo=",
     "en": "sha256-+CYBg2jXDkqYg8RpPW49WzKIqfzCrcRYVa4yEEMP98g="
+  },
+  "1.9.0": {
+    "de": "sha256-6dCpsbPz/WrJVx7dFBBHBMwJCvhYDvEDbr6XjheqcoU=",
+    "en": "sha256-1+LMWA4KkZYCshZfXjUh6b8tyIHaaTLVCbvh6ZQ5apY="
   }
 }
