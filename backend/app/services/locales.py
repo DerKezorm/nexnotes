@@ -4,7 +4,7 @@ module sprachen 1.0.0 (E51). nexnotes was its model, so every name of before sta
 ``/api/locales`` are the module's (``main.py``), the same ways and answers as before, the list now with the built-in
 languages and ``built_in``, ``own``.
 
-German and English ship inside the frontend; a file for one of them lays its texts over the shipped ones. The page
+German, English and French ship inside the frontend; a file for one of them lays its texts over the shipped ones. The page
 makes the template itself (it knows the English texts), so the server has none.
 """
 
@@ -17,7 +17,7 @@ from ..vendor import nexsprachen
 from ..vendor.nexsprachen import *
 
 #: The languages nexnotes ships, in the order of its menus.
-BUILT_IN = {"de": "Deutsch", "en": "English"}
+BUILT_IN = {"de": "Deutsch", "en": "English", "fr": "Français"}
 
 
 def _folder() -> Path:

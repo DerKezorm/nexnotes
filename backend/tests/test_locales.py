@@ -224,7 +224,7 @@ def test_old_callers_get_the_same_answers(client: TestClient, folder: Path) -> N
     put(folder, "es.json", GOOD)
     listed = client.get("/api/locales").json()
     assert [(entry["code"], entry["built_in"], entry["own"], entry["keys"]) for entry in listed] == [
-        ("de", True, False, 0), ("en", True, False, 0), ("es", False, True, 3)]
+        ("de", True, False, 0), ("en", True, False, 0), ("fr", True, False, 0), ("es", False, True, 3)]
     assert all({"code", "name", "keys"} <= set(entry) for entry in listed)
     assert client.get("/api/locales/es").json() == {"nav": {"graph": "Grafo", "search": "Buscar"}, "save": "Guardar"}
     sign_in(client, make_account("boss", "operator"))

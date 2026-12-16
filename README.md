@@ -93,7 +93,7 @@ view at a time and installs from the browser as an app.*
 - **For the operator**: backups at a time of day of your choice, to download, upload and restore; a log in four
   levels; a page that says what nexnotes takes on the disk; a check whether the server is ready for the internet;
   switches for links for guests, link previews, the API, MCP, connections with other nex apps and password sign-in.
-- **Languages**: English and German, plus languages of your own as JSON files.
+- **Languages**: English, German and French, plus languages of your own as JSON files.
 
 An iPhone and iPad app for nexnotes is coming to the App Store.
 
@@ -282,7 +282,7 @@ switches it under **Settings › Server › Connections › Interfaces**.
 
 ## Languages
 
-nexnotes speaks English and German and follows the browser unless an account picks a language. The operator uploads a
+nexnotes speaks English, German and French and follows the browser unless an account picks a language. The operator uploads a
 language file (`nl.json`, same keys as the English one; a template is offered for download) under
 **Settings › Server › General › Languages**, or puts it into `<data>/locales` and restarts: it is offered in the
 language menu, marked as yours. What a file leaves out shows in English.

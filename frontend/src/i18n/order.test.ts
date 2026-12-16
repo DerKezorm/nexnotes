@@ -1,5 +1,5 @@
 /**
- * Every language choice of the family lists the languages by their names: Deutsch, English, and
+ * Every language choice of the family lists the languages by their names: Deutsch, English, Français, and
  * a language the operator added in its place among them, not simply at the end.
  */
 
@@ -23,20 +23,22 @@ describe('the language choice', () => {
     serve([
       { code: 'de', name: 'Deutsch', keys: 0, built_in: true, own: false },
       { code: 'en', name: 'English', keys: 0, built_in: true, own: false },
+      { code: 'fr', name: 'Français', keys: 0, built_in: true, own: false },
     ])
-    expect((await languageOptions()).map((option) => option.name)).toEqual(['Deutsch', 'English'])
+    expect((await languageOptions()).map((option) => option.name)).toEqual(['Deutsch', 'English', 'Français'])
   })
 
   it('puts an added language in its place, not at the end', async () => {
     serve([
       { code: 'de', name: 'Deutsch', keys: 0, built_in: true, own: false },
       { code: 'en', name: 'English', keys: 0, built_in: true, own: false },
-      { code: 'fr', name: 'Français', keys: 1, built_in: false, own: true },
+      { code: 'fr', name: 'Français', keys: 0, built_in: true, own: false },
+      { code: 'nl', name: 'Nederlands', keys: 1, built_in: false, own: true },
       { code: 'af', name: 'Afrikaans', keys: 1, built_in: false, own: true },
       { code: 'es', name: 'Español', keys: 1, built_in: false, own: true },
     ])
     const options = await languageOptions()
-    expect(options.map((option) => option.name)).toEqual(['Afrikaans', 'Deutsch', 'English', 'Español', 'Français'])
-    expect(options.filter((option) => option.added).map((option) => option.code)).toEqual(['af', 'es', 'fr'])
+    expect(options.map((option) => option.name)).toEqual(['Afrikaans', 'Deutsch', 'English', 'Español', 'Français', 'Nederlands'])
+    expect(options.filter((option) => option.added).map((option) => option.code)).toEqual(['af', 'es', 'nl'])
   })
 })

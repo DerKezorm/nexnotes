@@ -22,7 +22,7 @@ class Adapter(StandardAdapter):
     package = "app.vendor.nexsprachen"
     prefix = "/api/locales"
     also: tuple[str, ...] = ()
-    built_in = {"de": "Deutsch", "en": "English"}  # noqa: RUF012 (the contract's base declares it so)
+    built_in = {"de": "Deutsch", "en": "English", "fr": "Français"}  # noqa: RUF012 (the contract's base declares it so)
     public_read = True
     has_template = False
     # The description lives at /api/openapi.json (only with NEXNOTES_API_DOCS, see description()); the operationIds and the
