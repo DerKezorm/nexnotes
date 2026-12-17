@@ -1,5 +1,5 @@
 /**
- * Languages. English and German ship with the app; the operator can add more as JSON files, which the
+ * Languages. English, German and French ship with the app; the operator can add more as JSON files, which the
  * server offers under `/api/locales` (the shared module sprachen, `vendor/nexsprachen`, since E51).
  *
  * English is always loaded and is the fallback: an added language may be incomplete, and whatever it leaves out
@@ -33,26 +33,36 @@ import { UPDATES_TEXTS } from '../vendor/nexupdates/updates'
 import { VERBINDEN_TEXTS } from '../vendor/nexverbinden/verbinden'
 import kontenDe from '../vendor/nexkonten/konten.de.json'
 import kontenEn from '../vendor/nexkonten/konten.en.json'
+import kontenFr from '../vendor/nexkonten/konten.fr.json'
 import { postVariables } from '../vendor/nexpost/post'
 import postDe from '../vendor/nexpost/post.de.json'
 import postEn from '../vendor/nexpost/post.en.json'
+import postFr from '../vendor/nexpost/post.fr.json'
 import { oidcVariables, oidcWording } from '../vendor/nexoidc/oidc'
 import oidcDe from '../vendor/nexoidc/oidc.de.json'
 import oidcEn from '../vendor/nexoidc/oidc.en.json'
 import ownDe from './de.json'
 import ownEn from './en.json'
+import ownFr from './fr.json'
+import oidcFr from './oidc.fr.json'
 
 type Texts = Record<string, unknown>
 
 /** nexnotes' own texts with the shared sign-in texts. */
 const en: Texts = { ...ownEn, ...oidcWording(oidcEn, { singleAccount: false, invitations: true }), ...kontenEn, ...postEn }
 const de: Texts = { ...ownDe, ...oidcWording(oidcDe, { singleAccount: false, invitations: true }), ...kontenDe, ...postDe }
+/**
+ * The shared module has no French yet, so nexnotes keeps the French words of the module next to its own, in the same
+ * shape as `oidc.en.json` (as nexdiary does). When the module brings `oidc.fr.json` itself, this file goes to the module.
+ */
+const fr: Texts = { ...ownFr, ...oidcWording(oidcFr, { singleAccount: false, invitations: true }), ...kontenFr, ...postFr }
 /** What `{{app}}` stands for in the shared texts. */
 export const APP_NAME = 'nexnotes'
 
 export const SHIPPED: Record<string, { name: string; texts: Texts }> = {
   en: { name: 'English', texts: en },
   de: { name: 'Deutsch', texts: de },
+  fr: { name: 'Français', texts: fr },
 }
 
 export type { LanguageOption } from '../vendor/nexsprachen/languages'
