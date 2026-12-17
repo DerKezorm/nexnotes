@@ -3,6 +3,14 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.11.0 – 2026-12-17
+
+### Added
+
+- **French** as a built-in language next to English and German: every text of the app, sign-in included, translated
+  by [AlanCretel](https://github.com/AlanCretel) (#2). It follows the browser or the account's language; the account
+  language (profile, setup, invitation) takes `fr`. Mails and What's new stay in English for now.
+
 ## 1.10.1 – 2026-12-09
 
 ### Added

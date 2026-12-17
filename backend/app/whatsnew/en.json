@@ -1,4 +1,20 @@
 {
+  "1.11.0": {
+    "lead": "nexnotes now speaks French.",
+    "sections": [
+      {
+        "title": "Français",
+        "where": "Settings › My account › Profile › Language",
+        "body": "nexnotes now also speaks French: every text of the app, sign-in included. It follows your browser, or pick French as your language in your profile. Mails and What's new stay in English for now. Thanks to Alan, who translated it.",
+        "link": {
+          "label": "Alan on GitHub",
+          "href": "https://github.com/AlanCretel"
+        }
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.10.0": {
     "lead": "Designs from nexdesign now come into your notes with their picture. Your notes stay as they are.",
     "sections": [
