@@ -62,8 +62,8 @@ def test_notes22_ac5_a_language_file_of_the_operator_is_offered_marked_as_the_op
                                     encoding="utf-8")
     listed = client.get("/api/locales").json()
     # Since the module sprachen (E51): the built-in languages first, the operator's file marked as its own.
-    assert listed[2:] == [{"code": "nl", "name": "Nederlands", "keys": 1, "built_in": False, "own": True}]
-    assert [(entry["code"], entry["built_in"]) for entry in listed[:2]] == [("de", True), ("en", True)]
+    assert listed[3:] == [{"code": "nl", "name": "Nederlands", "keys": 1, "built_in": False, "own": True}]
+    assert [(entry["code"], entry["built_in"]) for entry in listed[:3]] == [("de", True), ("en", True), ("fr", True)]
     assert client.get("/api/locales/nl").json() == {"settings": {"title": "Instellingen"}}
     assert client.put("/api/me/language", json={"language": "nl"}).json()["language"] == "nl"
 
