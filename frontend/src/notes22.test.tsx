@@ -30,12 +30,13 @@ afterEach(async () => {
 })
 
 describe('NOTES-22', () => {
-  it('NOTES-22 AC-1 AC-6 the first visit speaks the browser language when it is German or English, else English', () => {
+  it('NOTES-22 AC-1 AC-6 the first visit speaks the browser language when it is German, English or French, else English', () => {
     expect(firstShipped(['de-DE', 'en'])).toBe('de')
     expect(firstShipped(['de-AT'])).toBe('de')
     expect(firstShipped(['en-GB', 'de'])).toBe('en')
-    expect(firstShipped(['fr-FR'])).toBe('en')
-    expect(firstShipped(['fr-FR', 'de'])).toBe('de')
+    expect(firstShipped(['fr-FR'])).toBe('fr')
+    expect(firstShipped(['it', 'de'])).toBe('de')
+    expect(firstShipped(['it', 'nl'])).toBe('en')
     expect(firstShipped([])).toBe('en')
   })
 
