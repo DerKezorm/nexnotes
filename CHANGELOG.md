@@ -3,6 +3,14 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.11.1 – 2026-12-20
+
+### Security
+
+- **Pillow 13.0.0 and pillow-heif 1.8.1.** The libraries that decode the pictures you upload (avatars, pictures in
+  notes, link previews, scanned pages) are updated. The previous Pillow (12.3.0) had published security advisories
+  for decoding image files; 13.0.0 has none open. Pictures look and work as before.
+
 ## 1.11.0 – 2026-12-17
 
 ### Added
