@@ -1,7 +1,8 @@
 """The module geraete over nexnotes' own tables (``geraete/NACHZIEHEN.md``, nexnotes): a device is a row of
 ``api_tokens`` with ``kind='device'`` (its key's SHA-256, name, ``device_kind``, ``via_token_id``), its push ticket a
-row of ``push_devices``. The module's columns came in beside them (``model``, ``system``, ``app_version``, ``via``,
-``push_kinds``, ``push_devices.understands``); devices of before keep ``NULL`` there. Pairings and one-time codes stay
+row of ``push_devices``, the one of its widgets a row of ``widget_push`` (geraete 0.2.0). The module's columns came in
+beside them (``model``, ``system``, ``app_version``, ``via``, ``push_kinds``, ``push_devices.understands``); devices of
+before keep ``NULL`` there. Pairings and one-time codes stay
 in ``app_pairings`` (with ``code_hash``) and ``app_codes`` (with ``challenge``). A token the operator blocked
 (``blocked_at``) counts as disconnected: the store never hands it out. ``app_gone_devices`` is only read (G42). A
 device that came in over iCloud leaves when it was made in ``app_gone_siblings`` as it goes (0.1.5, G33 anew), on every
@@ -23,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from ..db import SessionLocal
 from ..models import OPERATOR, TOKEN_DEVICE, Account, ApiToken
-from ..models_app import AppCode, AppGoneDevice, AppGoneSibling, AppPairing
+from ..models_app import AppCode, AppGoneDevice, AppGoneSibling, AppPairing, WidgetPush
 from ..models_notify import PushDevice
 from ..security import account_out
 from ..vendor import nexgeraete
@@ -36,6 +37,7 @@ from ..vendor.nexgeraete.model import (
     NewPairing,
     Pairing,
     PushState,
+    WidgetTicket,
 )
 from . import settings_service
 from .geraete_config import CONFIG, clock
@@ -205,6 +207,30 @@ class GeraeteStore:
         if row is not None:
             row.push_kinds = dict(kinds)
             self.db.flush()
+
+    # --- widgets (geraete 0.2.0; a row goes with its device, ``ON DELETE CASCADE``) -----------------------------------
+
+    def widget_tickets(self, account_id: Any) -> list[WidgetTicket]:
+        rows = self.db.scalars(select(WidgetPush).where(WidgetPush.account_id == int(account_id))
+                               .order_by(WidgetPush.device_id))
+        return [WidgetTicket(row.device_id, row.account_id, row.ticket, row.shown) for row in rows]
+
+    def widget_accounts(self) -> list[int]:
+        return list(self.db.scalars(select(WidgetPush.account_id).distinct().order_by(WidgetPush.account_id)))
+
+    def put_widget_ticket(self, new: WidgetTicket) -> None:
+        self.drop_widget_ticket(new.device_id)
+        self.db.add(WidgetPush(device_id=new.device_id, account_id=new.account_id, ticket=new.ticket,
+                               shown=new.shown))
+        self.db.flush()
+
+    def drop_widget_ticket(self, device_id: Any, ticket: str | None = None) -> None:
+        which = [WidgetPush.device_id == device_id, *([WidgetPush.ticket == ticket] if ticket is not None else [])]
+        self.db.execute(delete(WidgetPush).where(*which))
+
+    def keep_widget_shown(self, device_id: Any, ticket: str, shown: str) -> None:
+        self.db.execute(update(WidgetPush).where(WidgetPush.device_id == device_id, WidgetPush.ticket == ticket)
+                        .values(shown=shown))
 
     def gone_account(self, token_hash: str) -> int | None:
         row = self.db.get(AppGoneDevice, token_hash)

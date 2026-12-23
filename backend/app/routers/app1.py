@@ -52,6 +52,7 @@ from ..services import (
     settings_service,
     shares,
     symbols,
+    widget_push,
 )
 from ..services.devices import Caller, Refusal
 from ..services.geraete_config import CONFIG as DEVICES
@@ -85,7 +86,8 @@ WAIT_RECHECK = 5.0
 SYNC_NOTES = 50
 #: The parts of the interface beyond 0.4 this server has (``hello``): an app tells an older server by their absence.
 FEATURES = ("smart_folders", "history", "trash", "gallery", "texts", "import", "sharing", "shares", "live", "notify",
-            "locked_import", "nextasks", "folder_copy", "immich", "lucide_symbols", "anchors_moved", "designs")
+            "locked_import", "nextasks", "folder_copy", "immich", "lucide_symbols", "anchors_moved", "designs",
+            "widget")
 
 
 def _bearer(request: Request) -> str | None:
@@ -117,6 +119,7 @@ def device(found: Annotated[nexgeraete.Caller, Depends(_module_device)]) -> Call
             caller = devices.app_caller(db, found)
         except Refusal as refusal:
             raise _refused(refusal) from refusal
+    appsync.acts(caller.device.id)
     logs.set_actor(caller.account.name)
     return caller
 
@@ -153,7 +156,8 @@ def _unb64(value: str | None) -> bytes | None:
 
 def hello() -> geraete_api.NexgeraeteHello:
     """What nexnotes answers at ``GET /api/app/1/hello`` (no sign-in) besides the module's ``pairing``: the route is the
-    module's since geraete 0.1.6 (``routers/app_pairing.py``), the answer keeps every field of before."""
+    module's since geraete 0.1.6 (``routers/app_pairing.py``), the answer keeps every field of before. ``widget_push``
+    (geraete 0.2.0) stands in ``features`` only while there is a relay to push through."""
     with SessionLocal() as db:
         ways = []
         if settings_service.get(db, "password_login"):
@@ -161,7 +165,7 @@ def hello() -> geraete_api.NexgeraeteHello:
         if providers.public_list(SqlStore(db)):
             ways.append("oidc")
     return geraete_api.NexgeraeteHello(api=API, min_api=MIN_API, version=__version__, sign_in=ways,
-                                       features=list(FEATURES))
+                                       features=[*FEATURES, *widget_push.WIDGETS.features()])
 
 
 # --- The own device -----------------------------------------------------------------------------------------------
@@ -243,6 +247,21 @@ async def wait(found: Device, request: Request, cursor: Cursor = 0) -> dict[str,
             if left <= 0 or waiter.replaced or await request.is_disconnected():
                 return {"cursor": cursor}
             await waiter.wait(min(left, WAIT_RECHECK))
+
+
+# --- The widgets (NOTESIOS-24) --------------------------------------------------------------------------------------
+
+
+@router.get("/widget", summary="Everything the app's widgets draw, in one answer")
+def widget(found: Device,
+           notes: Annotated[list[Annotated[str, Field(min_length=1, max_length=64)]] | None,
+                            Query(max_length=widget_push.MOST_ASKED)] = None) -> dict[str, Any]:
+    """The widgets ask by themselves, without the app (``hello.features`` names ``widget``): the inbox, the note
+    changed last, the pinned ones, and of every note named in ``notes`` its checklist. A note that is gone, locked or no
+    longer shared is not in the answer. The checklists asked for are the ones whose change the widgets hear of."""
+    with SessionLocal() as db:
+        widget_push.asked(db, found.device.id, found.account.id, notes or [])
+        return widget_push.drawn(db, found.account.id, notes or [])
 
 
 # --- Text (AC-3, EC-6) --------------------------------------------------------------------------------------------

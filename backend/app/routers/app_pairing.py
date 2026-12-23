@@ -6,7 +6,8 @@ type, AC-1), ``/app-connect`` (the page the app opens to sign in, AC-2), ``/app-
 the kinds of notification per device, AC-5), ``/server/accounts/{id}/devices`` (the operator, G28).
 
 App (``/api/app/1``): ``pairing/{id}/key``, ``pairing/code``, ``devices`` (iCloud, AC-7; the list), ``device``,
-``push`` and ``push/kinds``. A request without ``X-Nex-App`` is answered in the form the published app knows (``nex``,
+``push`` and ``push/kinds``, and since geraete 0.2.0 ``widgets/push`` (the ticket of the device's widgets,
+``services/widget_push.py``). A request without ``X-Nex-App`` is answered in the form the published app knows (``nex``,
 nexnotes' own; the list then oldest first, geraete 0.1.7). ``hello`` is the module's too (geraete 0.1.6, its words
 from ``app1.hello``); the app's other routes (``me``, ``changes`` …) are in ``routers/app1*.py``; they take the
 module's check of a key (``app1.device``).
@@ -19,7 +20,7 @@ from fastapi.routing import APIRoute
 
 from ..db import SessionLocal
 from ..deps import client_ip, require_account, require_operator
-from ..services import geraete_store, settings_service
+from ..services import geraete_store, settings_service, widget_push
 from ..services.geraete_config import CONFIG, clock
 from ..vendor.nexgeraete import api
 from ..vendor.nexgeraete.model import Device, Holder
@@ -78,4 +79,5 @@ router.include_router(api.browser_router(
 router.include_router(_tidy(api.app_router(
     config=CONFIG, store=geraete_store.store, brake=BRAKE, on_paired=_on_paired, sender=client_ip,
     send=lambda url, body: geraete_store.send(url, body), clock=clock.now, hello=app_hello,
+    widgets=widget_push.WIDGETS,
 )))

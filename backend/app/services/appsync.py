@@ -31,7 +31,8 @@ import json
 import logging
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Self
@@ -313,6 +314,45 @@ def _number_bulk(state: ORMExecuteState) -> Any:
     return None
 
 
+# --- Telling of a change ----------------------------------------------------------------------------------------------
+
+#: Called after every commit that took a number, whoever wrote it (a browser, the app, a program, the trash), with the
+#: id of the paired device that made the change, ``None`` for a browser or the server itself. Nobody who changes a thing
+#: has to think of it (``services/widget_push.py``). Cheap, and never with the session that just committed.
+CHANGED: list[Callable[[int | None], None]] = []
+
+#: Who acts in this request, a *mutable* dict as in ``nexlog.context``: FastAPI runs sync dependencies in a thread with
+#: a copy of the context, and a value set there would be gone afterwards. A live room writes in the task of the
+#: connection the text came through, and what it starts from there keeps its context.
+_acting: ContextVar[dict[str, int | None] | None] = ContextVar("nexnotes_acting", default=None)
+
+
+def bind_request() -> Token[dict[str, int | None] | None]:
+    """A request begins (``middleware.RequestContextMiddleware``): nobody acts yet."""
+    return _acting.set({"device": None})
+
+
+def unbind_request(token: Token[dict[str, int | None] | None]) -> None:
+    _acting.reset(token)
+
+
+def acts(device_id: int | None) -> None:
+    """The paired device behind this request, said where its key is checked; no-op outside a request."""
+    held = _acting.get()
+    if held is not None:
+        held["device"] = device_id
+
+
+def _tell_changed() -> None:
+    held = _acting.get()
+    device_id = held["device"] if held is not None else None
+    for tell in CHANGED:
+        try:
+            tell(device_id)
+        except Exception:  # the change is made; whoever wanted to hear of it never undoes that
+            logger.exception("Telling of a change failed")
+
+
 # --- Waking the waiting ---------------------------------------------------------------------------------------------
 
 _waiting_lock = threading.Lock()
@@ -331,6 +371,7 @@ _wake_pending = False
 def _committed(session: Session) -> None:
     if session.info.pop(_TOOK, False):
         wake()
+        _tell_changed()
 
 
 @event.listens_for(Session, "after_soft_rollback")

@@ -13,6 +13,7 @@ sign-in page), ``via_token_id`` (iCloud), ``apppush.remember`` (push). The relay
 from __future__ import annotations
 
 import secrets
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -61,6 +62,7 @@ class Adapter(StandardAdapter):
                 inbox_for(db, row.id)
                 self.ids[name] = row.id
             db.commit()
+        self.widgets().forget()
 
     def stop(self) -> None:
         from app.services import apppush, geraete_store
@@ -71,16 +73,19 @@ class Adapter(StandardAdapter):
         apppush.POST = self._post  # type: ignore[assignment]
         geraete_store.on_paired = self._on_paired  # type: ignore[assignment]
         clock.fixed = None
+        self.widgets().forget()
+        self.widgets().clock = time.monotonic
 
     def restart(self) -> None:
-        """nexnotes keeps nothing of devices in memory: new clients on the same database (and the module forgets what
-        its process remembers of disconnected siblings, geraete 0.1.5)."""
+        """nexnotes keeps nothing of devices in memory but which widgets are to hear: new clients on the same database
+        (and the module forgets what its process remembers of disconnected siblings, geraete 0.1.5)."""
         from app.vendor.nexgeraete import devices
 
         devices.forget_gone_siblings()
         for client in self.clients.values():
             client.close()
         self.clients = {}
+        self.widgets().forget()
 
     def config(self) -> Any:
         from app.services.geraete_config import CONFIG
@@ -288,3 +293,13 @@ class Adapter(StandardAdapter):
 
     def paired_mails(self) -> list[tuple[Any, str]]:
         return list(self.mails)
+
+    def widgets(self) -> Any:
+        from app.services.widget_push import WIDGETS
+
+        return WIDGETS
+
+    def change_widgets(self, account: str = "owner") -> None:
+        """Another note in the account's inbox, made in the browser."""
+        answer = self.client(account).post("/api/notes", json={})
+        assert answer.status_code == 201, answer.text

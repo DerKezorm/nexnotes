@@ -3,6 +3,7 @@ behind ``changes`` and what went for good since a cursor. The rules are in ``ser
 ``services/appsync.py``.
 
 A paired device itself is a row of ``api_tokens`` (kind ``device``) with ``device_kind`` and ``via_token_id``.
+The widgets of a device: the relay's ticket for them and the checklists they show (``services/widget_push.py``).
 """
 
 from __future__ import annotations
@@ -100,3 +101,30 @@ class AppGoneSibling(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     account_id: Mapped[int] = mapped_column(Integer, index=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class WidgetPush(Base):
+    """The relay's ticket for the widgets of one device (``PUT /api/app/1/widgets/push``, geraete 0.2.0): WidgetKit has
+    a push token of its own, apart from the one for notifications. It goes with the device."""
+
+    __tablename__ = "widget_push"
+
+    device_id: Mapped[int] = mapped_column(ForeignKey("api_tokens.id", ondelete="CASCADE"), primary_key=True,
+                                           autoincrement=False)
+    account_id: Mapped[int] = mapped_column(Integer, index=True)
+    ticket: Mapped[str] = mapped_column(String(2000))
+    #: What the widgets show since they last heard of a change (the mark of ``widget_push.picture``); empty: not known.
+    shown: Mapped[str] = mapped_column(String(64), default="")
+
+
+class WidgetNote(Base):
+    """A note whose checklist a widget of this device shows: the widget names it when it asks (``GET
+    /api/app/1/widget``), so only the checklists somebody has on a screen count as a change of the widgets. One no
+    widget asked for any more falls out (``widget_push.ASKED``); the row goes with the device or the note."""
+
+    __tablename__ = "widget_notes"
+
+    device_id: Mapped[int] = mapped_column(ForeignKey("api_tokens.id", ondelete="CASCADE"), primary_key=True,
+                                           autoincrement=False)
+    note_id: Mapped[str] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), primary_key=True, index=True)
+    asked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)

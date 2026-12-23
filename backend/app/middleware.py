@@ -14,7 +14,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from .services import logs
+from .services import appsync, logs
 
 logger = logging.getLogger("nexnotes.api")
 
@@ -118,6 +118,7 @@ class RequestContextMiddleware:
         request_id = secrets.token_hex(3)
         scope.setdefault("state", {})["request_id"] = request_id
         token = logs.bind_request(request_id)
+        acting = appsync.bind_request()
         start = time.perf_counter()
         status = 0
         path = scope.get("path", "?")
@@ -152,6 +153,7 @@ class RequestContextMiddleware:
                 logger.debug("%s %s -> %s in %dms", method, path, status, duration)
         finally:
             logs.unbind_request(token)
+            appsync.unbind_request(acting)
 
 
 #: Methods that change something. They must name their browser tab (see ``GuardMiddleware``).

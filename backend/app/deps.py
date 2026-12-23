@@ -22,7 +22,7 @@ from .errors import detail, error
 from .models import OPERATOR, SIGN_IN_PASSWORD, TOKEN_DEVICE, AuthSession, OidcLink, OidcProvider, utcnow
 from .models import Account as AccountRow
 from .security import SESSION_COOKIE, account_out, hash_token, session_account, session_owner
-from .services import accounts, apitokens, logs, totp
+from .services import accounts, apitokens, appsync, logs, totp
 from .vendor import nexwasneu
 from .vendor.nexkonten.brake import BRAKE, DOOR_CONFIRM, door_key
 from .vendor.nexkonten.common import FRESH_SIGN_IN_MINUTES, fresh_sign_in
@@ -176,13 +176,14 @@ def require_account(request: Request) -> AccountRow:
             try:
                 # The module geraete's check, as under ``/api/app/1`` (G12): disconnected, its account blocked or
                 # deleted (the device rests, G26), a second factor owed, the app switched off.
-                account = devices.authenticate(db, token).account
+                found = devices.authenticate(db, token)
             except devices.Refusal as refusal:
                 raise error(refusal.code, refusal.message, refusal.status) from None
             if device_refused(request):
                 raise browser_only()
-            logs.set_actor(account.name)
-            return account
+            appsync.acts(found.device.id)
+            logs.set_actor(found.account.name)
+            return found.account
         cookie = request.cookies.get(SESSION_COOKIE)
         account = session_account(db, cookie)
         if account is None:

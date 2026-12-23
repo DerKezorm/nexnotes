@@ -97,6 +97,7 @@ from .services import (
     teilen_store,
     totp,
     updates,
+    widget_push,
 )
 from .services.konten_store import KontenStore
 from .vendor import nexoidc, nexwasneu
@@ -253,6 +254,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         tasks.append(asyncio.create_task(backups.run_forever(stop)))
         tasks.append(asyncio.create_task(cleanup.run_forever(stop)))
         tasks.append(asyncio.create_task(_sweep_forever(stop)))
+        tasks.append(asyncio.create_task(widget_push.WIDGETS.run_forever(stop)))
     logger.info("nexnotes %s started sqlite=%s", __version__, sqlite3.sqlite_version)
     with SessionLocal() as db:
         konten_setup.announce_setup(KontenStore(db))

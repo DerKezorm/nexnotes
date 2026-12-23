@@ -233,12 +233,15 @@ def _admit(token: str, note_id: str, *, device: bool = False) -> tuple[Any, Acce
     with SessionLocal() as db:
         if device:
             from ..models import Account as AccountRow
-            from ..services import devices
+            from ..services import appsync, devices
 
             try:
-                account = db.get(AccountRow, devices.authenticate(db, token).account.id)
+                found = devices.authenticate(db, token)
             except devices.Refusal:
                 return None, Access.NONE, False
+            account = db.get(AccountRow, found.account.id)
+            # Whatever this connection writes, this device wrote (``widget_push``: it knows already).
+            appsync.acts(found.device.id)
         else:
             account = session_account(db, token)
         if account is None or totp.setup_required(db, account):
