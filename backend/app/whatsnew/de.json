@@ -1,4 +1,16 @@
 {
+  "1.12.0": {
+    "lead": "Die Widgets der App für iPhone und iPad aktualisieren sich jetzt von selbst, ohne dass du die App öffnest.",
+    "sections": [
+      {
+        "title": "Widgets, die aktuell bleiben",
+        "where": "App für iPhone und iPad › Widgets",
+        "body": "Ändert sich eine Notiz, die ein Widget zeigt, im Browser, auf einem anderen Gerät oder durch jemanden, mit dem du sie teilst, zeigt das Widget es kurz darauf von selbst. Das gilt für den Eingang, die zuletzt geänderte Notiz, angeheftete Notizen und Checklisten. Dafür braucht es die App ab Version 1.7.1; einzustellen ist nichts."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.11.0": {
     "lead": "nexnotes spricht jetzt Französisch.",
     "sections": [

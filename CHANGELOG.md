@@ -3,6 +3,23 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.12.0 – 2026-12-24
+
+### Added
+
+- **Widgets that follow by themselves** (module geraete 0.2.0). When what the widgets of the iPhone and iPad app show
+  changes, whether in the browser, on another device or by somebody a note is shared with, nexnotes tells them through
+  the push relay the app already uses (`NEXNOTES_PUSH_RELAY`), and the widgets ask the server themselves. The nudge says
+  nothing about the change; it goes out after a moment of calm and at most every five minutes per account. With the
+  relay switched off, the widgets follow when the app is opened. Needs the app from version 1.7.1 on.
+- App interface 0.20: `GET /api/app/1/widget` gives everything the widgets of an account draw in one answer (a locked
+  note counts in the inbox and gives nothing else), `PUT` and `DELETE /api/app/1/widgets/push` register the widgets of a
+  device. `hello.features` adds `widget`, and `widget_push` while the relay is on. Two new tables, added at the start.
+
+### Changed
+
+- Module ui 1.8.0: the shared parts know their words in Italian too. The languages of nexnotes stay as they are.
+
 ## 1.11.1 – 2026-12-20
 
 ### Security

@@ -1,4 +1,16 @@
 {
+  "1.12.0": {
+    "lead": "The widgets of the iPhone and iPad app now follow by themselves, without opening the app.",
+    "sections": [
+      {
+        "title": "Widgets that stay up to date",
+        "where": "iPhone and iPad app › Widgets",
+        "body": "When a note a widget shows is changed in the browser, on another device or by somebody you share it with, the widget shows it a little later on its own. That goes for the inbox, the note changed last, pinned notes and checklists. It needs the app from version 1.7.1 on; there is nothing to set up."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.11.0": {
     "lead": "nexnotes now speaks French.",
     "sections": [
