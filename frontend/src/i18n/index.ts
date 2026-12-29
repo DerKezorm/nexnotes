@@ -155,7 +155,8 @@ i18n.on('languageChanged', (code: string) => {
   document.documentElement.lang = code
 })
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, de: { translation: de } },
+  // Every shipped language, from the one list the menus read too: one offered there without its texts would show English.
+  resources: Object.fromEntries(Object.entries(SHIPPED).map(([code, { texts }]) => [code, { translation: texts }])),
   lng: first in SHIPPED ? first : FALLBACK,
   fallbackLng: FALLBACK,
   interpolation: {

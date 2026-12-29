@@ -29,6 +29,9 @@ project uses semantic versioning.
   same goes for taking the address the provider offers.
 - After taking the address the provider offers, the page says "The address is your account's now." "Address taken." could
   be read as "already in use".
+- French shows French. Since 1.11.0 it could be chosen, but nexnotes' own texts stayed English: they were never handed
+  to the page. Every shipped language is loaded from one list now. The page of a read link, exports, notifications in
+  the browser and "What's new" have no French words yet and stay English.
 
 ## 1.12.0 – 2026-12-24
 
