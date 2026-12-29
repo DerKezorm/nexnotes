@@ -732,7 +732,7 @@
   },
   "me": {
     "emailDeclined": "nexnotes ne pose plus de question sur cette adresse.",
-    "emailTaken": "Adresse déjà utilisée.",
+    "emailTaken": "L’adresse est maintenant celle de votre compte.",
     "looks": {
       "paper": "Papier des nouvelles notes",
       "paperHint": "Chaque note peut être modifiée plus tard dans son menu."

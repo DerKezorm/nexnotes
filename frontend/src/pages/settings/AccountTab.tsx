@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
-import { authApi, type MyProvider } from '../../api/client'
+import { ApiError, authApi, type MyProvider } from '../../api/client'
 import { AccountButton } from '../../components/AccountButton'
 import { Avatar } from '../../components/Avatar'
 import { ACCOUNT_SECTIONS } from '../../extensions'
@@ -31,6 +31,8 @@ import { DISPLAY_NAME_MAX, EMAIL_MAX, fieldLabel, FIELDS, languageField, PAGES, 
 import { MyProviders, type MyProviderCalls } from '../../vendor/nexoidc/MyProviders'
 import { Box, Card, CheckboxRow, ConfirmDialog, Field, Notice, SelectField } from '../../vendor/nexui'
 import { pagePart } from './accountPages'
+import type { Trouble } from './actions'
+import { Outcome } from './Outcome'
 import { Notice as Done, PasskeysBox, RemainingAccess, SecondFactor, SecondFactorOffNotice, SessionsBox } from './SecurityBoxes'
 
 /** The calls of the box "Sign-in providers"; a constant, so that the box reads its list once. */
@@ -68,7 +70,7 @@ export function AccountTab({ part }: { part?: AccountPart } = {}) {
   const [next, setNext] = useState('')
   const again = usePasswordConfirm(next)
   const [done, setDone] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<Trouble>(null)
   const [dialogProblem, setDialogProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [languages, setLanguages] = useState<LanguageOption[]>([])
@@ -94,7 +96,8 @@ export function AccountTab({ part }: { part?: AccountPart } = {}) {
         await refresh()
         return true
       }
-      setProblem(problemText(error))
+      // The refusal itself: an account without a password gets the way to a fresh sign-in with it (`Outcome`).
+      setProblem(error instanceof ApiError ? error : 'internal_error')
       return false
     } finally {
       setBusy(false)
@@ -148,10 +151,7 @@ export function AccountTab({ part }: { part?: AccountPart } = {}) {
     <div className="space-y-6">
       <SecondFactorOffNotice on={me.second_factor_off} />
       {me.new_password_origin && <RemainingAccess onDone={() => void refresh()} byOperator={Boolean(me.password_reset_notice)} />}
-      <div aria-live="polite" className="space-y-2 empty:hidden">
-        {problem && <Notice tone="danger">{problem}</Notice>}
-        {done && <Notice tone="ok">{done}</Notice>}
-      </div>
+      <Outcome problem={problem} done={done} />
 
       {shows('profile') && (
         <Card id="profile" icon={UserRound} title={t(PAGES.profile.title)}>

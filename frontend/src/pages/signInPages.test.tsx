@@ -10,6 +10,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import i18n from '../i18n'
+import fr from '../i18n/fr.json'
 
 type Answer = { status: number; body: unknown }
 type Handler = (method: string, path: string, body: unknown) => Answer | undefined
@@ -333,5 +334,53 @@ describe('the account page', () => {
     await settle()
     const taken = calls.find((call) => call.method === 'POST' && call.path === '/api/oidc/me/address')
     expect(taken?.body).toEqual({ password: 'secret words' })
+  })
+
+  it.each([
+    ['en', "The address is your account's now."],
+    ['de', 'Adresse übernommen.'],
+  ])('says that the offered address counts, or with a mail server that its link comes first (%s)', async (language, counts) => {
+    await i18n.changeLanguage(language)
+    for (const waiting of ['', 'alex@example.com']) {
+      await account('/account', [row({ slug: 'entra', label: 'Microsoft', linked: true })], { sign_in: 'oidc', provider_email: 'alex@example.com' })
+      const shown = handler
+      handler = (method, path, body) =>
+        path === '/api/oidc/me/address' && method === 'POST' ? { status: 200, body: { ...me, email: waiting ? '' : 'alex@example.com', pending_email: waiting } } : shown(method, path, body)
+      await click(i18n.t('account.providerEmailTake'))
+      expect(box.querySelector('[role="status"]')!.textContent).toBe(waiting ? i18n.t('account.emailConfirmSent', { email: waiting }) : counts)
+      act(() => root.unmount())
+      root = createRoot(box)
+    }
+  })
+
+  it('does not say in French that somebody else has the address', () => {
+    expect(fr.me.emailTaken).toBe('L’adresse est maintenant celle de votre compte.')
+  })
+
+  it('an account without a password that has to sign in again first gets the button to its provider, back to this page', async () => {
+    await account('/settings/profile', [row({ slug: 'entra', label: 'Microsoft', linked: true, only: true })], { sign_in: 'oidc', provider_email: 'alex@example.com' })
+    const shown = handler
+    const refusal = { status: 403, body: { detail: { code: 'fresh_sign_in_required', message: 'x', minutes: 5, providers: [{ slug: 'entra', label: 'Microsoft' }] } } }
+    handler = (method, path, body) =>
+      (path === '/api/me/profile' && method === 'PUT') || path === '/api/oidc/me/address' ? refusal : shown(method, path, body)
+    const again = () => box.querySelector('[data-testid="sign-in-again"] button')
+    const field = box.querySelector<HTMLInputElement>('input[autocomplete="email"]')!
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'new@example.com')
+    act(() => void field.dispatchEvent(new Event('input', { bubbles: true })))
+    expect(again()).toBeNull()
+    await act(async () => field.form!.requestSubmit())
+    await settle()
+    expect(box.textContent).toContain(i18n.t('errors.fresh_sign_in_required', { minutes: 5 }))
+    await click('Sign in with Microsoft')
+    const here = encodeURIComponent(window.location.pathname + window.location.search)
+    expect(assigned).toEqual([here === '%2F' ? '/api/oidc/entra/start?fresh=1' : `/api/oidc/entra/start?next=${here}&fresh=1`])
+    // Taking the offered address goes the same way.
+    act(() => root.unmount())
+    root = createRoot(box)
+    const { AccountTab } = await import('./settings/AccountTab')
+    await render(<AccountTab />, '/settings/profile')
+    expect(again()).toBeNull()
+    await click(i18n.t('account.providerEmailTake'))
+    expect(again()?.textContent).toContain('Sign in with Microsoft')
   })
 })

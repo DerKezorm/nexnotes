@@ -732,7 +732,7 @@
   },
   "me": {
     "emailDeclined": "nexnotes no longer asks about this address.",
-    "emailTaken": "Address taken.",
+    "emailTaken": "The address is your account's now.",
     "looks": {
       "paper": "Paper of new notes",
       "paperHint": "Each note can be changed later in its menu."

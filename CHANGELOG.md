@@ -24,6 +24,11 @@ project uses semantic versioning.
 ### Fixed
 
 - On a phone the name of a sign-in provider stands whole; button and badge move to a second line (module ui 1.8.1).
+- An account without a password that changes its username or email address after more than five minutes is asked for a
+  fresh sign-in at its provider. The notice now has the button that leads there and back; before, it only said so. The
+  same goes for taking the address the provider offers.
+- After taking the address the provider offers, the page says "The address is your account's now." "Address taken." could
+  be read as "already in use".
 
 ## 1.12.0 – 2026-12-24
 
