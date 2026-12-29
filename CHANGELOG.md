@@ -3,7 +3,7 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
-## Unreleased
+## 1.12.1 – 2026-12-29
 
 ### Added
 
