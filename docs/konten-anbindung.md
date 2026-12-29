@@ -11,6 +11,15 @@ sichtbar und änderbar, „Passwort vergessen“ bekommt den Weg per Mail, Adres
 
 ## 0. Was gebaut ist / was fehlt
 
+### Modul oidc 1.4.0 und ui 1.8.1 (29.12.2026)
+
+Ein Konto ohne Passwort verknüpft einen weiteren Anbieter (`linking.py`): `POST /api/oidc/{slug}/link` prüft das Passwort
+nur, wenn das Konto eins hat (`_has_password`, nie nach der Anfrage), sonst bestätigt es sich beim verknüpften Anbieter.
+Beide Schritte der Rückkehr verlangen eine volle Sitzung (`totp.setup_required`). `GET /api/oidc/me` kommt aus
+`linking.overview`, der Kasten der Seite Sicherheit ist `MyProviders` des Moduls (vorher eigene Zeilen in
+`AccountTab.tsx`); `me.linked` und `me.unlinked` sind weg, die Sätze bringt das Modul. „Adresse übernehmen“ bleibt im
+Profil (Modul konten).
+
 ### Durchgang „Einstellungen“, Teil 1 (25./26.11.2026)
 
 Nach dem Bauplan in nexlore `Development/nexapps/Baupläne/Bauplan Einstellungen.md`. Aus `bauplaene` Zweig `konten`:

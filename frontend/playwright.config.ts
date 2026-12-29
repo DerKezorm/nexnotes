@@ -1,7 +1,7 @@
 /**
  * End-to-end, headless. The built frontend is served by the real backend, as in the container. Own data directory and
- * own ports (the backend on 8571, the stand-in sign-in provider on 8572), so a running development server is never
- * measured.
+ * own ports (the backend on 8571, two stand-in sign-in providers on 8572 and 8573), so a running development server is
+ * never measured.
  *
  *   npm run e2e                      build, start the backend and the stand-in, test
  */
@@ -13,6 +13,11 @@ import path from 'node:path'
 // Other ports when 8571/8572 are taken (another checkout running its own tests): NEXNOTES_E2E_PORT, ..._PROVIDER_PORT.
 const PORT = Number(process.env.NEXNOTES_E2E_PORT ?? 8571)
 const PROVIDER_PORT = Number(process.env.NEXNOTES_E2E_PROVIDER_PORT ?? 8572)
+/** A second provider, for an account that moves from one to the other. */
+const OTHER_PROVIDER_PORT = PROVIDER_PORT + 1
+/** nexnotes under a name of the home network: over plain http a browser sends no `Sec-Fetch-Site` there (it does to
+ * localhost), and the provider under 127.0.0.1 is another site, as a real one is. */
+const HOME_NETWORK_NAME = 'nexnotes.test'
 
 /** A fresh data directory per run. Made here and not in a global setup: the server starts first. The workers load
  * this file again and inherit the directory through the environment. */
@@ -28,6 +33,8 @@ const DATA_DIR = dataDir()
 export const SIGNED_IN = path.join(DATA_DIR, 'e2e-operator.json')
 process.env.NEXNOTES_E2E_STATE = SIGNED_IN
 process.env.NEXNOTES_E2E_PROVIDER = `http://127.0.0.1:${PROVIDER_PORT}`
+process.env.NEXNOTES_E2E_OTHER_PROVIDER = `http://127.0.0.1:${OTHER_PROVIDER_PORT}`
+process.env.NEXNOTES_E2E_HOME_NETWORK = `http://${HOME_NETWORK_NAME}:${PORT}`
 // The project's venv on the development machines, the system Python elsewhere.
 const venv = path.join('.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const python = fs.existsSync(path.join('..', 'backend', venv)) ? venv : 'python'
@@ -44,6 +51,7 @@ export default defineConfig({
     headless: true,
     locale: 'en-US',
     storageState: SIGNED_IN,
+    launchOptions: { args: [`--host-resolver-rules=MAP ${HOME_NETWORK_NAME} 127.0.0.1`] },
   },
   webServer: [
     {
@@ -69,13 +77,13 @@ export default defineConfig({
         NEXNOTES_GUIDE: '0',
       },
     },
-    // A stand-in sign-in provider (nexoidc.spec.ts): signs in at once whoever POST /oidc/next named.
-    {
+    // The stand-in sign-in providers (nexoidc.spec.ts): each signs in at once whoever POST /oidc/next named.
+    ...[PROVIDER_PORT, OTHER_PROVIDER_PORT].map((port) => ({
       command: 'node e2e/fake-provider.mjs',
-      url: `http://127.0.0.1:${PROVIDER_PORT}/health`,
+      url: `http://127.0.0.1:${port}/health`,
       reuseExistingServer: false,
       timeout: 20_000,
-      env: { FAKE_PROVIDER_PORT: String(PROVIDER_PORT) },
-    },
+      env: { FAKE_PROVIDER_PORT: String(port) },
+    })),
   ],
 })

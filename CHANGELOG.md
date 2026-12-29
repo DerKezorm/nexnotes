@@ -3,6 +3,28 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## Unreleased
+
+### Added
+
+- **An account without a password links another sign-in provider** (module oidc 1.4.0). Linking always asked for the
+  password; an account that came through a provider has none and could never link a second one. It now signs in once
+  more at the provider it is linked to and goes on to the new one from there. To move from one provider to another, link
+  the new one, then unlink the old one; the last way in always stays. An account with a password confirms with it, as
+  before.
+
+### Changed
+
+- The box "Sign-in providers" (Settings › My account › Security) is the shared one of the sign-in module, the same in
+  every nex app. It says itself what was linked, unlinked or went wrong.
+- A provider that is switched off no longer counts as a way in: the last active link of an account without a password
+  stays.
+- Linking is finished only by a full session, not by one that still has to set up its second factor.
+
+### Fixed
+
+- On a phone the name of a sign-in provider stands whole; button and badge move to a second line (module ui 1.8.1).
+
 ## 1.12.0 – 2026-12-24
 
 ### Added

@@ -733,7 +733,6 @@
   "me": {
     "emailDeclined": "nexnotes ne pose plus de question sur cette adresse.",
     "emailTaken": "Adresse déjà utilisée.",
-    "linked": "Votre compte est lié à {{name}}.",
     "looks": {
       "paper": "Papier des nouvelles notes",
       "paperHint": "Chaque note peut être modifiée plus tard dans son menu."
@@ -750,7 +749,6 @@
       "done": "Tous les autres navigateurs et appareils connectés sont déconnectés."
     },
     "setupFirst": "L’opérateur exige un second facteur. Configurez-le ici, puis vous pourrez continuer.",
-    "unlinked": "N’est plus lié à {{name}}.",
     "picture": {
       "remove": "Retirer l’image",
       "saved": "Photo de profil enregistrée.",

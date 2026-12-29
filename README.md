@@ -195,7 +195,10 @@ setup that registers nexnotes there.
 
 - The redirect address to register at the provider is built from the public address; set that first.
 - An account is linked to a provider by the provider's own identity, never by a mail address. People link their
-  account themselves in their settings, or come in through an invitation.
+  account themselves in their settings (My account › Security) and confirm it with their password. An account without
+  a password signs in once more at the provider it is linked to and goes on to the new one from there. To move from one
+  provider to another, link the new one, then unlink the old one; the last way in always stays. New people come in
+  through an invitation, or as members where the operator lets a provider give new people an account.
 - Password sign-in can be switched off for members once everybody signs in through a provider; the operator keeps it
   as the way in when a provider fails.
 

@@ -181,6 +181,26 @@ describe('the invitation page', () => {
 describe('the account page', () => {
   const me = { id: 2, name: 'alex', display_name: '', avatar: null, role: 'member', sign_in: 'password', email: '', provider_email: '', two_factor: false }
 
+  /** A row of the server's answer (`linking.overview`), as an account with a password has it. */
+  const row = (change: Record<string, unknown>) => ({ managed: '', linked: false, only: false, confirm: 'password', confirm_label: '', ...change })
+  const list = () => box.querySelector<HTMLElement>('[data-testid="my-providers"]')!
+  const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
+  const press = async (name: string) => {
+    const found = [...list().querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === name)
+    expect(found, name).toBeDefined()
+    await act(async () => found!.click())
+    await settle()
+  }
+  const send = async () => {
+    await act(async () => dialog()!.querySelector('form')!.requestSubmit())
+    await settle()
+  }
+  const typePassword = (words: string) => {
+    const field = dialog()!.querySelector<HTMLInputElement>('input[type="password"]')!
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, words)
+    act(() => void field.dispatchEvent(new Event('input', { bubbles: true })))
+  }
+
   async function account(at: string, mine: Record<string, unknown>[], change: Record<string, unknown> = {}) {
     const { AccountTab } = await import('./settings/AccountTab')
     scene.me = { ...me, ...change }
@@ -198,39 +218,35 @@ describe('the account page', () => {
 
   it('has a row per provider with its state; "Link" asks for the password first', async () => {
     await account('/account?tab=security', [
-      { slug: 'authentik', label: 'authentik', linked: true, managed: 'authentik' },
-      { slug: 'entra', label: 'Microsoft', linked: false, managed: '' },
+      row({ slug: 'authentik', label: 'authentik', linked: true, managed: 'authentik' }),
+      row({ slug: 'entra', label: 'Microsoft' }),
     ])
     const rows = [...box.querySelectorAll('[data-testid="my-providers"] li')]
     expect(rows.map((row) => row.textContent)).toEqual([
       `authentik${i18n.t('oidc.account.linked')}${i18n.t('oidc.account.unlink')}`,
       `Microsoft${i18n.t('oidc.account.notLinked')}${i18n.t('oidc.account.link')}`,
     ])
-    await click(i18n.t('oidc.account.link'))
+    await press('Link: Microsoft')
     // The password is asked in a dialog of the shared kit (ConfirmDialog), as in nexmail.
-    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
-    const field = dialog.querySelector<HTMLInputElement>('input[type="password"]')!
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'secret words')
-    act(() => void field.dispatchEvent(new Event('input', { bubbles: true })))
-    await act(async () => dialog.querySelector('form')!.requestSubmit())
-    await settle()
+    typePassword('secret words')
+    await send()
     expect(calls.find((call) => call.path === '/api/oidc/entra/link')?.body).toEqual({ password: 'secret words' })
     expect(assigned).toEqual(['https://login.example.com/authorize'])
   })
 
   it('back from linking names the provider by its button, not its short name', async () => {
-    await account('/account?linked=entra', [{ slug: 'entra', label: 'Microsoft', linked: true, managed: '' }])
-    expect(box.textContent).toContain(i18n.t('me.linked', { name: 'Microsoft' }))
+    await account('/account?linked=entra', [row({ slug: 'entra', label: 'Microsoft', linked: true })])
+    expect(box.textContent).toContain(i18n.t('oidc.account.linkedTo', { name: 'Microsoft' }))
   })
 
   it('says that the profile is saved, and that a provider is linked, in one green notice of the shared kit, as nexmail does', async () => {
-    await account('/account?linked=entra', [{ slug: 'entra', label: 'Microsoft', linked: true, managed: '' }])
+    await account('/account?linked=entra', [row({ slug: 'entra', label: 'Microsoft', linked: true })])
     const plain = (line: Element | null) => {
       expect(line).not.toBeNull()
       expect(line!.className).toContain('var(--nexui-ok)')
       return line!.textContent
     }
-    expect(plain(box.querySelector('[role="status"]'))).toBe(i18n.t('me.linked', { name: 'Microsoft' }))
+    expect(plain(box.querySelector('[role="status"]'))).toBe(i18n.t('oidc.account.linkedTo', { name: 'Microsoft' }))
 
     const shown = handler
     handler = (method, path, body) =>
@@ -245,13 +261,66 @@ describe('the account page', () => {
   })
 
   it('keeps the last link of an account without a password, and says so', async () => {
-    await account('/account?tab=security', [{ slug: 'entra', label: 'Microsoft', linked: true, managed: '' }], { sign_in: 'oidc' })
+    await account('/account?tab=security', [row({ slug: 'entra', label: 'Microsoft', linked: true, only: true, confirm: 'provider', confirm_label: 'Microsoft' })], { sign_in: 'oidc' })
     expect(buttons()).not.toContain(i18n.t('oidc.account.unlink'))
     expect(box.textContent).toContain(i18n.t('oidc.account.only', { name: 'Microsoft' }))
   })
 
+  it('links a second provider for an account without a password: no password asked, the dialog names who confirms', async () => {
+    await account('/settings/security', [
+      row({ slug: 'authentik', label: 'authentik', linked: true, only: true, confirm: 'provider', confirm_label: 'authentik' }),
+      row({ slug: 'entra', label: 'Microsoft', confirm: 'provider', confirm_label: 'authentik' }),
+    ], { sign_in: 'oidc' })
+    expect(list().textContent).toContain(i18n.t('oidc.account.textProvider', { name: 'authentik' }))
+    await press('Link: Microsoft')
+    expect(dialog()!.textContent).toContain(i18n.t('oidc.account.confirmFirst', { name: 'authentik' }))
+    expect(dialog()!.querySelector('input')).toBeNull()
+    await send()
+    expect(calls.find((call) => call.path === '/api/oidc/entra/link')?.body).toEqual({ password: '' })
+    expect(assigned).toEqual(['https://login.example.com/authorize'])
+  })
+
+  it('says a wrong password in the dialog and takes the next try; unlinking reads the list again and says so', async () => {
+    const { AccountTab } = await import('./settings/AccountTab')
+    let linked = true
+    await account('/settings/security', [])
+    const shown = handler
+    handler = (method, path, body) => {
+      if (path === '/api/oidc/me') return { status: 200, body: [row({ slug: 'authentik', label: 'authentik', linked }), row({ slug: 'entra', label: 'Microsoft' })] }
+      if (path === '/api/oidc/entra/link' && (body as { password: string }).password !== 'secret words') return { status: 401, body: { detail: { code: 'wrong_password' } } }
+      if (path === '/api/oidc/authentik/link' && method === 'DELETE') {
+        linked = false
+        return { status: 200, body: null }
+      }
+      return shown(method, path, body)
+    }
+    act(() => root.unmount())
+    root = createRoot(box)
+    await render(<AccountTab />, '/settings/security')
+    await press('Link: Microsoft')
+    typePassword('not mine')
+    await send()
+    expect(dialog()!.textContent).toContain(i18n.t('errors.wrong_password'))
+    expect(assigned).toEqual([])
+    typePassword('secret words')
+    await send()
+    expect(assigned).toEqual(['https://login.example.com/authorize'])
+    act(() => root.unmount())
+    root = createRoot(box)
+    await render(<AccountTab />, '/settings/security')
+    await press('Unlink: authentik')
+    expect(list().textContent).toContain(i18n.t('oidc.account.unlinkedFrom', { name: 'authentik' }))
+    expect([...list().querySelectorAll('button')].map((button) => button.getAttribute('aria-label'))).toEqual(['Link: authentik', 'Link: Microsoft'])
+  })
+
+  it('says once, in the box, why a linking failed', async () => {
+    await account('/settings/security?error=oidc_confirm_mismatch', [row({ slug: 'entra', label: 'Microsoft' })])
+    expect(list().textContent).toContain(i18n.t('oidc.error.oidc_confirm_mismatch'))
+    expect(box.textContent!.split(i18n.t('oidc.error.oidc_confirm_mismatch'))).toHaveLength(2)
+  })
+
   it('offers the address a provider knows; taking it asks the own password, then the server', async () => {
-    await account('/account', [{ slug: 'entra', label: 'Microsoft', linked: true, managed: '' }], { provider_email: 'alex@example.com' })
+    await account('/account', [row({ slug: 'entra', label: 'Microsoft', linked: true })], { provider_email: 'alex@example.com' })
     const offer = box.querySelector('[data-testid="mail-offer"]')?.textContent ?? ''
     expect(offer).toContain(i18n.t('account.providerEmailOffer', { provider: 'Microsoft' }))
     expect(offer).toContain('alex@example.com')
