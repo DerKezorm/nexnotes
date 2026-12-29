@@ -5,7 +5,7 @@ import { FolderTree } from './FolderTree'
 import { FolderPage, FoldersPage, InboxPage } from './pages'
 import { QuickTiles } from './QuickTiles'
 
-SIDEBAR_SECTIONS.push({ key: 'tiles', render: () => <QuickTiles /> }, { key: 'folders', render: () => <FolderTree /> })
+SIDEBAR_SECTIONS.push({ key: 'tiles', render: () => <QuickTiles narrow /> }, { key: 'folders', render: () => <FolderTree /> })
 FEATURE_ROUTES.push(
   { path: 'folder/:id', element: <FolderPage />, list: true },
   { path: 'inbox', element: <InboxPage />, list: true },

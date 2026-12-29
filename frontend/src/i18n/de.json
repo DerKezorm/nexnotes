@@ -646,6 +646,11 @@
       "gone": "Diesen Ordner gibt es nicht, oder er liegt im Papierkorb."
     },
     "tiles": {
+      "short": {
+        "inbox": "Eingang",
+        "all": "Alle Notizen",
+        "shared": "Mit mir geteilt"
+      },
       "label_one": "{{name}}, {{count}} Notiz",
       "label_other": "{{name}}, {{count}} Notizen",
       "titleCheck_one": "{{count}} Titel prüfen",

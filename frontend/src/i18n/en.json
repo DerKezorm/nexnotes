@@ -646,6 +646,11 @@
       "gone": "This folder does not exist or is in the trash."
     },
     "tiles": {
+      "short": {
+        "inbox": "Inbox",
+        "all": "All notes",
+        "shared": "Shared with me"
+      },
       "label_one": "{{name}}, {{count}} note",
       "label_other": "{{name}}, {{count}} notes",
       "titleCheck_one": "{{count}} title to check",

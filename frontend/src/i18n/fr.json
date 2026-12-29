@@ -646,6 +646,11 @@
       "gone": "Ce dossier n’existe pas ou se trouve dans la corbeille."
     },
     "tiles": {
+      "short": {
+        "inbox": "Réception",
+        "all": "Notes",
+        "shared": "Partagé"
+      },
       "label_one": "{{name}}, {{count}} note",
       "label_other": "{{name}}, {{count}} notes",
       "titleCheck_one": "{{count}} titre à vérifier",

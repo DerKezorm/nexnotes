@@ -25,6 +25,8 @@ type TileProps = {
   shows: (path: string) => boolean
   testId: string
   title: string
+  /** The word written on the tile, where the whole name does not fit ("Boîte de réception" in the sidebar). */
+  written?: string
   count: number | null
   /** What a screen reader says: the name first, then the number (and the mark). */
   label: string
@@ -35,7 +37,7 @@ type TileProps = {
   children?: ReactNode
 }
 
-function Tile({ to, shows, testId, title, count, label, Icon, colors, onNavigate, drag, children }: TileProps) {
+function Tile({ to, shows, testId, title, written, count, label, Icon, colors, onNavigate, drag, children }: TileProps) {
   const active = shows(useLocation().pathname)
   return (
     <Link
@@ -65,7 +67,7 @@ function Tile({ to, shows, testId, title, count, label, Icon, colors, onNavigate
       </span>
       <span className="flex min-w-0 flex-col items-start gap-1">
         <span className="w-full truncate text-[13px] font-semibold" title={title}>
-          {title}
+          {written ?? title}
         </span>
         {children}
       </span>
@@ -73,7 +75,9 @@ function Tile({ to, shows, testId, title, count, label, Icon, colors, onNavigate
   )
 }
 
-export function QuickTiles({ onNavigate }: { onNavigate?: () => void }) {
+/** `narrow`: in the sidebar, where a language may write a shorter word on a tile; its whole name stays the tooltip and
+ * what a screen reader says. The phone's page has the room for the whole name. */
+export function QuickTiles({ onNavigate, narrow = false }: { onNavigate?: () => void; narrow?: boolean }) {
   const { t } = useTranslation()
   const terms = useShareTerms()
   const tree = useFolders()
@@ -103,6 +107,7 @@ export function QuickTiles({ onNavigate }: { onNavigate?: () => void }) {
         shows={(path) => path === '/inbox' || path.startsWith('/inbox/')}
         testId="sidebar-inbox"
         title={t('folders.inbox.name')}
+        written={narrow ? t('folders.tiles.short.inbox') : undefined}
         count={inbox ? inbox.count : null}
         label={label(t('folders.inbox.name'), inbox ? inbox.count : null, check > 0 ? t('folders.tiles.titleCheck', { count: check }) : '')}
         Icon={Inbox}
@@ -125,6 +130,7 @@ export function QuickTiles({ onNavigate }: { onNavigate?: () => void }) {
         shows={(path) => path === '/' || path.startsWith('/notes/')}
         testId="sidebar-all"
         title={t('notes.all')}
+        written={narrow ? t('folders.tiles.short.all') : undefined}
         count={places ? places.all : null}
         label={label(t('notes.all'), places ? places.all : null)}
         Icon={NotebookText}
@@ -136,6 +142,7 @@ export function QuickTiles({ onNavigate }: { onNavigate?: () => void }) {
         shows={(path) => path === '/shared' || path.startsWith('/shared/')}
         testId="sidebar-shared"
         title={terms.sharedWithMe}
+        written={narrow ? t('folders.tiles.short.shared') : undefined}
         count={places ? places.shared : null}
         label={label(terms.sharedWithMe, places ? places.shared : null)}
         Icon={Users}

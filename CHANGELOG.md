@@ -38,6 +38,8 @@ project uses semantic versioning.
   as well.
 - The French names of the smart folders every account gets, and of "Shared with me", cannot be given to a smart folder
   of one's own, as the German and English ones. One that has such a name already stays and can be saved.
+- In French the three tiles at the top of the sidebar were cut off. They carry shorter words there; the phone's page
+  with the folders, the tooltip and screen readers keep the whole names.
 
 ## 1.12.0 – 2026-12-24
 
