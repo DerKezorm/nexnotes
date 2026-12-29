@@ -113,6 +113,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "probe_title": "Test notification from nexnotes",
         "probe_text": "This is how notifications arrive in this browser.",
     },
+    "fr": {
+        "title": "{names} dans « {note} »",
+        "untitled": "Sans titre",
+        "changed": "a modifié quelque chose",
+        "changed_many": "ont modifié quelque chose",
+        "locked": "a été modifiée",
+        "more": "et {count} de plus",
+        "trashed": "{names} a mis « {note} » dans la corbeille",
+        "and": " et ",
+        "probe_title": "Notification de test de nexnotes",
+        "probe_text": "Voici comment les notifications arrivent dans ce navigateur.",
+    },
 }
 
 #: Blocks with text the browser's editor counts one by one (ProseMirror's text blocks): the place a notification opens
@@ -365,13 +377,16 @@ def probe(db: Session, account: Account, row: WebPushSubscription) -> None:
     logger.info("Test notification sent account_id=%s", account.id)
 
 
+#: The made-up change of the preview.
+EXAMPLE = {"de": ("Eier", "Butter"), "en": ("Eggs", "Butter"), "fr": ("Œufs", "Beurre")}
+
+
 def preview(db: Session, account: Account, title: str) -> dict[str, str]:
     """How a notification looks (AC-8), in the account's language, with a made-up change."""
     language = language_of(account)
-    example = {"de": [("+", "Eier"), ("+", "Butter")], "en": [("+", "Eggs"), ("+", "Butter")]}[language]
-    name = {"de": "Anna", "en": "Anna"}[language]
+    example = [("+", item) for item in EXAMPLE[language]]
     texts = TEXTS[language]
-    return {"title": texts["title"].format(names=name, note=_cut(title or texts["untitled"], 60)),
+    return {"title": texts["title"].format(names="Anna", note=_cut(title or texts["untitled"], 60)),
             "text": summary(example, language)}
 
 
@@ -736,6 +751,7 @@ def _deliver_app(db: Session, row: NotifyOutbox, payload: dict[str, Any]) -> Non
 REQUEST_WORDS = {
     "de": ("Ein Programm wartet auf dein Ja", "{key}: {what}"),
     "en": ("A program is waiting for your yes", "{key}: {what}"),
+    "fr": ("Un programme attend votre accord", "{key} : {what}"),
 }
 #: The kind of such a message in the outbox.
 MCP_REQUEST = "mcp_request"

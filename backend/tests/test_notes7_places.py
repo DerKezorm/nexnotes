@@ -112,7 +112,9 @@ def test_notes7_ac7_the_preset_shared_with_me_there_was_goes_with_a_tombstone(cl
 
 def test_notes7_ec6_the_names_of_shared_with_me_stay_taken(client, operator):
     for name, said in (("Mit mir geteilt", "Mit mir geteilt"), (" mit MIR geteilt ", "Mit mir geteilt"),
-                       ("Shared with me", "Shared with me"), ("SHARED WITH ME", "Shared with me")):
+                       ("Shared with me", "Shared with me"), ("SHARED WITH ME", "Shared with me"),
+                       ("partagé avec moi", "Partagé avec moi"), ("Pièces jointes", "Pièces jointes"),
+                       ("Modifiées récemment", "Modifiées récemment")):
         answer = client.post("/api/smart-folders", json={"name": name, "conditions": [TASKS]})
         assert answer.status_code == 409 and code(answer) == "smart_folder_exists", name
         assert answer.json()["detail"]["name"] == said
@@ -162,3 +164,23 @@ def test_notes4_ac16_the_tree_carries_the_numbers_of_the_tiles(client, operator)
     assert places["all"] == listing["own"] + listing["shared"] and places["shared"] == listing["shared"]
     # What Anna shares is no "shared with me" for her.
     assert anna_places["shared"] == 0
+
+
+def test_notes7_ec6_a_folder_that_had_a_name_before_it_was_taken_goes_on(client, operator):
+    """French names are taken since 1.12.1: a folder somebody named so before opens, is saved and renamed as before."""
+    made = client.post("/api/smart-folders", json={"name": "Vorher", "conditions": [TASKS]}).json()
+    where = f"/api/smart-folders/{made['id']}"
+    with SessionLocal() as db:
+        row = db.get(SmartFolder, made["id"])
+        row.name, row.name_key = "Partagé avec moi", smart_folders.name_key("Partagé avec moi")
+        db.commit()
+    assert client.get(where).json()["name"] == "Partagé avec moi"
+    # The editor sends the name along with whatever changed; so does the app.
+    saved = client.put(where, json={"name": "Partagé avec moi", "match": "any", "conditions": [TASKS]})
+    assert saved.status_code == 200 and saved.json()["match"] == "any"
+    device = paired(client)
+    assert device.patch(f"/smart-folders/{made['id']}", {"name": "partagé avec moi"}).status_code == 200
+    # Another name, and then the taken one is not to be had again.
+    assert client.put(where, json={"name": "Anders"}).status_code == 200
+    again = client.put(where, json={"name": "Partagé avec moi"})
+    assert again.status_code == 409 and code(again) == "smart_folder_exists"

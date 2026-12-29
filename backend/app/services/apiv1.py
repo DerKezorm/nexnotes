@@ -298,7 +298,7 @@ def smart_list(db: Session, caller: Caller) -> list[dict[str, Any]]:
         count = int(db.scalar(select(func.count()).select_from(Note)
                               .where(_smart_where(db, caller, folder), within)) or 0)
         # The two every account gets have no name of their own until renamed: their English name here (as MCP).
-        name = folder.name or smart_folders.PRESET_NAMES.get(folder.preset or "", ("", ""))[1]
+        name = folder.name or smart_folders.PRESET_NAMES.get(folder.preset or "", {}).get("en", "")
         out.append({"id": folder.id, "name": name, "preset": folder.preset or None, "match": folder.match,
                     "icon": folder.icon, "color": folder.color, "conditions": folder.conditions or [],
                     "count": count})

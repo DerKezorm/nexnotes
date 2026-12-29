@@ -337,7 +337,7 @@ def test_notes13_ec11_a_messenger_preview_gets_nexnotes_and_the_title_only(clien
 # --- NOTES-22 AC-6: the page in the visitor's language ----------------------------------------------------------------
 
 
-def test_notes22_ac6_notes13_the_link_page_speaks_the_browsers_language_german_english_else_english(
+def test_notes22_ac6_notes13_the_link_page_speaks_the_browsers_language_else_english(
         client, operator, visitor):
     note = new_note(client, title="Rezept", markdown="Text")
     link = make_link(client, note["id"], day(7))
@@ -349,22 +349,35 @@ def test_notes22_ac6_notes13_the_link_page_speaks_the_browsers_language_german_e
     assert '<html lang="en">' in english and "Download as PDF" in english and "Made with nexnotes" in english
     assert f"{months[when.month - 1]} {when.day}, {when.year}" in english
     french = visitor.get(link["path"], headers={"Accept-Language": "fr-FR,fr;q=0.9"}).text
-    assert '<html lang="en">' in french and "Shared by" in french
+    assert '<html lang="fr">' in french and "Partagé par" in french and "Télécharger en PDF" in french
+    assert f"valable jusqu’au {when:%d/%m/%Y}" in french and "Shared by" not in french
+    # The order of the browser counts, whichever way it is written.
+    for wanted, lang in (("fr-FR,fr;q=0.9,de;q=0.8,en;q=0.7", "fr"), ("de;q=0.8,en;q=0.7,fr", "fr"),
+                         ("nl,de;q=0.9,fr;q=0.8", "de"), ("en-US,en;q=0.9,fr;q=0.8", "en")):
+        assert f'<html lang="{lang}">' in visitor.get(link["path"], headers={"Accept-Language": wanted}).text, wanted
+    dutch = visitor.get(link["path"], headers={"Accept-Language": "nl"}).text
+    assert '<html lang="en">' in dutch and "Shared by" in dutch
     # A language the operator added with the page's texts.
     from app.services import locales
 
     folder = locales.locales_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "fr.json").write_text('{"readLink": {"page": {"pdf": "Télécharger en PDF"}}}', encoding="utf-8")
+    (folder / "nl.json").write_text('{"readLink": {"page": {"pdf": "Als PDF downloaden"}}}', encoding="utf-8")
+    # One for a language nexnotes has lies over its texts, as in the app.
+    (folder / "fr.json").write_text('{"readLink": {"page": {"pdf": "PDF, s’il vous plaît"}}}', encoding="utf-8")
     locales.forget()
     try:
-        added = visitor.get(link["path"], headers={"Accept-Language": "fr-FR,fr;q=0.9"}).text
-        assert '<html lang="fr' in added and "Télécharger en PDF" in added and "Shared by" in added
+        added = visitor.get(link["path"], headers={"Accept-Language": "nl-NL,nl;q=0.9"}).text
+        assert '<html lang="nl' in added and "Als PDF downloaden" in added and "Shared by" in added
+        laid = visitor.get(link["path"], headers={"Accept-Language": "fr-FR,fr;q=0.9"}).text
+        assert "PDF, s’il vous plaît" in laid and "Partagé par" in laid and "Télécharger" not in laid
     finally:
+        (folder / "nl.json").unlink()
         (folder / "fr.json").unlink()
         locales.forget()
     # The gone page as well.
-    assert "This link no longer works" in visitor.get("/l/" + "B" * 43, headers={"Accept-Language": "fr"}).text
+    assert "This link no longer works" in visitor.get("/l/" + "B" * 43, headers={"Accept-Language": "nl"}).text
+    assert "Ce lien n’est plus valable" in visitor.get("/l/" + "B" * 43, headers={"Accept-Language": "fr"}).text
 
 
 def test_notes13_expired_links_leave_my_account_after_thirty_days(client, operator):

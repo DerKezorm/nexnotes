@@ -7,8 +7,10 @@ becomes elements, every text and every attribute escaped. Links keep only the sc
 through the link itself (``/l/<token>/a/<id>``), and only those the note names today (``allowed``); nothing else of the
 server is named on the page: no id of a note, a folder or an account, only the owner's shown name (AC-12).
 
-The page speaks the language of the visitor's browser (``Accept-Language``): German, English, or a language the
-operator added (``services/locales.py``) that holds the keys ``readLink.page.*``; anything else gets English.
+The page speaks the language of the visitor's browser (``Accept-Language``), in the order the browser gives: one of
+nexnotes' own (``TEXTS``), or a language the operator added (``services/locales.py``) that holds the keys
+``readLink.page.*``; anything else gets English. A file of the operator for one of nexnotes' own languages lays its
+texts over them, as in the app.
 
 A messenger that fetches the page for a preview (EC-11) gets a page with the title and "nexnotes" and nothing of the
 text (``is_preview_bot``).
@@ -76,6 +78,28 @@ TEXTS: dict[str, dict[str, str]] = {
         "phone": "Telefon",
         "mail": "Mail",
     },
+    "fr": {
+        "sharedBy": "Partagé par {name}",
+        "readOnly": "lecture seule",
+        "validUntil": "valable jusqu’au {date}",
+        "pdf": "Télécharger en PDF",
+        "footer": "Créé avec nexnotes · auto-hébergé",
+        "goneTitle": "Ce lien n’est plus valable",
+        "goneText": "Il a expiré ou a été révoqué. Demandez-en un nouveau à la personne qui vous l’a envoyé.",
+        "slowTitle": "Trop de tentatives",
+        "slowText": "Attendez un instant, puis réessayez.",
+        "untitled": "Sans titre",
+        "file": "Fichier",
+        "picture": "Image",
+        "recording": "Enregistrement",
+        "copyCode": "Copier le code",
+        "codeCopied": "Code copié",
+        "copyFailed": "La copie n’a pas fonctionné",
+        "contactUnreachable": "Impossible de récupérer les coordonnées pour le moment.",
+        "contactGone": "Ce contact n’existe plus dans nexfolk.",
+        "phone": "Téléphone",
+        "mail": "E-mail",
+    },
 }
 
 _MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -126,13 +150,13 @@ def language(accept_language: str | None) -> tuple[str, dict[str, str]]:
             wanted.append((-weight, position, code))
     for _weight, _position, code in sorted(wanted):
         base = code.split("-")[0].lower()
-        if base in TEXTS:
-            return base, TEXTS[base]
         for candidate in (code, base):
             if locales.valid_code(candidate):
                 found = _operator_texts(candidate)
                 if found is not None:
-                    return candidate, {**TEXTS["en"], **found}
+                    return (base, {**TEXTS[base], **found}) if base in TEXTS else (candidate, {**TEXTS["en"], **found})
+        if base in TEXTS:
+            return base, TEXTS[base]
     return "en", TEXTS["en"]
 
 
@@ -146,6 +170,8 @@ def day_text(day: str, lang: str) -> str:
         return f"{value.day:02d}.{value.month:02d}.{value.year}"
     if lang == "en":
         return f"{_MONTHS_EN[value.month - 1]} {value.day}, {value.year}"
+    if lang == "fr":
+        return f"{value.day:02d}/{value.month:02d}/{value.year}"
     return value.isoformat()
 
 

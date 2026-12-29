@@ -100,6 +100,12 @@ WORDS: dict[str, dict[str, str]] = {
         "attachments": "Attachments", "changed": "changed {date}", "date": "%Y-%m-%d %H:%M",
         "page": "Page {page} of {pages}", "everything": "nexnotes {date}", "day": "%Y-%m-%d", "unknown": "Unknown",
     },
+    "fr": {
+        "untitled": "Sans titre", "inbox": "Boîte de réception", "shared": "Partagé avec moi",
+        "locked": "verrouillée, non exportée", "attachments": "Pièces jointes", "changed": "modifiée le {date}",
+        "date": "%d/%m/%Y à %H:%M",
+        "page": "Page {page} sur {pages}", "everything": "nexnotes {date}", "day": "%Y-%m-%d", "unknown": "Inconnu",
+    },
 }
 
 

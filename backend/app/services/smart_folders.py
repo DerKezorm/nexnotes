@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 from ..errors import error
 from ..models import Account, Note, NoteListView, Setting, new_uuid, utcnow
 from ..models_smart import SmartFolder
-from . import attachments, notes_list, search
+from . import attachments, export, notes_list, search
 from .folders import FOLDER_ICONS, folder_color
 
 logger = logging.getLogger("nexnotes.smart")
@@ -53,14 +53,15 @@ PRESETS: dict[str, dict[str, Any]] = {
     RECENT: {"match": "all", "conditions": [{"kind": "date", "field": "updated", "period": "week"}]},
     ATTACHMENTS: {"match": "all", "conditions": [{"kind": "attachment", "type": "any"}]},
 }
-#: The names the interface gives them, in every language it has: a folder of one's own may not take one (EC-6).
-PRESET_NAMES: dict[str, tuple[str, ...]] = {
-    OPEN_TASKS: ("Offene Checklisten", "Open checklists"),
-    RECENT: ("Zuletzt bearbeitet", "Recently edited"),
-    ATTACHMENTS: ("Anhänge", "Attachments"),
+#: The names the interface gives them, in every language it has (``smart.preset.…`` of the page's texts, compared in
+#: ``tests/test_server_words.py``): a folder of one's own may not take one (EC-6).
+PRESET_NAMES: dict[str, dict[str, str]] = {
+    OPEN_TASKS: {"de": "Offene Checklisten", "en": "Open checklists", "fr": "Listes de contrôle en cours"},
+    RECENT: {"de": "Zuletzt bearbeitet", "en": "Recently edited", "fr": "Modifiées récemment"},
+    ATTACHMENTS: {"de": "Anhänge", "en": "Attachments", "fr": "Pièces jointes"},
 }
 #: The names of the fixed places beside the smart folders, in every language: no smart folder may take one (EC-6).
-RESERVED_NAMES: tuple[str, ...] = ("Mit mir geteilt", "Shared with me")
+RESERVED_NAMES: tuple[str, ...] = tuple(words["shared"] for words in export.WORDS.values())
 #: The symbol of a smart folder unless its owner picks another (as a folder's ``DEFAULT_FOLDER_ICON``).
 DEFAULT_ICON = "funnel"
 #: The symbols the presets come with: those of the sidebar's entries they took the place of.
@@ -160,7 +161,7 @@ def _taken(db: Session, account: Account, key: str, besides: str | None) -> str 
     for folder in list_for(db, account):
         if folder.id == besides:
             continue
-        names = (folder.name,) if folder.name else PRESET_NAMES.get(folder.preset, ())
+        names = (folder.name,) if folder.name else PRESET_NAMES.get(folder.preset, {}).values()
         for name in names:
             if name_key(name) == key:
                 return name
@@ -209,7 +210,7 @@ def create_preset(db: Session, account: Account, preset: str, *, icon: str | Non
     if preset not in PRESETS:
         raise error("smart_condition_invalid", "A condition of the smart folder is not valid.", 422, reason="preset")
     have = db.scalar(select(SmartFolder.id).where(SmartFolder.owner_id == account.id, SmartFolder.preset == preset))
-    for name in PRESET_NAMES[preset]:
+    for name in PRESET_NAMES[preset].values():
         if have is not None or _taken(db, account, name_key(name), None) is not None:
             raise error("smart_folder_exists", f"There is already a smart folder named {name}.", 409, name=name)
     last = db.scalar(select(func.max(SmartFolder.position)).where(SmartFolder.owner_id == account.id))
@@ -220,7 +221,7 @@ def create_preset(db: Session, account: Account, preset: str, *, icon: str | Non
     if folder_id:
         folder.id = folder_id
     db.add(folder)
-    _commit_named(db, PRESET_NAMES[preset][0])
+    _commit_named(db, PRESET_NAMES[preset]["de"])
     return folder
 
 
@@ -254,7 +255,9 @@ def update(db: Session, account: Account, folder_id: str, *, name: str | None = 
             folder.name, folder.name_key = "", _preset_key(folder.preset)
         else:
             clean = _clean_name(name)
-            _check_free(db, account, clean, besides=folder.id)
+            # The name it has already stays allowed: a new language of the page may have reserved it since.
+            if name_key(clean) != folder.name_key:
+                _check_free(db, account, clean, besides=folder.id)
             folder.name, folder.name_key = clean, name_key(clean)
     if match is not None:
         folder.match = _match(match)
@@ -405,7 +408,7 @@ def _missing_places(db: Session, account_id: int) -> list[str]:
     presets = {folder.preset for folder in folders}
     names = {name_key(folder.name) for folder in folders if folder.name}
     return [preset for preset in PLACES
-            if preset not in presets and not any(name_key(name) in names for name in PRESET_NAMES[preset])]
+            if preset not in presets and not any(name_key(name) in names for name in PRESET_NAMES[preset].values())]
 
 
 def _number(db: Session) -> int:

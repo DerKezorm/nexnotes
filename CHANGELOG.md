@@ -30,8 +30,14 @@ project uses semantic versioning.
 - After taking the address the provider offers, the page says "The address is your account's now." "Address taken." could
   be read as "already in use".
 - French shows French. Since 1.11.0 it could be chosen, but nexnotes' own texts stayed English: they were never handed
-  to the page. Every shipped language is loaded from one list now. The page of a read link, exports, notifications in
-  the browser and "What's new" have no French words yet and stay English.
+  to the page. Every shipped language is loaded from one list now. "What's new" and the notes of the guide have no
+  French words yet and stay English.
+- What the server says itself is French too: the page of a read link and its PDF, exports, notifications in the
+  browser, requests of AI programs, "(Copy)" and "(Version of …)" after a title, and the inbox in the list of folders
+  of an API key. A language file of the operator for German, English or French now counts on the page of a read link
+  as well.
+- The French names of the smart folders every account gets, and of "Shared with me", cannot be given to a smart folder
+  of one's own, as the German and English ones. One that has such a name already stays and can be saved.
 
 ## 1.12.0 – 2026-12-24
 

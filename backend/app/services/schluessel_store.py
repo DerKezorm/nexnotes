@@ -58,7 +58,7 @@ CONFIG = AppConfig(
 #: new installation).
 SWITCHES = {"api": "api_enabled", "mcp": "mcp_enabled", "app": "app_enabled", "pairing": "app_pairing_allowed"}
 #: The inbox in the list of folders a key may be limited to, in the account's language.
-INBOX_NAMES = {"de": "Eingang", "en": "Inbox"}
+INBOX_NAMES = {"de": "Eingang", "en": "Inbox", "fr": "Boîte de réception"}
 
 
 def _aware(moment: datetime | None) -> datetime | None:

@@ -406,7 +406,7 @@ async def list_smart_folders(caller: Caller, _args: dict[str, Any]) -> Any:
                 where = search.matching(db, asked, folder.conditions or [], folder.match)
                 count = int(db.scalar(select(func.count()).select_from(Note).where(where, within)) or 0)
                 # The two every account gets have no name of their own until renamed: their English name here.
-                name = folder.name or smart_folders.PRESET_NAMES.get(folder.preset or "", ("", ""))[1]
+                name = folder.name or smart_folders.PRESET_NAMES.get(folder.preset or "", {}).get("en", "")
                 out.append({"id": folder.id, "name": name, "preset": folder.preset, "match": folder.match,
                             "icon": folder.icon, "color": folder.color, "conditions": folder.conditions or [],
                             "notes": count})
@@ -836,6 +836,29 @@ LINES: dict[str, dict[str, str]] = {
         "unknown_folder": "Change a folder",
         "duplicate_note": "Duplicate {note}", "duplicate_note_as": "Duplicate {note} as “{title}”",
         "into_folder": " (into “{folder}”)", "into_inbox": " (into the inbox)",
+    },
+    # ``…_dative`` is the form with "de": "le titre de la note", "le titre d’une note inconnue".
+    "fr": {
+        "note": "la note « {title} »", "note_dative": "de la note « {title} »",
+        "untitled": "la note sans titre", "untitled_dative": "de la note sans titre",
+        "unknown": "une note inconnue", "unknown_dative": "d’une note inconnue",
+        "create_note": "Créer la note « {title} »",
+        "create_note_in": "Créer la note « {title} » dans le dossier « {folder} »",
+        "append_to_note": "Ajouter du texte à {note}",
+        "check_item": "Cocher « {text} » dans {note}", "uncheck_item": "Décocher « {text} » dans {note}",
+        "move_note": "Déplacer {note} dans le dossier « {folder} »",
+        "move_note_inbox": "Déplacer {note} dans la boîte de réception",
+        "move_note_unknown": "Déplacer {note} dans un autre dossier",
+        "create_folder": "Créer le dossier « {name} »",
+        "create_folder_in": "Créer le dossier « {name} » dans « {folder} »",
+        "trash_note": "Mettre {note} dans la corbeille",
+        "replace_note": "Remplacer le texte {note_dative}",
+        "set_note_style": "Modifier le symbole, la couleur, le papier ou le titre {note_dative}",
+        "rename_folder": "Renommer le dossier « {folder} » en « {name} »",
+        "style_folder": "Modifier le symbole ou la couleur du dossier « {folder} »",
+        "unknown_folder": "Modifier un dossier",
+        "duplicate_note": "Dupliquer {note}", "duplicate_note_as": "Dupliquer {note} sous le titre « {title} »",
+        "into_folder": " (dans « {folder} »)", "into_inbox": " (dans la boîte de réception)",
     },
 }
 
