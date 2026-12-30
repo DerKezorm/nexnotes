@@ -3,6 +3,14 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.12.2 – 2026-12-30
+
+### Fixed
+
+- **"Stay signed in" lasts.** With it ticked you were still signed out 30 days after signing in, even if you used
+  nexnotes every day. The 30 days now count from the last use, and "Signed-in devices" shows when a device was really
+  last here.
+
 ## 1.12.1 – 2026-12-29
 
 ### Added
