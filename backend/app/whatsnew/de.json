@@ -1,4 +1,23 @@
 {
+  "1.13.0": {
+    "lead": "nexnotes spricht jetzt Spanisch.",
+    "sections": [
+      {
+        "title": "Español",
+        "where": "Einstellungen › Mein Konto › Profil › Sprache",
+        "body": "nexnotes gibt es jetzt auch auf Spanisch: jeder Text der App, Anmeldung, Mails und Mitteilungen eingeschlossen. Es folgt deinem Browser, oder du wählst Spanisch in deinem Profil als Sprache. Die Anleitung und „Was ist neu“ bleiben vorerst auf Englisch. Danke an estipardo für die Übersetzung der Oberfläche.",
+        "link": {
+          "label": "estipardo auf GitHub",
+          "href": "https://github.com/estipardo"
+        }
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Konten ohne Passwort finden unter „Sicherheit“ jetzt einen Knopf zu ihrem Anbieter, wo eine frische Anmeldung nötig ist.",
+      "Das Französische sagt durchgehend „vous“."
+    ]
+  },
   "1.12.0": {
     "lead": "Die Widgets der App für iPhone und iPad aktualisieren sich jetzt von selbst, ohne dass du die App öffnest.",
     "sections": [

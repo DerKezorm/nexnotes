@@ -3,6 +3,23 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.13.0 – 2026-12-31
+
+### Added
+
+- **Español.** nexnotes ships Spanish next to English, German and French: every text of the app, sign-in, mails and
+  notifications included. It follows the browser, or pick it under Settings › My account › Profile › Language. The
+  guide and What's new stay in English. The interface was translated by @estipardo. (#4)
+
+### Fixed
+
+- **A button to the provider where a fresh sign-in is needed.** An account without a password read "sign in again
+  first" in the dialogs of Security and found no way to do it. The dialogs now lead to its provider and back.
+
+### Changed
+
+- French says "vous" throughout.
+
 ## 1.12.2 – 2026-12-30
 
 ### Fixed
