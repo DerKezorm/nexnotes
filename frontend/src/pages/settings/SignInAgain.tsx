@@ -1,23 +1,24 @@
 /**
  * An account that signs in through a provider confirms an operator act (or a new vault, NOTES-16 EC-2) with a fresh
- * sign-in there: a small button per provider of the account, back to this page afterwards (the server asks the
- * provider for `prompt=login`). From the ui kit.
+ * sign-in there: a small button per provider the refusal names, back to this page afterwards (`signInAgain`; the server
+ * asks the provider for `prompt=login`). Nothing for every other refusal. From the ui kit. The boxes of Security show
+ * theirs inside their dialogs (konten 1.5.0).
  */
 import { useTranslation } from 'react-i18next'
 
-import { go, startAddress } from '../../lib/providers'
+import { go, signInAgain } from '../../lib/providers'
 import { Button, Buttons } from '../../vendor/nexui'
 
-export function SignInAgain({ providers }: { providers: unknown }) {
+export function SignInAgain({ refusal }: { refusal: unknown }) {
   const { t } = useTranslation()
-  const list = Array.isArray(providers) ? (providers as { slug: string; label: string }[]) : []
-  const here = window.location.pathname + window.location.search
+  const ways = signInAgain(refusal, t, go)
+  if (ways.length === 0) return null
   return (
     <div className="mt-2" data-testid="sign-in-again">
       <Buttons>
-        {list.map((provider) => (
-          <Button key={provider.slug} kind="secondary" icon="LogIn" size="sm" onClick={() => go(startAddress(provider.slug, { next: here, fresh: true }))}>
-            {t('oidc.login.button', { name: provider.label })}
+        {ways.map((way) => (
+          <Button key={way.key} kind="secondary" icon="LogIn" size="sm" onClick={way.go}>
+            {way.label}
           </Button>
         ))}
       </Buttons>

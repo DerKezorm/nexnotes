@@ -242,13 +242,12 @@ def remove_provider(provider_id: Annotated[int, Path(ge=1)], operator: OperatorA
 
 
 def ask_again(url: str) -> str:
-    """The provider's address with ``prompt=login`` and ``max_age=0`` (OpenID Connect Core 3.1.2.1): a fresh sign-in,
-    not the provider's running session. The shared module builds the address; the app only adds to its query."""
+    """The provider's address with ``prompt=login`` (OpenID Connect Core 3.1.2.1): the provider asks for the sign-in
+    again instead of passing its running session through. The shared module builds the address; this only adds to its
+    query. No ``max_age=0`` beside it: some providers ask without end then."""
     parts = urlsplit(url)
-    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
-             if key not in ("prompt", "max_age")]
-    query += [("prompt", "login"), ("max_age", "0")]
-    return urlunsplit(parts._replace(query=urlencode(query)))
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "prompt"]
+    return urlunsplit(parts._replace(query=urlencode([*query, ("prompt", "login")])))
 
 
 def _brake_key(request: Request) -> str:

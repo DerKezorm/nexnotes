@@ -383,4 +383,41 @@ describe('the account page', () => {
     await click(i18n.t('account.providerEmailTake'))
     expect(again()?.textContent).toContain('Sign in with Microsoft')
   })
+
+  it('gets it in the dialogs of Security too: new codes, the app switched off, a passkey', async () => {
+    vi.stubGlobal('PublicKeyCredential', class {})
+    Object.defineProperty(navigator, 'credentials', { value: {}, configurable: true })
+    const refusal = { status: 403, body: { detail: { code: 'fresh_sign_in_required', message: 'x', minutes: 5, providers: [{ slug: 'entra', label: 'Microsoft' }] } } }
+    const dialog = () => document.body.querySelector<HTMLElement>('[role="dialog"]')
+    const again = () => document.body.querySelector<HTMLElement>('[data-testid="sign-in-again"]')
+    const press = async (label: string, within: ParentNode) => {
+      const found = [...within.querySelectorAll('button')].filter((button) => button.textContent?.trim() === label).at(-1)
+      expect(found, label).toBeDefined()
+      await act(async () => found!.click())
+      await settle()
+    }
+    // What an earlier way back left in the address does not come along.
+    window.history.replaceState(null, '', '/settings/security?linked=entra')
+    for (const [open, name] of [['recovery-codes-new', 'account.recoveryCodesNew'], ['totp-remove', 'account.totpRemove'], ['', 'account.passkeyAdd']]) {
+      assigned.length = 0
+      await account('/settings/security', [row({ slug: 'entra', label: 'Microsoft', linked: true, only: true })], {
+        sign_in: 'oidc', two_factor: true, factor_state: 'active', two_factor_recovery_left: 5, passkeys: 0, passkeys_can_add: true,
+      })
+      const shown = handler
+      handler = (method, path, body) => (method === 'POST' && /recovery|disable|begin/.test(path) ? refusal : shown(method, path, body))
+      if (open) await act(async () => box.querySelector<HTMLElement>(`[data-testid="${open}"]`)!.click())
+      else await press(i18n.t(name), box)
+      await settle()
+      expect(again(), name).toBeNull()
+      await press(i18n.t(name), dialog()!)
+      expect(dialog()!.contains(again()), name).toBe(true)
+      expect(dialog()!.textContent).toContain(i18n.t('errors.fresh_sign_in_required', { minutes: 5 }))
+      await press('Sign in with Microsoft', again()!)
+      expect(assigned).toEqual(['/api/oidc/entra/start?next=%2Fsettings%2Fsecurity&fresh=1'])
+      act(() => root.unmount())
+      root = createRoot(box)
+    }
+    window.history.replaceState(null, '', '/')
+    delete (navigator as { credentials?: unknown }).credentials
+  })
 })

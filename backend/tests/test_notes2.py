@@ -663,7 +663,7 @@ def test_notes2_ac7_an_operator_from_a_provider_confirms_operator_acts_with_a_fr
     # The way back asks the provider for a new sign-in, not its running session; afterwards the act goes through.
     target = oidc_helpers.start(boss, fresh="1", next="/settings/accounts")
     asked = parse_qs(urlsplit(target).query)
-    assert asked["prompt"] == ["login"] and asked["max_age"] == ["0"]
+    assert asked["prompt"] == ["login"] and "max_age" not in asked
     assert "prompt" not in parse_qs(urlsplit(oidc_helpers.start(fresh_browser())).query)
     assert location(oidc_helpers.come_back(boss, provider, target)) == "/settings/accounts"
     assert boss.post(f"/api/accounts/{anna.id}/unblock", json={}).status_code == 204

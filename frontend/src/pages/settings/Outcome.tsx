@@ -3,7 +3,6 @@
  * of the server's code with its values; an operator from a provider gets the way to a fresh sign-in there), or that it
  * worked (`Notice ok`). Nothing when there is nothing to say.
  */
-import { ApiError } from '../../api/client'
 import { errorText, problemText } from '../../lib/errors'
 import { Notice } from '../../vendor/nexui'
 import type { Trouble } from './actions'
@@ -16,7 +15,7 @@ export function Outcome({ problem, done = null, testId }: { problem: Trouble; do
       {problem ? (
         <Notice tone="danger">
           {typeof problem === 'string' ? errorText(problem) : problemText(problem)}
-          {problem instanceof ApiError && problem.code === 'fresh_sign_in_required' && <SignInAgain providers={problem.values.providers} />}
+          <SignInAgain refusal={problem} />
         </Notice>
       ) : (
         <Notice tone="ok">{done}</Notice>

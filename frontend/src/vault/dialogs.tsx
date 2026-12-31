@@ -500,7 +500,7 @@ export function ForgotDialog({ onClose }: { onClose: () => void }) {
             {problem}
           </p>
         )}
-        {refusal?.code === 'fresh_sign_in_required' && <SignInAgain providers={refusal.values.providers} />}
+        <SignInAgain refusal={refusal} />
       </div>
     </KitDialog>
   )
