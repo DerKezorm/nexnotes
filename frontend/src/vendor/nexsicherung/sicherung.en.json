@@ -147,6 +147,7 @@
       "time_invalid": "Enter a time such as 03:00.",
       "keep_invalid": "Between 1 and 365.",
       "wrong_password": "The password is wrong.",
+      "fresh_sign_in_needed": "Sign in at your provider again for this.",
       "unknown": "That did not work.",
       "archive_password_short": "The file's password needs at least 8 characters.",
       "restore_options_invalid": "These answers do not fit the questions of the restore."

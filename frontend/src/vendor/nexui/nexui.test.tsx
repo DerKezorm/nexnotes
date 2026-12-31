@@ -372,6 +372,36 @@ describe('ConfirmDialog', () => {
     expect(queryByRole(dialog, 'button', { name: 'Close' })).not.toBeNull()
   })
 
+  it('shows where to sign in again below its error, and only the error without a way (since 1.10.0)', () => {
+    const go = vi.fn()
+    const confirmed = vi.fn()
+    const root = show(
+      <>
+        {[[], [{ key: 'sso', label: 'Sign in with Example', go }]].map((again, index) => (
+          <ConfirmDialog
+            key={index}
+            title={`Delete ${index}`}
+            confirm={{ label: 'Delete', kind: 'danger', icon: 'Trash2' }}
+            cancel="Cancel"
+            closeLabel="Close"
+            error="Sign in again first."
+            again={again}
+            onConfirm={confirmed}
+            onCancel={() => undefined}
+          />
+        ))}
+      </>,
+    )
+    const dialogs = [0, 1].map((index) => getByRole(root, 'dialog', { name: `Delete ${index}`, hidden: true }))
+    for (const dialog of dialogs) expect([...dialog.querySelectorAll('[role="alert"]')].map((line) => line.textContent)).toEqual(['Sign in again first.'])
+    expect(dialogs[0].querySelector('[data-testid="sign-in-again"]')).toBeNull()
+    const way = dialogs[1].querySelector<HTMLElement>('[data-testid="sign-in-again"] button')
+    expect([way?.textContent, way?.dataset.kind, way?.dataset.size, way?.dataset.icon]).toEqual(['Sign in with Example', 'secondary', 'sm', 'LogIn'])
+    fireEvent.click(way as HTMLElement)
+    expect(go).toHaveBeenCalledTimes(1)
+    expect(confirmed).not.toHaveBeenCalled()
+  })
+
   it.each([true, false])('with dismissable %s: Escape and a click beside it close only when dismissable (since E38)', (dismissable) => {
     const cancelled = vi.fn()
     show(

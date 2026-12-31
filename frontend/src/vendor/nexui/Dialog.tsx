@@ -13,6 +13,7 @@ import { X } from 'lucide-react'
 
 import { Button } from './Button'
 import type { IconLike } from './icons'
+import { SignInAgain, type FreshSignIn } from './SignInAgain'
 import { MUTED, PLAIN, type ButtonKind } from './styles'
 
 /** The open dialogs, the one opened last at the end: only it hears Escape (since E47). */
@@ -139,6 +140,7 @@ export function ConfirmDialog({
   onCancel,
   busy = false,
   error,
+  again,
   confirmDisabled = false,
   dismissable = true,
   testId,
@@ -155,6 +157,8 @@ export function ConfirmDialog({
   onCancel: () => void
   busy?: boolean
   error?: ReactNode
+  /** Since 1.10.0: where to sign in again when `error` asks an account without a password for it: a button each. */
+  again?: readonly FreshSignIn[]
   confirmDisabled?: boolean
   /** False: only "Cancel", the confirming button and the close button end it (since E38). */
   dismissable?: boolean
@@ -171,10 +175,14 @@ export function ConfirmDialog({
       >
         {text && <p className={`${PLAIN} text-sm leading-5 text-[var(--nexui-text)]`}>{text}</p>}
         {children}
-        {error && (
-          <p role="alert" className={`${PLAIN} text-sm leading-5 text-[var(--nexui-danger)]`}>
-            {error}
-          </p>
+        {error && again?.length ? (
+          <SignInAgain text={error} ways={again} busy={busy} />
+        ) : (
+          error && (
+            <p role="alert" className={`${PLAIN} text-sm leading-5 text-[var(--nexui-danger)]`}>
+              {error}
+            </p>
+          )
         )}
         <div className="flex flex-wrap justify-end gap-2">
           <Button kind="secondary" icon="X" onClick={onCancel}>

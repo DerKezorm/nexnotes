@@ -16,7 +16,7 @@
 import { CircleCheck, CircleX, TriangleAlert } from 'lucide-react'
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 
-import { Badge, Button, Card, CheckboxRow, Collapsible, ConfirmDialog, Field, Notice, useNexuiTexts } from '../nexui'
+import { Badge, Button, Card, CheckboxRow, Collapsible, ConfirmDialog, Field, Notice, useNexuiTexts, type FreshSignIn } from '../nexui'
 import {
   BUTTONS,
   READY_CARD,
@@ -159,6 +159,7 @@ export function SignInCard({
   onChange,
   onSaveAddress,
   errorText,
+  signInAgain,
   saved,
 }: {
   t: Translate
@@ -169,6 +170,9 @@ export function SignInCard({
   onChange: (change: SignInChange, password?: string) => Promise<void>
   onSaveAddress: (url: string, confirm: boolean) => Promise<AddressQuestion | null>
   errorText: (error: unknown) => string
+  /** Since 1.7.0: where an operator without a password signs in again, read from the refusal to turn the second factor
+   * off (as for ``SecondFactorBoxes``); none where it is about something else. Without it the dialog only says so. */
+  signInAgain?: (error: unknown) => FreshSignIn[]
   /** The app's word for a saved change ("Gespeichert."), shown for a moment. */
   saved?: string
 }) {
@@ -180,6 +184,7 @@ export function SignInCard({
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const [askProblem, setAskProblem] = useState('')
+  const [again, setAgain] = useState<FreshSignIn[]>([])
   const [done, setDone] = useState(false)
   if (!view) return null
   const card = SIGN_IN_CARD
@@ -197,6 +202,7 @@ export function SignInCard({
       return true
     } catch (error) {
       ;(inDialog ? setAskProblem : setProblem)(errorText(error))
+      if (inDialog) setAgain(signInAgain?.(error) ?? [])
       return false
     } finally {
       setBusy(false)
@@ -309,6 +315,7 @@ export function SignInCard({
           closeLabel={kit.close}
           busy={busy}
           error={askProblem}
+          again={again}
           confirmDisabled={operatorHasPassword && !password}
           onCancel={() => {
             setTurningOff(false)

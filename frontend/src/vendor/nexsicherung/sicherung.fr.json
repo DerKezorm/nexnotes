@@ -149,6 +149,7 @@
       "time_invalid": "Saisissez une heure comme 03:00.",
       "keep_invalid": "Entre 1 et 365.",
       "wrong_password": "Le mot de passe est incorrect.",
+      "fresh_sign_in_needed": "Reconnectez-vous auprès de votre fournisseur pour cela.",
       "unknown": "Cela n’a pas fonctionné."
     }
   }

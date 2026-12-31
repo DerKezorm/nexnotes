@@ -319,6 +319,40 @@ describe('the area "Speicher und Sicherung"', () => {
     expect(api.restore).not.toHaveBeenCalled()
   })
 
+  it('leads an operator without a password to its provider where the server asks for a fresh sign-in (since 1.2.0)', async () => {
+    const go = vi.fn()
+    const providers = [{ slug: 'sso', label: 'Beispiel' }]
+    const refusing = (code: string) => {
+      const routes = makeSicherungApi(async () => new Response(JSON.stringify({ detail: { code, message: 'no', providers } }), { status: 403 }))
+      return { ...fakeApi(), remove: routes.remove, download: routes.download }
+    }
+    const ways = (error: unknown) => {
+      const { code, values } = error as { code: string; values: { providers?: typeof providers } }
+      return code === 'wrong_password' ? [] : (values.providers ?? []).map(({ slug, label }) => ({ key: slug, label: `Mit ${label} anmelden`, go }))
+    }
+    for (const [code, label, sentence, buttons] of [
+      ['fresh_sign_in_required', 'Löschen', 'Melde dich dafür frisch bei deinem Anbieter an.', 1],
+      ['sign_in_again', 'Herunterladen', 'Melde dich dafür frisch bei deinem Anbieter an.', 1],
+      ['fresh_sign_in_needed', 'Löschen', 'Melde dich dafür frisch bei deinem Anbieter an.', 1],
+      ['wrong_password', 'Löschen', 'Das Passwort stimmt nicht.', 0],
+    ] as const) {
+      const root = await show(<StorageArea app="nexnotes" things="Notizen" holds="Alles." api={refusing(code)} password={false} language="de" signInAgain={ways} />)
+      await waitFor(() => expect(root.querySelector('[data-testid="backup-list"]')).not.toBeNull())
+      await act(async () => fireEvent.click(root.querySelector<HTMLElement>(`[data-testid="backup-list"] button[aria-label^="${label}"]`) as HTMLElement))
+      const dialog = getByRole(document.body, 'dialog')
+      expect(dialog.querySelector('[data-testid="sign-in-again"]')).toBeNull()
+      await act(async () => fireEvent.click(dialog.querySelector('button[type="submit"]') as HTMLElement))
+      await waitFor(() => expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(sentence))
+      expect(dialog.querySelectorAll('[role="alert"]').length).toBe(1)
+      const shownWays = [...dialog.querySelectorAll('[data-testid="sign-in-again"] button')]
+      expect(shownWays.map((entry) => entry.textContent)).toEqual(buttons ? ['Mit Beispiel anmelden'] : [])
+      if (buttons) fireEvent.click(shownWays[0])
+      shown?.unmount()
+      shown = null
+    }
+    expect(go).toHaveBeenCalledTimes(3)
+  })
+
   it('asks a locked backup for its own password', async () => {
     const api = fakeApi()
     const root = await area(api)

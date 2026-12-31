@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice, Row, Rows, Segment, SelectField, type Confirm } from '../nexui'
+import { Badge, Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice, Row, Rows, Segment, SelectField, type Confirm, type FreshSignIn } from '../nexui'
 import {
   bytes,
   errorText,
@@ -67,6 +67,10 @@ export type StorageAreaProps = {
   /** Since E38: the app's own questions in the dialog "Wiederherstellen", in its words (nexmail: whether the public
    * address of the archive applies); the answers go to the server as `options` and on to the app's hook. */
   restoreOptions?: readonly RestoreOption[]
+  /** Since 1.2.0: where an operator without a password signs in again, read from a refusal (`SicherungError`: `code`,
+   * `values.providers`); none where it is about something else. The dialog shows a button for each; without it only the
+   * sentence. */
+  signInAgain?: (error: unknown) => FreshSignIn[]
   children?: ReactNode
 }
 
@@ -158,7 +162,7 @@ type Asking =
 const NOTE_LENGTH = 200
 
 /** Card "Sicherung": the schedule, the last one, failures, "Jetzt sichern", "Sicherung hochladen", the list. */
-export function BackupCard({ app, holds, api, password, facts, details, onRestarting, language, when = defaultWhen, blockedText, restoreOptions }: StorageAreaProps) {
+export function BackupCard({ app, holds, api, password, facts, details, onRestarting, language, when = defaultWhen, blockedText, restoreOptions, signInAgain }: StorageAreaProps) {
   const texts = useSicherungTexts()
   const refusal = (error: unknown) => blockedWords(blockedText, codeOf(error), language) ?? errorText(texts, error, app)
   const t = texts.backup
@@ -173,6 +177,7 @@ export function BackupCard({ app, holds, api, password, facts, details, onRestar
   const [againTyped, setAgainTyped] = useState('')
   const [note, setNote] = useState('')
   const [dialogProblem, setDialogProblem] = useState<string | null>(null)
+  const [again, setAgain] = useState<FreshSignIn[]>([])
   const [problem, setProblem] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -274,6 +279,7 @@ export function BackupCard({ app, holds, api, password, facts, details, onRestar
       setAsking(null)
     } catch (error) {
       setDialogProblem(refusal(error))
+      setAgain(signInAgain?.(error) ?? [])
     } finally {
       setBusy(null)
     }
@@ -431,6 +437,7 @@ export function BackupCard({ app, holds, api, password, facts, details, onRestar
           closeLabel={t.close}
           busy={busy === 'dialog'}
           error={dialogProblem}
+          again={again}
           confirmDisabled={(needsPassword && !typed) || (needsArchivePassword && !archiveTyped) || (needsFilePassword && !filePasswordOk)}
           onCancel={() => setAsking(null)}
           onConfirm={() => void confirmAsked()}

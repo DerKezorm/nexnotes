@@ -147,6 +147,7 @@
       "time_invalid": "Escribe una hora, por ejemplo 03:00.",
       "keep_invalid": "Entre 1 y 365.",
       "wrong_password": "La contraseña no es correcta.",
+      "fresh_sign_in_needed": "Para esto, vuelve a iniciar sesión con tu proveedor.",
       "unknown": "No ha funcionado.",
       "archive_password_short": "La contraseña del archivo necesita al menos 8 caracteres.",
       "restore_options_invalid": "Estas respuestas no encajan con las preguntas de la restauración."

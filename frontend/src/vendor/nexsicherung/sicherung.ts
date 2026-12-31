@@ -85,12 +85,14 @@ export type Brief = {
 
 export type Restored = Brief & { result: Record<string, unknown>; restarting: boolean }
 
-/** A refusal of the server: its code (`sicherung.error.<code>`), its English text, its status. */
+/** A refusal of the server: its code (`sicherung.error.<code>`), its English text, its status; since 1.2.0 also what
+ * else it names (`providers` of a refusal that asks for a fresh sign-in, `minutes`). */
 export class SicherungError extends Error {
   constructor(
     readonly code: string,
     message: string,
     readonly status: number,
+    readonly values: Record<string, unknown> = {},
   ) {
     super(message)
   }
@@ -114,17 +116,19 @@ export function passwordHeader(password: string): string {
 async function refusal(response: Response): Promise<SicherungError> {
   let code = 'unknown'
   let message = response.statusText
+  let values: Record<string, unknown> = {}
   try {
     const body = (await response.json()) as { detail?: unknown }
     const detail = (body.detail ?? body) as { code?: unknown; message?: unknown }
     if (detail && typeof detail === 'object' && typeof detail.code === 'string') {
       code = detail.code
       message = typeof detail.message === 'string' ? detail.message : message
+      values = { ...detail }
     }
   } catch {
     // Not JSON: the status says enough.
   }
-  return new SicherungError(code, message, response.status)
+  return new SicherungError(code, message, response.status, values)
 }
 
 export type SicherungApi = {
@@ -233,10 +237,13 @@ export function fillWhen(text: string, at: string, values: Record<string, string
 }
 
 /** The words of an error code; the app's own codes (its password check) fall back to `unknown`. */
+/** Since 1.2.0: the apps' own codes for "sign in at your provider again" (konten calls it `fresh_sign_in_needed`). */
+const FRESH = ['fresh_sign_in_required', 'sign_in_again']
+
 export function errorText(texts: SicherungTexts, error: unknown, app: string): string {
   const given = error && typeof error === 'object' && 'code' in error ? (error as { code: unknown }).code : null
   const code = typeof given === 'string' ? given : 'unknown'
-  const known = (texts.error as Record<string, string>)[code]
+  const known = (texts.error as Record<string, string>)[FRESH.includes(code) ? 'fresh_sign_in_needed' : code]
   return fill(known ?? texts.error.unknown, { app })
 }
 

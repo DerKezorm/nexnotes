@@ -1,4 +1,4 @@
-// Vorlage nexkonten 1.4.0
+// Vorlage nexkonten 1.7.0
 // @vitest-environment jsdom
 /**
  * Since 1.1.0: the module's cards in the app (``SignInPage.tsx``, ``AccountCards.tsx``): built from the ui kit, in the
@@ -240,6 +240,37 @@ describe('Server › Sign-in (konten 1.1.0)', () => {
     })
     await click(button(t('account.factorRequiredOff')))
     expect(props.onChange).toHaveBeenCalledWith({ factor_required: false }, 'geheim-geheim')
+  })
+
+  it('leads an operator without a password to its provider before the second factor goes off (since 1.7.0)', async () => {
+    const go = vi.fn()
+    const signInAgain = (error: unknown) => (error instanceof Error && error.message === 'fresh' ? [{ key: 'sso', label: 'Mit Beispiel anmelden', go }] : [])
+    let reason = 'other'
+    page({
+      view: { ...VIEW, factor_required: true, factor_may_go_on: true },
+      operatorHasPassword: false,
+      onChange: vi.fn(async () => Promise.reject(new Error(reason))),
+      errorText: () => 'kaputt',
+      signInAgain,
+    })
+    const factor = () => document.querySelectorAll('[data-card="sign-in"] input[type="checkbox"]')[1]
+    const dialog = () => document.querySelector('[data-testid="sign-in-factor-off"]')
+    const again = () => dialog()?.querySelector('[data-testid="sign-in-again"] button')
+    await click(factor())
+    await click(button(t('account.factorRequiredOff')))
+    expect(dialog()?.querySelector('[role="alert"]')?.textContent).toBe('kaputt')
+    expect(again()).toBeFalsy()
+    reason = 'fresh'
+    await click(button(t('account.factorRequiredOff')))
+    expect(dialog()?.querySelectorAll('[role="alert"]').length).toBe(1)
+    expect(again()?.textContent).toBe('Mit Beispiel anmelden')
+    await click(again())
+    expect(go).toHaveBeenCalledTimes(1)
+    // Closed and opened anew it starts without the refusal.
+    await click(button(t('account.cancel')))
+    await click(factor())
+    expect(again()).toBeFalsy()
+    checkButtons()
   })
 })
 

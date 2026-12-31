@@ -147,6 +147,7 @@
       "time_invalid": "Inserisci un orario come 03:00.",
       "keep_invalid": "Tra 1 e 365.",
       "wrong_password": "La password non è corretta.",
+      "fresh_sign_in_needed": "Per questa operazione accedi di nuovo al tuo provider.",
       "unknown": "Operazione non riuscita.",
       "archive_password_short": "La password del file deve avere almeno 8 caratteri.",
       "restore_options_invalid": "Queste risposte non corrispondono alle domande del ripristino."

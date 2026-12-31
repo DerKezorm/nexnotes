@@ -25,11 +25,14 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Box, Button, Buttons, ConfirmDialog, Field, Notice, Row, Rows, formatDay, formatMoment, useKitLanguage, useNexuiTexts } from '../nexui'
+import { Badge, Box, Button, ConfirmDialog, Field, Notice, Row, Rows, SignInAgain, formatDay, formatMoment, useKitLanguage, useNexuiTexts, type FreshSignIn } from '../nexui'
 import { PasskeyAddition } from './AccountCards'
 import { BUTTONS, CODE_DIGITS, FIELDS, PAGES, SECOND_FACTOR_STATE, buttonSize, confirmLine, type ButtonName } from './konten'
 import type { Translate } from './SignInPage'
 import { PasskeyStop, createPasskey, guessPasskeyName, passkeysSupported } from './webauthn'
+
+/** Since ui 1.10.0 in the kit; still found here, where apps take it from. */
+export type { FreshSignIn } from '../nexui'
 
 /** Below this many recovery codes the account is told to make new ones. */
 export const LOW_RECOVERY_CODES = 3
@@ -135,14 +138,6 @@ interface Common {
   day?: (iso: string) => string
 }
 
-/** Since 1.5.0: a provider the person signs in at again. ``label``: the words of its button (the app's, as on its
- * sign-in page); ``go``: off to the provider, which asks for the sign-in again, and back to this page. */
-export interface FreshSignIn {
-  key: string
-  label: string
-  go: () => void
-}
-
 /** Since 1.5.0, for the boxes that ask an account without a password for a fresh sign-in: the providers to sign in at,
  * read from the refusal of a call; none where the refusal is about something else. Without it the dialog only says so. */
 interface Again {
@@ -155,23 +150,9 @@ interface Trouble {
   again: FreshSignIn[]
 }
 
-/** The refusal inside a dialog with the way out of it: the sentence, below it a button per provider. */
+/** The refusal inside a dialog with the way out of it (the kit's ``SignInAgain``). */
 function AgainAtProvider({ trouble, busy }: { trouble: Trouble | null; busy: boolean }) {
-  if (!trouble || trouble.again.length === 0) return null
-  return (
-    <div className="flex flex-col gap-2" data-testid="sign-in-again">
-      <p role="alert" className="m-0 text-sm leading-5 text-[var(--nexui-danger)]">
-        {trouble.text}
-      </p>
-      <Buttons>
-        {trouble.again.map((way) => (
-          <Button key={way.key} kind="secondary" icon="LogIn" size="sm" disabled={busy} onClick={way.go}>
-            {way.label}
-          </Button>
-        ))}
-      </Buttons>
-    </div>
-  )
+  return trouble ? <SignInAgain text={trouble.text} ways={trouble.again} busy={busy} /> : null
 }
 
 /** The refusal as the dialog's own line, where there is nowhere to go for it (``AgainAtProvider`` says it else). */

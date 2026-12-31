@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError, oidcAdminApi, settingsApi, signInApi, type SignInSettingsView } from '../../api/client'
 import { useDevicePref } from '../../lib/devicePref'
 import { problemText } from '../../lib/errors'
+import { signInAgain } from '../../lib/providers'
 import type { Readiness } from '../../vendor/nexkonten/konten'
 import { SignInPage, type AddressQuestion } from '../../vendor/nexkonten/SignInPage'
 import { SignInProviders, type ErrorOf, type OidcAdminCalls, type OidcProviderForm } from '../../vendor/nexoidc/SignInProviders'
@@ -88,6 +89,7 @@ export function SignInArea() {
       }}
       onSaveAddress={saveAddress}
       errorText={problemText}
+      signInAgain={(error) => signInAgain(error, translate)}
       saved={t('settings.saved')}
       open={opened}
       onOpenChange={(key, open) => setOpened(JSON.stringify({ ...opened, [key]: open }))}

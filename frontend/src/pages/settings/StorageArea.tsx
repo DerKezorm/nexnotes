@@ -7,6 +7,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { tabId } from '../../api/client'
+import { signInAgain } from '../../lib/providers'
 import { useAuth } from '../../state/auth'
 import { StorageArea as SharedStorageArea } from '../../vendor/nexsicherung/StorageArea'
 import { makeSicherungApi, type Brief, type Entry } from '../../vendor/nexsicherung/sicherung'
@@ -58,6 +59,7 @@ export function StorageArea() {
       holds={t('server.backupHolds')}
       api={api}
       password={me?.sign_in === 'password'}
+      signInAgain={(error) => signInAgain(error, t)}
       facts={facts}
       details={details}
       language={languageOf(i18n.language)}
