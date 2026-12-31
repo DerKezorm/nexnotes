@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import sqlite3
 import threading
 import time
 import uuid
@@ -606,7 +607,10 @@ def break_index_like_before(client) -> None:
     with engine.begin() as connection:
         connection.execute(search._sql("INSERT INTO @index(@index, rank) VALUES('secure-delete', 1)"))
     rewrite_long_note_and_delete(client)
-    assert any("search_index" in line for line in index_problems())
+    problems = index_problems()
+    if problems == ["ok"] and sqlite3.sqlite_version_info >= (3, 55):
+        pytest.skip(f"SQLite {sqlite3.sqlite_version} no longer breaks the index this way")
+    assert any("search_index" in line for line in problems)
 
 
 def test_notes9_index_broken_by_secure_delete_is_built_anew_at_the_start(client, operator):
