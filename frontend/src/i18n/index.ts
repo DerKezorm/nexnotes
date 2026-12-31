@@ -1,5 +1,5 @@
 /**
- * Languages. English, German and French ship with the app; the operator can add more as JSON files, which the
+ * Languages. English, German, French and Spanish ship with the app; the operator can add more as JSON files, which the
  * server offers under `/api/locales` (the shared module sprachen, `vendor/nexsprachen`, since E51).
  *
  * English is always loaded and is the fallback: an added language may be incomplete, and whatever it leaves out
@@ -33,16 +33,31 @@ import { UPDATES_TEXTS } from '../vendor/nexupdates/updates'
 import { VERBINDEN_TEXTS } from '../vendor/nexverbinden/verbinden'
 import kontenDe from '../vendor/nexkonten/konten.de.json'
 import kontenEn from '../vendor/nexkonten/konten.en.json'
+import kontenEs from '../vendor/nexkonten/konten.es.json'
 import kontenFr from '../vendor/nexkonten/konten.fr.json'
 import { postVariables } from '../vendor/nexpost/post'
 import postDe from '../vendor/nexpost/post.de.json'
 import postEn from '../vendor/nexpost/post.en.json'
+import postEs from '../vendor/nexpost/post.es.json'
 import postFr from '../vendor/nexpost/post.fr.json'
 import { oidcVariables, oidcWording } from '../vendor/nexoidc/oidc'
 import oidcDe from '../vendor/nexoidc/oidc.de.json'
 import oidcEn from '../vendor/nexoidc/oidc.en.json'
+import oidcEs from '../vendor/nexoidc/oidc.es.json'
+import geraeteEs from '../vendor/nexgeraete/geraete.es.json'
+import immichEs from '../vendor/neximmich/immich.es.json'
+import logEs from '../vendor/nexlog/log.es.json'
+import mcpEs from '../vendor/nexmcp/mcp.es.json'
+import schluesselEs from '../vendor/nexschluessel/schluessel.es.json'
+import sicherungEs from '../vendor/nexsicherung/sicherung.es.json'
+import sprachenEs from '../vendor/nexsprachen/sprachen.es.json'
+import teilenEs from '../vendor/nexteilen/teilen.es.json'
+import uiEs from '../vendor/nexui/ui.es.json'
+import updatesEs from '../vendor/nexupdates/updates.es.json'
+import verbindenEs from '../vendor/nexverbinden/verbinden.es.json'
 import ownDe from './de.json'
 import ownEn from './en.json'
+import ownEs from './es.json'
 import ownFr from './fr.json'
 import oidcFr from './oidc.fr.json'
 
@@ -56,6 +71,28 @@ const de: Texts = { ...ownDe, ...oidcWording(oidcDe, { singleAccount: false, inv
  * shape as `oidc.en.json` (as nexdiary does). When the module brings `oidc.fr.json` itself, this file goes to the module.
  */
 const fr: Texts = { ...ownFr, ...oidcWording(oidcFr, { singleAccount: false, invitations: true }), ...kontenFr, ...postFr }
+/** Spanish: the modules carry no table of it in their code, so their words come from here, laid over theirs the way an
+ * operator's own language is (`_module`, sprachen 1.2.0). */
+const es: Texts = {
+  ...ownEs,
+  ...oidcWording(oidcEs, { singleAccount: false, invitations: true }),
+  ...kontenEs,
+  ...postEs,
+  _module: {
+    ui: uiEs,
+    geraete: geraeteEs,
+    immich: immichEs,
+    log: logEs,
+    mcp: mcpEs,
+    post: postEs.mail,
+    schluessel: schluesselEs,
+    sicherung: sicherungEs.sicherung,
+    sprachen: sprachenEs,
+    teilen: teilenEs,
+    updates: updatesEs,
+    verbinden: verbindenEs,
+  },
+}
 /** What `{{app}}` stands for in the shared texts. */
 export const APP_NAME = 'nexnotes'
 
@@ -63,6 +100,7 @@ export const SHIPPED: Record<string, { name: string; texts: Texts }> = {
   en: { name: 'English', texts: en },
   de: { name: 'Deutsch', texts: de },
   fr: { name: 'Français', texts: fr },
+  es: { name: 'Español', texts: es },
 }
 
 export type { LanguageOption } from '../vendor/nexsprachen/languages'
@@ -167,7 +205,11 @@ i18n.use(initReactI18next).init({
 })
 document.documentElement.lang = i18n.language
 if (!(first in SHIPPED)) void changeLanguage(first, false)
-else void loadTexts(first).then(() => i18n.changeLanguage(first))
+else {
+  // Before the first picture, for a language whose module words come from here (Spanish).
+  languageForModules(first, SHIPPED[first].texts)
+  void loadTexts(first).then(() => i18n.changeLanguage(first))
+}
 
 /** Switches the page to a language; false when nexnotes has none by that code. */
 export async function changeLanguage(code: string, remember = true): Promise<boolean> {

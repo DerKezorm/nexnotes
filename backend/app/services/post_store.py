@@ -55,6 +55,7 @@ def _runner() -> None:
 
 def configure() -> None:
     nexpost.configure(nexpost.AppConfig(app_name="nexnotes", display_name="nexnotes", logo=_logo(),
+                                        languages=("de", "en", "fr", "es"),
                                         logger_name="nexnotes.mail", outbox_runner=_runner))
 
 

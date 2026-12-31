@@ -54,6 +54,15 @@
   "guestRevokeText": "L’adresse cesse aussitôt de fonctionner, aussi dans chaque abonnement. Un nouveau lien reçoit une nouvelle adresse.",
   "guestUnreadable": "L’adresse ne peut plus être lue, par exemple après une sauvegarde d’un autre serveur. Elle fonctionne jusqu’à ce que vous en demandiez une nouvelle.",
   "guestRenew": "Nouvelle adresse",
+  "guestPassword": "Avec mot de passe",
+  "guestPasswordHint": "Les invités le saisissent avant de voir quoi que ce soit ; leur navigateur s’en souvient un moment.",
+  "guestPasswordField": "Mot de passe",
+  "guestPasswordNew": "Nouveau mot de passe",
+  "guestPasswordSave": "Définir le mot de passe",
+  "guestPasswordChange": "Changer le mot de passe",
+  "guestPasswordIsSet": "Un mot de passe est défini.",
+  "guestPasswordEmpty": "Saisissez un mot de passe.",
+  "guestOptions": "Ce que les invités voient aussi",
   "done": "Terminé",
   "cancel": "Annuler",
   "loading": "Chargement …",
@@ -78,6 +87,15 @@
     "label": "Quand quelqu’un partage quelque chose avec vous",
     "hint": "Un e-mail avec le nom, votre accès et un bouton pour l’ouvrir."
   },
+  "handover": {
+    "title": "Transmettre ce qui est partagé",
+    "text": "Ce que {name} partage avec d’autres peut être repris par une personne qui y a accès. Sans choix, cela va à la corbeille et disparaît pour tous.",
+    "to": "Transmettre « {thing} » à",
+    "nobody": "Personne : à la corbeille",
+    "guest": "Sans transmission, son lien pour les invités prend fin.",
+    "none": "{name} ne partage rien avec d’autres.",
+    "rest": "Ce que {name} ne partage avec personne est supprimé avec le compte."
+  },
   "error": {
     "share_not_found": "Cela n’existe plus, ou vous ne le voyez pas.",
     "share_not_allowed": "Seul qui le possède ou le gère peut le partager.",
@@ -94,6 +112,10 @@
     "share_guest_off": "L’opérateur a désactivé les liens pour les invités.",
     "share_date_invalid": "Cette date n’existe pas.",
     "share_date_past": "Choisissez un jour à partir d’aujourd’hui.",
+    "share_password_invalid": "Saisissez un mot de passe.",
+    "share_password_wrong": "Le mot de passe n’est pas correct.",
+    "share_password_locked": "Trop de tentatives. Réessayez plus tard.",
+    "share_handover_invalid": "Cette personne ne peut pas le reprendre.",
     "unknown": "Cela n’a pas fonctionné. Réessayez."
   }
 }

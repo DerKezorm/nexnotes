@@ -860,6 +860,28 @@ LINES: dict[str, dict[str, str]] = {
         "duplicate_note": "Dupliquer {note}", "duplicate_note_as": "Dupliquer {note} sous le titre « {title} »",
         "into_folder": " (dans « {folder} »)", "into_inbox": " (dans la boîte de réception)",
     },
+    "es": {
+        "note": "la nota «{title}»", "note_dative": "de la nota «{title}»",
+        "untitled": "la nota sin título", "untitled_dative": "de la nota sin título",
+        "unknown": "una nota desconocida", "unknown_dative": "de una nota desconocida",
+        "create_note": "Crear la nota «{title}»",
+        "create_note_in": "Crear la nota «{title}» en la carpeta «{folder}»",
+        "append_to_note": "Añadir texto a {note}",
+        "check_item": "Marcar «{text}» en {note}", "uncheck_item": "Desmarcar «{text}» en {note}",
+        "move_note": "Mover {note} a la carpeta «{folder}»",
+        "move_note_inbox": "Mover {note} a la bandeja de entrada",
+        "move_note_unknown": "Mover {note} a otra carpeta",
+        "create_folder": "Crear la carpeta «{name}»",
+        "create_folder_in": "Crear la carpeta «{name}» en «{folder}»",
+        "trash_note": "Mover {note} a la papelera",
+        "replace_note": "Sustituir el texto {note_dative}",
+        "set_note_style": "Cambiar el símbolo, el color, el papel o el título {note_dative}",
+        "rename_folder": "Cambiar el nombre de la carpeta «{folder}» a «{name}»",
+        "style_folder": "Cambiar el símbolo o el color de la carpeta «{folder}»",
+        "unknown_folder": "Cambiar una carpeta",
+        "duplicate_note": "Duplicar {note}", "duplicate_note_as": "Duplicar {note} como «{title}»",
+        "into_folder": " (en «{folder}»)", "into_inbox": " (en la bandeja de entrada)",
+    },
 }
 
 

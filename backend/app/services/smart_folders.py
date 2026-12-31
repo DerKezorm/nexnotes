@@ -56,9 +56,12 @@ PRESETS: dict[str, dict[str, Any]] = {
 #: The names the interface gives them, in every language it has (``smart.preset.…`` of the page's texts, compared in
 #: ``tests/test_server_words.py``): a folder of one's own may not take one (EC-6).
 PRESET_NAMES: dict[str, dict[str, str]] = {
-    OPEN_TASKS: {"de": "Offene Checklisten", "en": "Open checklists", "fr": "Listes de contrôle en cours"},
-    RECENT: {"de": "Zuletzt bearbeitet", "en": "Recently edited", "fr": "Modifiées récemment"},
-    ATTACHMENTS: {"de": "Anhänge", "en": "Attachments", "fr": "Pièces jointes"},
+    OPEN_TASKS: {"de": "Offene Checklisten", "en": "Open checklists", "fr": "Listes de contrôle en cours",
+                 "es": "Listas de casillas sin terminar"},
+    RECENT: {"de": "Zuletzt bearbeitet", "en": "Recently edited", "fr": "Modifiées récemment",
+             "es": "Editadas hace poco"},
+    ATTACHMENTS: {"de": "Anhänge", "en": "Attachments", "fr": "Pièces jointes",
+                  "es": "Adjuntos"},
 }
 #: The names of the fixed places beside the smart folders, in every language: no smart folder may take one (EC-6).
 RESERVED_NAMES: tuple[str, ...] = tuple(words["shared"] for words in export.WORDS.values())

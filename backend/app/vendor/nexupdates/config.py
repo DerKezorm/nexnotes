@@ -49,6 +49,8 @@ class AppConfig:
     update_url: str | Callable[[], str] = ""
     default_on: bool = DEFAULT_ON
     logger_name: str = ""
+    #: Since 0.2.0: the languages the bell speaks; an app that offers Spanish names it (``("de", "en", "fr", "es")``).
+    languages: tuple[str, ...] = ("de", "en", "fr")
 
     def running(self) -> str:
         return self.version() if callable(self.version) else self.version

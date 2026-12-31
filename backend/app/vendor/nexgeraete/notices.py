@@ -17,7 +17,7 @@ from datetime import tzinfo
 from typing import Any
 
 from . import push
-from .config import KIND_SECURITY, KIND_UPDATE, SWITCH_APP, AppConfig
+from .config import KIND_SECURITY, KIND_UPDATE, LANGUAGES, SWITCH_APP, AppConfig
 from .model import Device, Holder, Store
 from .pairing import Paired
 
@@ -36,16 +36,24 @@ WORDS: dict[str, dict[str, str]] = {
     },
     "fr": {
         "update_title": "{app} {version} est disponible",
-        "update_text": "Ton serveur utilise la version {current}. Touche pour voir les nouveautés.",
+        "update_text": "Votre serveur utilise la version {current}. Touchez pour voir les nouveautés.",
         "security_title": "Nouvel appareil connecté",
-        "security_text": "{device} est maintenant connecté à ton compte. Si ce n'était pas toi, déconnecte-le dans "
+        "security_text": "{device} est maintenant connecté à votre compte. Si ce n'était pas vous, déconnectez-le dans "
         "le navigateur.",
+    },
+    # Since 0.3.0: only for an app that names it in ``AppConfig.languages``.
+    "es": {
+        "update_title": "Ya está disponible {app} {version}",
+        "update_text": "Tu servidor usa la versión {current}. Toca para ver las novedades.",
+        "security_title": "Nuevo dispositivo conectado",
+        "security_text": "{device} está ahora conectado a tu cuenta. Si no has sido tú, desconéctalo en el navegador.",
     },
 }
 
 
-def words(language: str) -> dict[str, str]:
-    return WORDS.get(language) or WORDS["en"]
+def words(language: str, languages: tuple[str, ...] = LANGUAGES) -> dict[str, str]:
+    """The words in ``language``, English for one the app does not offer (``languages``: ``AppConfig.languages``)."""
+    return WORDS[language] if language in WORDS and language in languages else WORDS["en"]
 
 
 def _server(config: AppConfig) -> dict[str, Any]:
@@ -58,7 +66,7 @@ def newer(
     """``update`` to every operator: the new version, the running one, the link "Was neu ist"."""
 
     def message(holder: Holder) -> dict[str, Any]:
-        said = words(holder.language)
+        said = words(holder.language, config.languages)
         return {
             "type": KIND_UPDATE,
             "title": said["update_title"].format(app=config.app, version=version),
@@ -94,7 +102,7 @@ def update_wanted(store: Store, config: AppConfig) -> bool:
 
 def paired(store: Store, config: AppConfig, done: Paired, *, send: push.Send | None = None) -> push.Told:
     """``security`` to the account's other devices: which device came in."""
-    said = words(done.holder.language)
+    said = words(done.holder.language, config.languages)
     message = {
         "type": KIND_SECURITY,
         "title": said["security_title"],
@@ -114,7 +122,8 @@ _LINKISH = re.compile(r"://|www\.|@|\.[a-z]{2,}\b", re.IGNORECASE)
 #: A model as the published and the coming apps name it ("iPhone 16 Pro", "iPad Air (M2)", "MacBook Air").
 _MODEL = re.compile(r"(iPhone|iPad|iMac|Mac)[A-Za-z0-9 ,.()+-]{0,30}")
 KIND_NAMES = {"ios": "iPhone", "ipados": "iPad", "mac": "Mac"}
-QUOTES = {"de": ("\u201e", "\u201c"), "en": ("\u201c", "\u201d"), "fr": ("\u00ab\u00a0", "\u00a0\u00bb")}
+QUOTES = {"de": ("\u201e", "\u201c"), "en": ("\u201c", "\u201d"), "fr": ("\u00ab\u00a0", "\u00a0\u00bb"),
+          "es": ("\u00ab", "\u00bb")}
 NAME_LIMIT = 40
 
 
@@ -151,7 +160,8 @@ def letter(letters: Any, mail: Any, device: Device, *, language: str, link: str 
     carries the same words for a wording of its own in ``nexpost``."""
     if mail is None:
         return None
-    named = where(device, language)
+    offered = letters.languages() if hasattr(letters, "languages") else LANGUAGES
+    named = where(device, language if language in offered else "en")
     values: dict[str, object] = {
         "name": getattr(mail, "display_name", "") or getattr(mail, "username", ""),
         "username": getattr(mail, "username", ""),

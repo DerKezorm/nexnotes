@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexoidc/__init__.py": "sha256-m+kGyrmr4ONBT5+qWp1w/Njne0g5lXjcIBGQa+C+Goo=",
+    "backend/app/vendor/nexoidc/__init__.py": "sha256-54t5Z52g49BZU8d6dXT43SWjpgWmDMt9cWoQFq+41mY=",
     "backend/app/vendor/nexoidc/accounts.py": "sha256-Hn4NbUoi4hIGAFWFdkiuCBsRRb2jTqDPkQgG2VC2ozo=",
     "backend/app/vendor/nexoidc/attempt.py": "sha256-D+HyZROjmA3fIE/ULRUMRGJHBGX11wL8KsnRP9fSh6k=",
     "backend/app/vendor/nexoidc/authentik.py": "sha256-j4yCQ0EAOMSkO9D6ikCtrVIV6cdiXHiTkX+0cTYTGUY=",
@@ -30,6 +30,7 @@
     "frontend/src/vendor/nexoidc/SignInProviders.tsx": "sha256-TCY1MlMkBOguv3TLvYAN/7cPuwcWWtCRjvCBuBBEJq4=",
     "frontend/src/vendor/nexoidc/oidc.de.json": "sha256-QOwVks0jeDUsy9vHOkZUDMR3AZdAy4LzCAMtmZfAAtI=",
     "frontend/src/vendor/nexoidc/oidc.en.json": "sha256-h19l0rO1iYj+0v9z4zi8a33riervX09e+iFFydROiWo=",
+    "frontend/src/vendor/nexoidc/oidc.es.json": "sha256-VlBF+TPoavlx/fXZJV/0vjJlvrM9wIC0G9/HDbEe9N4=",
     "frontend/src/vendor/nexoidc/oidc.ts": "sha256-in2PVqLetTn9bxWUJozJdN0J0/dzE+FVL3X+mRCMpYc="
   },
   "module": "oidc",
@@ -38,5 +39,5 @@
     "pyjwt": "2.15.1"
   },
   "vendor_path": "backend/app/vendor/nexoidc",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

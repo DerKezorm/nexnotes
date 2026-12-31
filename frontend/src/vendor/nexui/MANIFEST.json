@@ -21,19 +21,20 @@
     "frontend/src/vendor/nexui/SymbolPicker.tsx": "sha256-CIs2qKdpmWBcKJ98UNurOFqhxhsl5YBlRaJ+R20JKXo=",
     "frontend/src/vendor/nexui/Table.tsx": "sha256-m/lrXp5LOja0A2dg9KrXXhUGR+RtVybh2EQVYejXUbg=",
     "frontend/src/vendor/nexui/appLinks.ts": "sha256-sIi7m3qEIZVspYmBpzhFvuQy5U66dzXEDlm+8JJ4xbo=",
-    "frontend/src/vendor/nexui/colors.ts": "sha256-2dkHdYkdBhXTrqDft2Qvmp7ljdLiRgVJ/aECUUA3EfY=",
+    "frontend/src/vendor/nexui/colors.ts": "sha256-mVZcTvPwd0ELyKqvmyBGGMxRBreLgf9CJ7AWunQRU3Y=",
     "frontend/src/vendor/nexui/icons.ts": "sha256-Pp+2gPW4lbFbX35apMrJ4iA+sKuQnqSgVIr3PmnxjP4=",
-    "frontend/src/vendor/nexui/index.ts": "sha256-4Z62Rm9ecriNPW9dCeRUHpvb5Hc1l8TMBhDNtC7pML0=",
+    "frontend/src/vendor/nexui/index.ts": "sha256-qkPKL5nB2rc3QbYZ44dGw3Fpc8zlFzHxxwlIR5YCBhw=",
     "frontend/src/vendor/nexui/nexBrand.ts": "sha256-g1kZkxm1ObzgpK+MQBVLRl+gFi2/n69wRR+IWmkAzUE=",
     "frontend/src/vendor/nexui/nexui.symbols.test.tsx": "sha256-iktzPfMWlkH5JnFcoMw0xyU1Rojs591H8h30dT6luHk=",
-    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-XYmwOrG4+5RUmQSZIHhDEf5h7FfGDiffBe3LBsdritA=",
+    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-92lIHx1btG/bt0JajeCOcXMT7k9Ol1bPmVq/PNOr49I=",
     "frontend/src/vendor/nexui/searchKeys.ts": "sha256-oGs1VERARUjt3RyABTeAj7g6ryKjo4of3gTW45LYJbk=",
     "frontend/src/vendor/nexui/styles.ts": "sha256-8JqU6nYkFqI8KGmP77RpKR/eA0RbxATHHFRDAYPUKss=",
     "frontend/src/vendor/nexui/symbolCatalogue.ts": "sha256-k9V+pCgpruxrJOWJPRxe9euKpUuGOR9c37I8/otG1rY=",
     "frontend/src/vendor/nexui/symbolWords.ts": "sha256-jZeKb60n1xU7O1/KfaGN7MKY0ByiO1BS7pz9rOSrhx4=",
     "frontend/src/vendor/nexui/symbols.ts": "sha256-SazACk5l/Lq0gS5EED1a45ngupYQeVfh3br6ij6nGls=",
-    "frontend/src/vendor/nexui/texts.ts": "sha256-+c/0akWusOndD3B2VmNrhdrPKjxHz2xpZ7Xy3MiJ0ec=",
-    "frontend/src/vendor/nexui/when.ts": "sha256-8ZWRQyqZvrAfi42QKxMMwbZy+Ob+YenFOmgZJs64wUM="
+    "frontend/src/vendor/nexui/texts.ts": "sha256-1+tYkrcvR0x8g1maxsVOBhtTS427YEwmtWqUHmDJ+Ho=",
+    "frontend/src/vendor/nexui/ui.es.json": "sha256-TW1tKV3kB7ng9AA16bWKePiZXH3gNu/cNT2b+H9utVM=",
+    "frontend/src/vendor/nexui/when.ts": "sha256-UqWhvVDH4Qs2r70LCF05agiE2JnNb3S/L+80OF1WB4E="
   },
   "module": "ui",
   "requires": {
@@ -43,5 +44,5 @@
     "tailwindcss": ">=4.1.0"
   },
   "vendor_path": "frontend/src/vendor/nexui",
-  "version": "1.8.1"
+  "version": "1.9.0"
 }

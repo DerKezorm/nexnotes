@@ -44,14 +44,14 @@ export function luminance(hex: string): number {
   const [r, g, b] = channels(hex).map((value) => {
     const c = value / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  })
+  }) as [number, number, number]
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 /** The contrast of two colours after WCAG 2 (1 to 21). */
 export function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (light + 0.05) / (dark + 0.05)
+  const [one, two] = [luminance(a), luminance(b)] as const
+  return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
 }
 
 /** Black or white, whichever reads better on a fill of `hex` (the check mark on a chosen colour). */

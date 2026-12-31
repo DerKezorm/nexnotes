@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 
-import { Button, ButtonGroup, ConfirmDialog, Notice, useNexuiTexts } from '../nexui'
+import { Button, ButtonGroup, ConfirmDialog, Notice, spokenLanguage, useNexuiTexts } from '../nexui'
 import { useDeviceTexts } from './hooks'
 import {
   BUTTONS,
@@ -84,7 +84,7 @@ export function AccountDevicesPart({ request, base = DEVICES_BASE, accountId, na
 
   const count = found?.count ?? 0
   const latest = found ? lastContact(found.devices) : null
-  const sub = count === 0 ? fillDevices(texts.account.noneSub, { name }) : blocked ? texts.account.resting : latest ? fillDevices(texts.account.lastSeen, { when: when(latest, code) }) : null
+  const sub = count === 0 ? fillDevices(texts.account.noneSub, { name }) : blocked ? texts.account.resting : latest ? fillDevices(texts.account.lastSeen, { when: when(latest, spokenLanguage(code)) }) : null
   return (
     <ButtonGroup title={texts.account.title} layout="list" testId={testId}>
       {problem && (

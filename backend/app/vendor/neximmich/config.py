@@ -9,7 +9,16 @@ refused. ``forms`` (decision 7): the forms the dialog offers, the first chosen a
   choice (nexmail: ``forms=("mail", "original")``).
 
 ``people`` (decision 10): the tab "Personen" with the named people of Immich and their faces (nexfolk). It shows only
-where the person's key may read people and faces (``person.read``, ``face.read``)."""
+where the person's key may read people and faces (``person.read``, ``face.read``).
+
+``preview_over_limit`` (since 0.1.3, only where the app switches it on; nexdiary): a photo whose original is larger
+than the app's limit is not greyed out in the dialog but taken as the large picture Immich made of it (``preview``),
+and the dialog says so on its tile. For an app that draws every photo smaller anyway (nexdiary: 2560 px), where the
+limit is only what it reads in. Videos over the limit stay refused. Off, nothing changes against 0.1.2.
+
+``image_types`` (since 0.1.4; nexdesign): the types of photo the app takes, by Immich's ``originalMimeType``
+(``image/jpeg``, ``image/heic``, …). A photo of another type (RAW, GIF, TIFF) is neither listed nor taken, as a
+video is for an app of photos. Empty, every photo is offered as in 0.1.3."""
 
 from __future__ import annotations
 
@@ -25,6 +34,10 @@ class AppConfig:
     accepts: tuple[str, ...] = ("image", "video")
     forms: tuple[str, ...] = ("original",)
     people: bool = False
+    #: Since 0.1.3: a photo larger than the limit comes as Immich's large picture instead of being refused.
+    preview_over_limit: bool = False
+    #: Since 0.1.4: the types of photo the app takes (``originalMimeType``, lower case); empty takes every photo.
+    image_types: tuple[str, ...] = ()
     #: The logger the module writes to; default ``<app>.immich``.
     logger_name: str = ""
 
@@ -35,6 +48,10 @@ class AppConfig:
             raise ValueError(f"forms: one or more of {FORMS}, each once")
         if "mail" in self.forms and "video" in self.accepts:
             raise ValueError("the form mail is for photos only")
+        if self.preview_over_limit and ("original" not in self.forms or "image" not in self.accepts):
+            raise ValueError("preview_over_limit is for photos taken as the original")
+        if any(not kind.startswith("image/") or kind != kind.lower() for kind in self.image_types):
+            raise ValueError("image_types: types of photo in lower case, like image/jpeg")
 
     @property
     def logger(self) -> str:

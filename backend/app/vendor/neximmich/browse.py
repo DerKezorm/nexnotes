@@ -122,9 +122,16 @@ def file_name(item: dict[str, Any], ending: str | None = None) -> str:
     return (stem[: NAME_MAX - len(ending)] + ending) if ending else stem[:NAME_MAX]
 
 
+def type_refused(item: dict[str, Any]) -> bool:
+    """Since 0.1.4: a photo of a type the app does not take (``AppConfig.image_types``; RAW, GIF)."""
+    types = current().image_types
+    mime = str(item.get("originalMimeType") or "").split(";", 1)[0].strip().lower()
+    return bool(types) and KINDS.get(str(item.get("type") or "")) == "image" and mime not in types
+
+
 def entry(item: Any) -> dict[str, Any] | None:
     """An asset of Immich as the dialog shows it, or None where it is not offered (a kind the app does not take, in
-    the bin, hidden or locked, no time)."""
+    the bin, hidden or locked, no time; since 0.1.4 a photo of a type the app does not take)."""
     if not isinstance(item, dict):
         return None
     asset = str(item.get("id") or "").lower()
@@ -132,6 +139,8 @@ def entry(item: Any) -> dict[str, Any] | None:
     if not ID.match(asset) or kind is None or kind not in current().accepts or item.get("isTrashed"):
         return None
     if item.get("visibility") in ("hidden", "locked"):
+        return None
+    if type_refused(item):
         return None
     taken = _moment(item.get("fileCreatedAt")) or _moment(item.get("localDateTime"))
     if taken is None:

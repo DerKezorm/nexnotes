@@ -125,6 +125,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "probe_title": "Notification de test de nexnotes",
         "probe_text": "Voici comment les notifications arrivent dans ce navigateur.",
     },
+    "es": {
+        "title": "{names} en «{note}»",
+        "untitled": "Sin título",
+        "changed": "ha cambiado algo",
+        "changed_many": "han cambiado algo",
+        "locked": "se ha modificado",
+        "more": "y {count} más",
+        "trashed": "{names} ha movido «{note}» a la papelera",
+        "and": " y ",
+        "probe_title": "Notificación de prueba de nexnotes",
+        "probe_text": "Así llegan las notificaciones a este navegador.",
+    },
 }
 
 #: Blocks with text the browser's editor counts one by one (ProseMirror's text blocks): the place a notification opens
@@ -378,7 +390,8 @@ def probe(db: Session, account: Account, row: WebPushSubscription) -> None:
 
 
 #: The made-up change of the preview.
-EXAMPLE = {"de": ("Eier", "Butter"), "en": ("Eggs", "Butter"), "fr": ("Œufs", "Beurre")}
+EXAMPLE = {"de": ("Eier", "Butter"), "en": ("Eggs", "Butter"), "fr": ("Œufs", "Beurre"),
+           "es": ("Huevos", "Mantequilla")}
 
 
 def preview(db: Session, account: Account, title: str) -> dict[str, str]:
@@ -752,6 +765,7 @@ REQUEST_WORDS = {
     "de": ("Ein Programm wartet auf dein Ja", "{key}: {what}"),
     "en": ("A program is waiting for your yes", "{key}: {what}"),
     "fr": ("Un programme attend votre accord", "{key} : {what}"),
+    "es": ("Un programa espera tu aprobación", "{key}: {what}"),
 }
 #: The kind of such a message in the outbox.
 MCP_REQUEST = "mcp_request"

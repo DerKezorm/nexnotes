@@ -44,7 +44,7 @@ LEVELS = (nexteilen.READ, nexteilen.EDIT)
 TOKEN_CONTEXT = "read-link"
 #: Where the mail's button leads: the note in "Alle Notizen", the folder in "Mit mir geteilt".
 LINKS = {NOTE: "/notes/{id}", FOLDER: "/shared/folder/{id}"}
-_UNTITLED = {"de": "Ohne Titel", "en": "Untitled", "fr": "Sans titre"}
+_UNTITLED = {"de": "Ohne Titel", "en": "Untitled", "fr": "Sans titre", "es": "Sin título"}
 
 
 def _text_id(text: str) -> str:
@@ -59,10 +59,11 @@ def configure() -> None:
         app_name="nexnotes",
         kinds=(
             nexteilen.Kind(NOTE, levels=LEVELS, guest=True, thing_id=_text_id,
-                           phrase={"de": "die Notiz „{name}“", "en": "the note “{name}”", "fr": "la note « {name} »"}),
+                           phrase={"de": "die Notiz „{name}“", "en": "the note “{name}”", "fr": "la note « {name} »",
+                                   "es": "la nota «{name}»"}),
             nexteilen.Kind(FOLDER, levels=LEVELS, guest=False, thing_id=_text_id,
                            phrase={"de": "den Ordner „{name}“", "en": "the folder “{name}”",
-                                   "fr": "le dossier « {name} »"}),
+                                   "fr": "le dossier « {name} »", "es": "la carpeta «{name}»"}),
         ),
         guest_path=lambda kind, token: f"/l/{token}",
     ))

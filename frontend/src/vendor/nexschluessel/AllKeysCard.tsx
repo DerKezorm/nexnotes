@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Button, Card, ConfirmDialog, Notice, Table, useNexuiTexts } from '../nexui'
+import { Badge, Button, Card, ConfirmDialog, Notice, Table, spokenLanguage, useNexuiTexts } from '../nexui'
 import { useKeyTexts } from './hooks'
 import {
   ADMIN_COLUMNS,
@@ -92,7 +92,7 @@ export function AllKeysCard({ request, base = KEYS_BASE, words, language, when =
       case 'right':
         return <span>{rightLabel(texts, words, row.right)}</span>
       case 'used':
-        return <span className="text-[var(--nexui-text-muted)]">{row.last_used_at ? when(row.last_used_at, code) : texts.key.neverUsed}</span>
+        return <span className="text-[var(--nexui-text-muted)]">{row.last_used_at ? when(row.last_used_at, spokenLanguage(code)) : texts.key.neverUsed}</span>
       case 'action':
         return row.blocked ? (
           <Button kind={BUTTONS.unblock.kind} icon={BUTTONS.unblock.icon} size="sm" busy={busy} onClick={() => void set(row, false)} testId="all-keys-unblock">

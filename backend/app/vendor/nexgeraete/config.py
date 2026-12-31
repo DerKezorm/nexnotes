@@ -45,7 +45,10 @@ KIND_SECURITY = "security"
 #: The letters of a code to type: no 0, O, 1, I, which are mixed up (nextasks, nexlore, nexmail).
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
+#: What the module speaks in every app; since 0.3.0 it has Spanish words too, for an app that offers it
+#: (``AppConfig.languages``).
 LANGUAGES = ("de", "en", "fr")
+AVAILABLE = (*LANGUAGES, "es")
 
 _APP = re.compile(r"[a-z][a-z0-9-]{1,30}")
 _PREFIX = re.compile(r"[a-z][a-z0-9_]{1,14}")
@@ -58,7 +61,7 @@ class PushKind:
     it is on where nobody chose, whether only operators get it."""
 
     id: str
-    #: ``{"de": …, "en": …, "fr": …}``; ``{app}`` is the app's name.
+    #: ``{"de": …, "en": …, "fr": …}``, since 0.3.0 ``es`` too; ``{app}`` is the app's name.
     title: Mapping[str, str]
     hint: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
     default_on: bool = True
@@ -69,8 +72,8 @@ class PushKind:
             raise ValueError(f"kind {self.id!r} must be lower-case letters, digits and underscores")
         for words in (self.title, self.hint):
             for language in words:
-                if language not in LANGUAGES:
-                    raise ValueError(f"kind {self.id}: language {language!r} must be one of {LANGUAGES}")
+                if language not in AVAILABLE:
+                    raise ValueError(f"kind {self.id}: language {language!r} must be one of {AVAILABLE}")
         if "en" not in self.title:
             raise ValueError(f"kind {self.id}: needs at least an English title")
 
@@ -138,6 +141,9 @@ class AppConfig:
     #: Since 0.1.7: ``GET /api/app/1/devices`` without ``X-Nex-App`` (the published app before the module) lists the
     #: oldest first, the order that app knows (nexnotes, nextime); an app built on the module gets the newest first.
     oldest_first_without_header: bool = False
+    #: Since 0.3.0: the languages of notifications and of the list of kinds. An app that offers Spanish names it
+    #: (``("de", "en", "fr", "es")``) and gives its own kinds Spanish words.
+    languages: tuple[str, ...] = LANGUAGES
 
     def __post_init__(self) -> None:
         if not _APP.fullmatch(self.app) or not _APP.fullmatch(self.scheme):
@@ -157,6 +163,9 @@ class AppConfig:
             raise ValueError("limits out of range")
         if not 16 <= self.token_bytes <= 64:
             raise ValueError("token_bytes out of range")
+        object.__setattr__(self, "languages", tuple(self.languages))
+        if "en" not in self.languages or not set(self.languages) <= set(AVAILABLE):
+            raise ValueError(f"languages {self.languages!r}: English and any of {AVAILABLE}")
         for switch in self.switches:
             if switch not in SWITCHES:
                 raise ValueError(f"switch {switch!r} must be one of {SWITCHES}")
@@ -198,26 +207,38 @@ class AppConfig:
 SECURITY = PushKind(
     id=KIND_SECURITY,
     title=MappingProxyType(
-        {"de": "Neues Gerät verbunden", "en": "New device connected", "fr": "Nouvel appareil connecté"}
+        {
+            "de": "Neues Gerät verbunden",
+            "en": "New device connected",
+            "fr": "Nouvel appareil connecté",
+            "es": "Nuevo dispositivo conectado",
+        }
     ),
     hint=MappingProxyType(
         {
             "de": "Wenn ein weiteres Gerät mit deinem Konto verbunden wird.",
             "en": "When another device is connected to your account.",
-            "fr": "Lorsqu'un autre appareil est connecté à ton compte.",
+            "fr": "Lorsqu'un autre appareil est connecté à votre compte.",
+            "es": "Cuando se conecte otro dispositivo a tu cuenta.",
         }
     ),
 )
 UPDATE = PushKind(
     id=KIND_UPDATE,
     title=MappingProxyType(
-        {"de": "Neue Version von {app}", "en": "New version of {app}", "fr": "Nouvelle version de {app}"}
+        {
+            "de": "Neue Version von {app}",
+            "en": "New version of {app}",
+            "fr": "Nouvelle version de {app}",
+            "es": "Nueva versión de {app}",
+        }
     ),
     hint=MappingProxyType(
         {
             "de": "Einmal je Version, nur für Betreiber.",
             "en": "Once per version, for operators only.",
             "fr": "Une fois par version, seulement pour les administrateurs.",
+            "es": "Una vez por versión, solo para administradores.",
         }
     ),
     operator_only=True,

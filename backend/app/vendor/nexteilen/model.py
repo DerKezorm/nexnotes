@@ -80,7 +80,11 @@ class GuestLink:
     token, hex); ``sealed`` is the token sealed with the app's key (``Store.seal``), so that the owner can copy the
     same address again later (a new address would end every guest's subscription). ``expires_at`` the first instant it
     no longer holds (the day after the chosen last day, at midnight on the clock of the one who chose it), None until
-    revoked; ``expires_on`` that last day as chosen (``2027-03-31``), "" for none. ``since`` when it was made."""
+    revoked; ``expires_on`` that last day as chosen (``2027-03-31``), "" for none. ``since`` when it was made.
+
+    Since 0.2.0, only where the kind offers them (``Kind.guest_password``, ``Kind.guest_options``); a store of an app
+    without them leaves both out and nothing changes: ``password_hash`` the link's password as the module hashed it
+    (never the password), "" for none; ``options`` the link's own switches by key (``{"show_notes": False}``)."""
 
     token_hash: str
     sealed: str
@@ -88,6 +92,8 @@ class GuestLink:
     expires_at: datetime | None = None
     expires_on: str = ""
     by: AccountId = None
+    password_hash: str = ""
+    options: Mapping[str, bool] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -149,7 +155,9 @@ class Store(Protocol):
     def guest_link(self, kind: str, thing_id: ThingId) -> GuestLink | None: ...
 
     def save_guest_link(self, kind: str, thing_id: ThingId, link: GuestLink) -> None:
-        """Keep the link of the thing (one per thing: a new one replaces the old)."""
+        """Keep the link of the thing (one per thing: a new one replaces the old). Since 0.2.0, where a kind offers
+        them, with ``password_hash`` and ``options``, given back as they were by ``guest_link`` and
+        ``guest_link_by_hash``."""
 
     def remove_guest_link(self, kind: str, thing_id: ThingId) -> None: ...
 
@@ -188,3 +196,18 @@ class Store(Protocol):
         """Put the mail into the outbox: ``nexpost.outbox.queue(<the app's post store>, letter)``."""
 
     def commit(self) -> None: ...
+
+
+class OwnerStore(Store, Protocol):
+    """A ``Store`` that can also hand things over (since 0.2.0, for the handover when an account is deleted, decision
+    of nexmark D17; ``handover``). Only an app that hands over needs these two; a ``Store`` without them works as
+    before, its type checks too."""
+
+    def owned(self, account: AccountId) -> list[Thing]:
+        """Optional (since 0.2.0, only for the handover of a deleted account, ``handover``): every thing the account
+        owns, of every kind that may be shared, not those in the trash. A store without it cannot hand over."""
+
+    def set_owner(self, kind: str, thing_id: ThingId, account: AccountId, change: Change) -> None:
+        """Optional (since 0.2.0, ``handover``): the account becomes the owner of the thing. It held a share on it
+        (``change.before`` its level), which ends here: an owner holds none. The other shares and the guest link stay
+        as they are; ``change.by`` is the owner before."""

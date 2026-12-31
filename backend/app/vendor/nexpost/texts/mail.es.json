@@ -1,0 +1,63 @@
+{
+  "greeting": "Hola, {{name}}:",
+  "footer": "Este correo es de {{app}}.",
+  "hours_one": "1 hora",
+  "hours_other": "{{count}} horas",
+  "days_one": "1 día",
+  "days_other": "{{count}} días",
+  "invite": {
+    "subject": "{{by}} te invita a {{app}}",
+    "body": "{{by}} te invita a {{app}}. Con el botón creas tu cuenta. La invitación es válida durante {{valid}}.",
+    "action": "Aceptar la invitación"
+  },
+  "invite_space": {
+    "subject": "{{by}} te invita a {{space}} en {{app}}",
+    "body": "{{by}} te invita a {{space}} en {{app}}. Con el botón creas tu cuenta. La invitación es válida durante {{valid}}.",
+    "action": "Aceptar la invitación"
+  },
+  "invite_space_member": {
+    "subject": "{{by}} te invita a {{space}} en {{app}}",
+    "body": "{{by}} te invita a {{space}} en {{app}}. Con el botón te unes con tu cuenta. La invitación es válida durante {{valid}}.",
+    "action": "Aceptar la invitación"
+  },
+  "reset": {
+    "subject": "Una contraseña nueva para {{app}}",
+    "body": "Se ha creado un enlace para poner una contraseña nueva en tu cuenta {{username}}. Es válido durante {{valid}} y solo funciona una vez. Si no has sido tú, no hagas caso de este correo.",
+    "action": "Elegir una contraseña nueva"
+  },
+  "confirm_email": {
+    "subject": "Confirma tu dirección para {{app}}",
+    "body": "Confirma con el botón que esta dirección es de tu cuenta {{username}}. El enlace es válido durante {{valid}}.",
+    "action": "Confirmar la dirección"
+  },
+  "email_changed": {
+    "subject": "Se ha cambiado tu dirección en {{app}}",
+    "body": "La dirección de tu cuenta {{username}} es ahora {{hint}}. Si no has sido tú, avisa al administrador."
+  },
+  "email_removed": {
+    "subject": "Se ha quitado tu dirección en {{app}}",
+    "body": "Tu cuenta {{username}} ya no tiene ninguna dirección. Si no has sido tú, avisa al administrador."
+  },
+  "username_changed": {
+    "subject": "Tu nombre de usuario en {{app}}",
+    "body": "Tu nombre de usuario es ahora {{username}}. A partir de ahora inicias sesión con él."
+  },
+  "factor_reset": {
+    "subject": "Se ha restablecido tu segundo factor en {{app}}",
+    "body": "El administrador ha quitado el segundo factor de tu cuenta {{username}}. Configura uno nuevo la próxima vez que inicies sesión. Si no lo has pedido tú, avisa al administrador."
+  },
+  "new_sign_in": {
+    "subject": "Nuevo inicio de sesión en {{app}}",
+    "body": "Se ha iniciado sesión en tu cuenta {{username}} desde un navegador nuevo el {{when}}: {{where}}. Si has sido tú, todo está bien. Si no, cambia tu contraseña y cierra todas las sesiones.",
+    "action": "Ver los dispositivos con la sesión iniciada"
+  },
+  "test": {
+    "subject": "Correo de prueba de {{app}}",
+    "body": "Si lees esto, {{app}} puede enviar correos."
+  },
+  "browser_on": "{{browser}} en {{system}}",
+  "browser_unknown": "un navegador desconocido",
+  "unsubscribe": "Dejar de recibir estos correos",
+  "date": "{{d}}/{{m}}/{{y}}",
+  "moment": "{{day}} a las {{time}} ({{zone}})"
+}

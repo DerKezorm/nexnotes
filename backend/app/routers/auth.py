@@ -79,7 +79,7 @@ logger = logging.getLogger("nexnotes.auth")
 router = APIRouter(prefix="/api", tags=["auth"])
 
 #: The languages inside the frontend; others come as files from the operator.
-SHIPPED = ("en", "de", "fr")
+SHIPPED = ("en", "de", "fr", "es")
 #: Names a sign-in waiting for its second factor (``services/totp.py``), and nothing else.
 PENDING_COOKIE = "nexnotes_2fa" + get_settings().cookie_name_suffix()
 

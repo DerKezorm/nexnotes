@@ -68,7 +68,17 @@ class Kind:
 
     ``options`` (since 0.1.2): the app's switches of every share of this kind beside its level (``Option``), each set
     per person; none by default. One level is enough for a kind (nexdiary: a day is shared to read, its switches say
-    what goes with it)."""
+    what goes with it).
+
+    ``guest_password`` (since 0.2.0, ``guest`` only): the guest link of a thing of this kind may have a password; the
+    app's store then keeps ``GuestLink.password_hash``, its guest page asks it (``guest.check_password``). Off: a
+    request with a password is refused (``share_password_invalid``). ``guest_options`` (since 0.2.0, ``guest`` only):
+    the app's switches of the guest link itself (``Option``, nexmark ``show_notes``), set on the link, not per person;
+    the store keeps them in ``GuestLink.options``.
+
+    ``default_level`` (since 0.2.1): the level the dialog starts with for the next person, one of ``levels``; None is
+    ``read`` where it is offered, else the weakest (nexbasket: a shopping list starts with ``edit``, who only reads it
+    cannot tick anything off). A thing that does not offer it falls back to that rule."""
 
     name: str
     levels: tuple[str, ...]
@@ -77,6 +87,9 @@ class Kind:
     thing_id: Callable[[str], Any] = _as_int
     alone_may_leave: bool = False
     options: tuple[Option, ...] = ()
+    guest_password: bool = False
+    guest_options: tuple[Option, ...] = ()
+    default_level: str | None = None
 
     def __post_init__(self) -> None:
         if not self.name or not all(char.islower() or char == "_" for char in self.name):
@@ -84,11 +97,21 @@ class Kind:
         if not self.levels:
             raise ValueError(f"kind {self.name!r} offers no level")
         object.__setattr__(self, "levels", ordered(self.levels))
+        if self.default_level is not None and self.default_level not in self.levels:
+            raise ValueError(f"kind {self.name!r}: the default level {self.default_level!r} is not one of its levels")
         options = tuple(self.options)
         keys = [option.key for option in options]
         if len(keys) != len(set(keys)):
             raise ValueError(f"kind {self.name!r} names an option twice")
         object.__setattr__(self, "options", options)
+        guest_options = tuple(self.guest_options)
+        guest_keys = [option.key for option in guest_options]
+        if len(guest_keys) != len(set(guest_keys)):
+            raise ValueError(f"kind {self.name!r} names a switch of the guest link twice")
+        if (self.guest_password or guest_options) and not self.guest:
+            raise ValueError(f"kind {self.name!r}: a password or switches of the guest link need guest=True")
+        object.__setattr__(self, "guest_options", guest_options)
+        object.__setattr__(self, "guest_password", bool(self.guest_password))
 
 
 def _no_feed(kind: str, token: str) -> str | None:
@@ -103,7 +126,11 @@ class AppConfig:
     person gets a mail when something is shared with it (decision 4, default on; decision 8: every app keeps it on, the
     person switches it off for itself, ``Store.share_mail``; off only for a test or a server that sends no mail).
     ``account_id`` turns the id of a route back into the app's (default ``int``). ``error_codes`` maps the module's
-    codes to older ones of the app."""
+    codes to older ones of the app.
+
+    Since 0.2.0, for guest links with a password (``Kind.guest_password``): ``guest_attempts`` wrong passwords in a row
+    lock the link for ``guest_lock_minutes`` (decision of nexmark D14: 5 and 10); a right one holds in the guest's
+    browser for ``guest_pass_days`` (30), until the password changes or the link goes."""
 
     app_name: str
     kinds: tuple[Kind, ...]
@@ -112,6 +139,15 @@ class AppConfig:
     mail: bool = True
     account_id: Callable[[str], Any] = _as_int
     error_codes: Mapping[str, str] = field(default_factory=dict)
+    guest_attempts: int = 5
+    guest_lock_minutes: int = 10
+    guest_pass_days: int = 30
+
+    def __post_init__(self) -> None:
+        for name in ("guest_attempts", "guest_lock_minutes", "guest_pass_days"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} is a whole number from 1")
 
     def kind(self, name: str) -> Kind | None:
         return next((kind for kind in self.kinds if kind.name == name), None)

@@ -3,10 +3,11 @@
 // ShareDialog.tsx (built from the ui kit). Copied unchanged into frontend/src/vendor/nexteilen/ by
 // bauplaene/teilen/tools/sync.py; changed only there.
 
-import { languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 import de from './teilen.de.json'
 import en from './teilen.en.json'
 import fr from './teilen.fr.json'
+import it from './teilen.it.json'
 
 /** The levels of a share, the same names in every app, weakest first. */
 export const LEVELS = ['busy', 'read', 'edit', 'manage'] as const
@@ -31,7 +32,15 @@ export type GuestLinkView = {
   expires_on: string | null
   readable: boolean
   holds: boolean
+  /** Since 0.2.0: whether the link has a password (never the password), and its switches as it has them (empty for an
+   * app without; optional so that an app's own answers of 0.1.5 still fit). */
+  has_password?: boolean
+  options?: Record<string, boolean>
 }
+
+/** The part "Link for guests" of the dialog. Since 0.2.0 `password`: whether the link may have one; `options`: the
+ * app's switches of the link itself (nexmark "Show notes"); both empty or false for an app without. */
+export type ShareGuest = { offered: boolean; allowed: boolean; password?: boolean; options?: ShareOption[]; link: GuestLinkView | null }
 
 /** Who asks: its id, `owner` or its level, whether it is an operator, and whether it may leave the thing (since 0.1.1;
  * `leave_refused` the code that keeps it: `share_owner`, `share_last_manager`, `share_alone`). */
@@ -49,7 +58,32 @@ export type Sharing = {
   owner: SharePerson | null
   people: ShareRow[]
   me: ShareMe
-  guest: { offered: boolean; allowed: boolean; link: GuestLinkView | null }
+  guest: ShareGuest
+}
+
+/** One shared thing of an account about to be deleted (since 0.2.0, `GET <base>/accounts/<id>/handover`): who may
+ * take it over (people with access, never a blocked one), and whether it has a link for guests. */
+export type HandoverThing = { kind: string; id: number | string; name: string; people: SharePerson[]; guest: boolean }
+
+/** What the dialog that deletes an account hands on to the app's own route: per thing (`handoverKey`) the id of the
+ * person who takes it over, or '' for the trash. */
+export type HandoverChoices = Record<string, string>
+
+/** The key of a thing in `HandoverChoices`. */
+export function handoverKey(thing: { kind: string; id: number | string }): string {
+  return `${thing.kind}:${String(thing.id)}`
+}
+
+/** The question of the handover as the route gives it; a different form is an empty list. */
+export function readHandover(value: unknown): HandoverThing[] {
+  if (!isRecord(value) || !Array.isArray(value.things)) return []
+  const found: HandoverThing[] = []
+  for (const thing of value.things) {
+    if (!isRecord(thing) || typeof thing.kind !== 'string' || !isId(thing.id) || typeof thing.name !== 'string') continue
+    const people = (Array.isArray(thing.people) ? thing.people : []).map(readPerson).filter((person): person is SharePerson => person !== null)
+    found.push({ kind: thing.kind, id: thing.id, name: thing.name, people, guest: thing.guest === true })
+  }
+  return found
 }
 
 /** The app's way to call its server (its own client with its headers and its errors): `query` as search parameters,
@@ -116,6 +150,7 @@ export function readSharing(value: unknown): Sharing | null {
   const me = isRecord(value.me) ? value.me : {}
   const guest = isRecord(value.guest) ? value.guest : {}
   const link = isRecord(guest.link) ? guest.link : null
+  const guestOptions = (Array.isArray(guest.options) ? guest.options : []).map(readOption).filter((option): option is ShareOption => option !== null)
   return {
     thing: { kind: thing.kind, id: thing.id, name: thing.name },
     levels,
@@ -134,6 +169,8 @@ export function readSharing(value: unknown): Sharing | null {
     guest: {
       offered: guest.offered === true,
       allowed: guest.allowed === true,
+      password: guest.password === true,
+      options: guestOptions,
       link: link
         ? {
             url: typeof link.url === 'string' ? link.url : null,
@@ -142,6 +179,8 @@ export function readSharing(value: unknown): Sharing | null {
             expires_on: typeof link.expires_on === 'string' ? link.expires_on : null,
             readable: link.readable !== false,
             holds: link.holds !== false,
+            has_password: link.has_password === true,
+            options: readSwitches(link.options, guestOptions),
           }
         : null,
     },
@@ -172,10 +211,14 @@ export function makeShareApi(request: ShareRequest, base = '/api/sharing') {
     remove: (kind: string, id: number | string, person: number | string) =>
       request<unknown>(`${at(kind, id)}/people/${encodeURIComponent(String(person))}`, { method: 'DELETE' }).then(sure),
     leave: (kind: string, id: number | string, me: number | string) => request<unknown>(`${at(kind, id)}/people/${encodeURIComponent(String(me))}`, { method: 'DELETE' }).then(() => undefined),
-    setLink: (kind: string, id: number | string, expiresOn: string | null) =>
-      request<unknown>(`${at(kind, id)}/guest-link`, { method: 'PUT', body: { expires_on: expiresOn } }).then(sure),
+    /** Makes the link or changes its last day; since 0.2.0 `more` sets its password (a text; null takes it away; left
+     * out it stays) and its switches (those not named stay). The last day goes along every time. */
+    setLink: (kind: string, id: number | string, expiresOn: string | null, more?: { password?: string | null; options?: Record<string, boolean> }) =>
+      request<unknown>(`${at(kind, id)}/guest-link`, { method: 'PUT', body: { expires_on: expiresOn, ...more } }).then(sure),
     renewLink: (kind: string, id: number | string) => request<unknown>(`${at(kind, id)}/guest-link/renew`, { method: 'POST' }).then(sure),
     revokeLink: (kind: string, id: number | string) => request<unknown>(`${at(kind, id)}/guest-link`, { method: 'DELETE' }).then(sure),
+    /** Since 0.2.0, where the app mounts it (`router(handover=True)`): what an account shares and who may take it. */
+    handover: (account: number | string) => request<unknown>(`${base}/accounts/${encodeURIComponent(String(account))}/handover`).then(readHandover),
   }
 }
 export type ShareApi = ReturnType<typeof makeShareApi>
@@ -214,12 +257,12 @@ export function problemCode(error: unknown): string {
 }
 
 export type ShareTexts = typeof de
-export const SHARE_TEXTS: Record<'de' | 'en' | 'fr', ShareTexts> = { de, en, fr }
+export const SHARE_TEXTS: Record<'de' | 'en' | 'fr' | 'it', ShareTexts> = { de, en, fr, it }
 
 /** The module's words in the kit's language (or the one given), with the operator's own words over them (ui 1.4.0). */
 export function useShareTexts(language?: string): ShareTexts {
-  const kitCode = useNexuiLanguage()
-  return ownTexts('teilen', SHARE_TEXTS[language ? languageOf(language) : kitCode], language)
+  const kitCode = useKitLanguage()
+  return ownTexts('teilen', SHARE_TEXTS[language ? kitLanguageOf(language) : kitCode], language)
 }
 
 /** Fills `{name}`. */

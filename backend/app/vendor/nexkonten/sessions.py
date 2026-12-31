@@ -73,8 +73,10 @@ SYSTEMS = (
     ("Mac OS X", "macOS"),
     ("Linux", "Linux"),
 )
-_ON = {"de": "{browser} auf {system}", "en": "{browser} on {system}", "fr": "{browser} sous {system}"}
-_UNKNOWN = {"de": "ein unbekannter Browser", "en": "an unknown browser", "fr": "un navigateur inconnu"}
+_ON = {"de": "{browser} auf {system}", "en": "{browser} on {system}", "fr": "{browser} sous {system}",
+       "es": "{browser} en {system}"}
+_UNKNOWN = {"de": "ein unbekannter Browser", "en": "an unknown browser", "fr": "un navigateur inconnu",
+            "es": "un navegador desconocido"}
 
 
 def describe_browser(agent: str, language: str = "en") -> str:

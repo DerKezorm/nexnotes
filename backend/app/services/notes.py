@@ -47,7 +47,7 @@ LEAVE_GRACE = 15.0
 #: Empty notes nobody touched for this long go in the cleanup round (a tab closed before it ever connected).
 EMPTY_NOTE_AGE = timedelta(days=1)
 #: What a copy's title ends with, by the account's language (NOTES-3 AC-7).
-COPY_SUFFIX = {"de": "(Kopie)", "en": "(Copy)", "fr": "(copie)"}
+COPY_SUFFIX = {"de": "(Kopie)", "en": "(Copy)", "fr": "(copie)", "es": "(copia)"}
 #: Words a suggested title takes at most.
 SUGGESTION_WORDS = 8
 

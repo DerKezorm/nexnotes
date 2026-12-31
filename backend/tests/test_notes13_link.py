@@ -351,6 +351,9 @@ def test_notes22_ac6_notes13_the_link_page_speaks_the_browsers_language_else_eng
     french = visitor.get(link["path"], headers={"Accept-Language": "fr-FR,fr;q=0.9"}).text
     assert '<html lang="fr">' in french and "Partagé par" in french and "Télécharger en PDF" in french
     assert f"valable jusqu’au {when:%d/%m/%Y}" in french and "Shared by" not in french
+    spanish = visitor.get(link["path"], headers={"Accept-Language": "es-ES,es;q=0.9"}).text
+    assert '<html lang="es">' in spanish and "Compartida por" in spanish and "Descargar en PDF" in spanish
+    assert f"válida hasta el {when:%d/%m/%Y}" in spanish and "Shared by" not in spanish
     # The order of the browser counts, whichever way it is written.
     for wanted, lang in (("fr-FR,fr;q=0.9,de;q=0.8,en;q=0.7", "fr"), ("de;q=0.8,en;q=0.7,fr", "fr"),
                          ("nl,de;q=0.9,fr;q=0.8", "de"), ("en-US,en;q=0.9,fr;q=0.8", "en")):

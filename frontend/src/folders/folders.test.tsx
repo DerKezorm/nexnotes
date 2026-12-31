@@ -941,7 +941,7 @@ describe('the tiles at the top of the sidebar (NOTES-4 AC-16)', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('NOTES-4 AC-16 the sidebar writes shorter French words, the whole name stays in the tooltip, for a screen reader and on the phone', async () => {
+  it('NOTES-4 AC-16 the sidebar writes shorter French and Spanish words, the whole name stays in the tooltip, for a screen reader and on the phone', async () => {
     const written = () => ['sidebar-inbox', 'sidebar-all', 'sidebar-shared'].map((id) => box.querySelector(`[data-testid="${id}"] span[title]`)!)
     const show = async (narrow: boolean) => {
       await act(async () => root.render(<MemoryRouter>{narrow ? <QuickTiles narrow /> : <QuickTiles />}</MemoryRouter>))
@@ -951,14 +951,16 @@ describe('the tiles at the top of the sidebar (NOTES-4 AC-16)', () => {
       de: ['Eingang', 'Alle Notizen', 'Mit mir geteilt'],
       en: ['Inbox', 'All notes', 'Shared with me'],
       fr: ['Boîte de réception', 'Toutes les notes', 'Partagé avec moi'],
+      es: ['Bandeja de entrada', 'Todas las notas', 'Compartido conmigo'],
     }
+    const short: Record<string, string[]> = { fr: ['Réception', 'Notes', 'Partagé'], es: ['Entrada', 'Notas', 'Compartido'] }
     try {
       for (const [language, names] of Object.entries(whole)) {
         await i18n.changeLanguage(language)
         await show(false)
         expect(written().map((element) => element.textContent)).toEqual(names)
         await show(true)
-        expect(written().map((element) => element.textContent)).toEqual(language === 'fr' ? ['Réception', 'Notes', 'Partagé'] : names)
+        expect(written().map((element) => element.textContent)).toEqual(short[language] ?? names)
         expect(written().map((element) => element.getAttribute('title'))).toEqual(names)
         written().forEach((element, index) => expect(element.closest('a')!.getAttribute('aria-label')).toContain(names[index]))
       }

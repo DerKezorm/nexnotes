@@ -10,10 +10,16 @@ browser's session, under ``/api/app/1/sharing`` with the device's token; ``hello
 ``DELETE <prefix>/{kind}/{id}/people/{account}``             take the share back; ``Sharing``. One's own id: leave,
                                                             204 (afterwards the dialog is no longer one's to see);
                                                             refused as ``Sharing.me.leave_refused`` says
-``PUT    <prefix>/{kind}/{id}/guest-link``                   ``{"expires_on": "YYYY-MM-DD" | null}``: make it, or
-                                                            change its last day; ``Sharing``
+``PUT    <prefix>/{kind}/{id}/guest-link``                   ``{"expires_on": "YYYY-MM-DD" | null, "password"?,
+                                                            "options"?}``: make it, or change its last day; since
+                                                            0.2.0 its password (a text sets it, null takes it away,
+                                                            left out keeps it) and its switches; ``Sharing``
 ``POST   <prefix>/{kind}/{id}/guest-link/renew``             a new address; ``Sharing``
 ``DELETE <prefix>/{kind}/{id}/guest-link``                   revoke it; ``Sharing``
+``GET    <prefix>/accounts/{account}/handover``              since 0.2.0, only with ``router(handover=True)``: what
+                                                            the account shares and who may take it over when it is
+                                                            deleted (``handover.view``); for an operator and the
+                                                            account itself
 
 ``viewer`` is the app's dependency giving the asking account as ``Viewer`` (401 without a session or device), ``store``
 one giving its ``Store`` over the request's session. Refusals: ``{"code", "message", "field"}`` with the module's
@@ -31,6 +37,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, StrictBool, create_model
 
 from . import guest, rules
+from . import handover as handover_module
 from .config import current
 from .errors import ShareError
 
@@ -46,6 +53,10 @@ class LevelIn(BaseModel):
 
 class LinkIn(BaseModel):
     expires_on: str | None = Field(default=None, max_length=10)
+    #: Since 0.2.0, where the kind offers one: a text sets the password, null takes it away, left out keeps it.
+    password: str | None = Field(default=None, max_length=1000)
+    #: Since 0.2.0: switches of the link to set (``Kind.guest_options``); those not named stay as they are.
+    options: dict[str, StrictBool] | None = Field(default=None, max_length=16)
 
 
 #: The bodies an app may name otherwise in its description (``router(schema_names=…)``, since 0.1.1).
@@ -86,11 +97,13 @@ def router(
     tags: list[str] | None = None,
     on_change: Callable[[Any, Any, str, Any], None] | None = None,
     schema_names: dict[str, str] | None = None,
+    handover: bool = False,
 ) -> APIRouter:
     """The routes. ``viewer``: the app's dependency for the asking account (``Viewer``). ``store``: a dependency giving
     the app's ``Store``. ``error(code, message, status, field)``: the app's form of a refusal. ``on_change(store,
     viewer, kind, thing_id)``: called after a change is committed (nextime tells the open pages). ``schema_names``: the
-    bodies' names in the app's description (by ``SCHEMAS``; ``ValueError`` for another key)."""
+    bodies' names in the app's description (by ``SCHEMAS``; ``ValueError`` for another key). ``handover`` (since 0.2.0):
+    adds the question of the handover for the dialog that deletes an account; needs a store with ``owned``."""
     names = _checked(schema_names)
     level_in = _named(LevelIn, names.get("LevelIn"))
     link_in = _named(LinkIn, names.get("LinkIn"))
@@ -158,7 +171,8 @@ def router(
     def put_link(kind: str, thing_id: str, body: link_in, who: Who, own: Own) -> dict[str, Any]:
         try:
             thing = rules.thing_id(kind, thing_id)
-            guest.set_link(own, who, kind, thing, body.expires_on)
+            password = body.password if "password" in body.model_fields_set else guest.KEEP
+            guest.set_link(own, who, kind, thing, body.expires_on, password=password, options=body.options)
             changed(own, who, kind, thing)
             return answer(own, who, kind, thing)
         except ShareError as problem:
@@ -183,5 +197,17 @@ def router(
             return answer(own, who, kind, thing)
         except ShareError as problem:
             raise refused(problem) from problem
+
+    if handover:
+
+        @routes.get("/accounts/{account}/handover", summary="What an account shares, and who may take it over")
+        def read_handover(account: str, who: Who, own: Own) -> dict[str, Any]:
+            try:
+                person = rules.account_id(account)
+                if not who.operator and str(person) != str(who.id):
+                    raise ShareError("share_not_allowed", "Only the operator and the account itself ask this.")
+                return handover_module.view(own, person)
+            except ShareError as problem:
+                raise refused(problem) from problem
 
     return routes

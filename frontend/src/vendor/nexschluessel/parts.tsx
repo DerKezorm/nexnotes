@@ -7,7 +7,7 @@
  */
 import { useState, type ReactNode } from 'react'
 
-import { Badge, Button, Buttons, Checkbox, CheckboxRow, ConfirmDialog, CopyRow, Dialog, Field, Notice, Segment, SelectField, Table, TextLink, inSentence, useNexuiLanguage, useNexuiTexts } from '../nexui'
+import { Badge, Button, Buttons, Checkbox, CheckboxRow, ConfirmDialog, CopyRow, Dialog, Field, Notice, Segment, SelectField, Table, TextLink, inSentence, spokenLanguage, useKitLanguage, useNexuiTexts } from '../nexui'
 import {
   BUTTONS,
   COLUMN_WIDTHS,
@@ -129,12 +129,12 @@ export function KeysTable({
         if (key.expired) return <Badge tone="danger" testId="key-expired">{texts.key.expired}</Badge>
         if (!key.expires_at) return <span className="text-[var(--nexui-text-muted)]">{texts.key.neverExpires}</span>
         return key.expiring ? (
-          <Badge tone="warn" testId="key-expiring">{fillKeys(texts.key.expires, { date: day(key.expires_at, code) })}</Badge>
+          <Badge tone="warn" testId="key-expiring">{fillKeys(texts.key.expires, { date: day(key.expires_at, spokenLanguage(code)) })}</Badge>
         ) : (
-          <span>{fillKeys(texts.key.expires, { date: day(key.expires_at, code) })}</span>
+          <span>{fillKeys(texts.key.expires, { date: day(key.expires_at, spokenLanguage(code)) })}</span>
         )
       case 'used':
-        return <span className="text-[var(--nexui-text-muted)]">{key.last_used_at ? when(key.last_used_at, code) : texts.key.neverUsed}</span>
+        return <span className="text-[var(--nexui-text-muted)]">{key.last_used_at ? when(key.last_used_at, spokenLanguage(code)) : texts.key.neverUsed}</span>
       case 'action':
         return (
           <span className="flex flex-wrap justify-end gap-2 @min-[640px]:justify-start" data-testid="key-actions">
@@ -242,7 +242,7 @@ export function KeyDialog({
   const kit = useNexuiTexts()
   const { kind } = state
   // M-19 (1.1.2): the app's word for its areas inside the sentence, small in English and French.
-  const kitCode = useNexuiLanguage()
+  const kitCode = useKitLanguage()
   const code = (['de', 'en', 'fr'] as const).find((found) => KEY_TEXTS[found] === texts) ?? kitCode
   const areasInline = inSentence(words?.areas ?? texts.areaWord, code)
   const editing = state.mode === 'edit' ? state.key : null

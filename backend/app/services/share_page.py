@@ -100,6 +100,28 @@ TEXTS: dict[str, dict[str, str]] = {
         "phone": "Téléphone",
         "mail": "E-mail",
     },
+    "es": {
+        "sharedBy": "Compartida por {name}",
+        "readOnly": "solo lectura",
+        "validUntil": "válida hasta el {date}",
+        "pdf": "Descargar en PDF",
+        "footer": "Hecho con nexnotes · autoalojado",
+        "goneTitle": "Este enlace ya no es válido",
+        "goneText": "Ha caducado o se ha retirado. Pide uno nuevo a la persona que te lo envió.",
+        "slowTitle": "Demasiados intentos",
+        "slowText": "Espera un momento y vuelve a intentarlo.",
+        "untitled": "Sin título",
+        "file": "Archivo",
+        "picture": "Imagen",
+        "recording": "Grabación",
+        "copyCode": "Copiar el código",
+        "codeCopied": "Código copiado",
+        "copyFailed": "No se ha podido copiar",
+        "contactUnreachable": "Ahora mismo no se pueden consultar los datos de contacto.",
+        "contactGone": "Este contacto ya no existe en nexfolk.",
+        "phone": "Teléfono",
+        "mail": "Correo",
+    },
 }
 
 _MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -170,7 +192,7 @@ def day_text(day: str, lang: str) -> str:
         return f"{value.day:02d}.{value.month:02d}.{value.year}"
     if lang == "en":
         return f"{_MONTHS_EN[value.month - 1]} {value.day}, {value.year}"
-    if lang == "fr":
+    if lang in ("fr", "es"):
         return f"{value.day:02d}/{value.month:02d}/{value.year}"
     return value.isoformat()
 

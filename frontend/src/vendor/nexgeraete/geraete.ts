@@ -3,7 +3,7 @@
 // and the page AppConnectPage.tsx (built from the ui kit). Copied unchanged into frontend/src/vendor/nexgeraete/ by
 // bauplaene/geraete/tools/sync.py; changed only there.
 
-import { formatMoment, type IconName } from '../nexui'
+import { formatMoment, spokenLanguage, type IconName } from '../nexui'
 
 import de from './geraete.de.json'
 import en from './geraete.en.json'
@@ -230,7 +230,7 @@ export function deviceLine(device: Device, texts: DeviceTexts, language: string,
     modelBesideName(device, texts),
     device.app_version ? fillDevices(texts.devices.app, { version: device.app_version }) : null,
     device.via === 'icloud' ? texts.devices.icloud : null,
-    device.last_seen_at ? fillDevices(texts.devices.lastSeen, { when: when(device.last_seen_at, language) }) : texts.devices.neverSeen,
+    device.last_seen_at ? fillDevices(texts.devices.lastSeen, { when: when(device.last_seen_at, spokenLanguage(language)) }) : texts.devices.neverSeen,
   ]
     .filter((part): part is string => Boolean(part))
     .join(' · ')

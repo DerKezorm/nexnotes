@@ -1,0 +1,37 @@
+{
+  "title": "Idiomas",
+  "hint": "Vienen incluidos: {builtIn}. Añade otros con un archivo JSON; los textos que falten aparecen en inglés.",
+  "hintOne": "Viene incluido: {builtIn}. Añade otros con un archivo JSON; los textos que falten aparecen en inglés.",
+  "builtIn": "incluido",
+  "textsOne": "un texto",
+  "textsOther": "{count} textos",
+  "template": "Descargar plantilla",
+  "code": "Código del idioma",
+  "upload": "Subir idioma",
+  "added": "Idioma añadido. Aparecerá en los menús de idioma al volver a cargar la página.",
+  "removeTitle": "¿Quitar el idioma?",
+  "removeText": "Se elimina el idioma subido «{name}». Quien lo hubiera elegido verá el idioma predeterminado.",
+  "removeConfirm": "Quitar idioma",
+  "cancel": "Cancelar",
+  "errors": {
+    "not_found": "Este idioma ya no está.",
+    "locale_unusable": "Este archivo de idioma no se puede usar: {reason}.",
+    "locale_unusable_plain": "Este archivo de idioma no se puede usar.",
+    "too_large": "El archivo es más grande de lo permitido ({max_kb} KB).",
+    "locale_not_saved": "No se ha podido guardar el archivo de idioma. Comprueba el espacio y los permisos de la carpeta de datos.",
+    "unknown": "Acaba de fallar. Vuelve a intentarlo dentro de un momento."
+  },
+  "reasons": {
+    "code": "no es un código de idioma, como nl, pt-BR o zh-Hant",
+    "not_utf8": "no es texto en UTF-8",
+    "not_json": "no es JSON válido",
+    "not_object": "el nivel superior no es un objeto",
+    "too_deep": "tiene más de 8 niveles anidados",
+    "not_text": "solo se admiten textos y grupos de textos",
+    "key_invalid": "hay una clave vacía, de más de 120 caracteres o reservada",
+    "no_texts": "no contiene textos",
+    "meta_invalid": "«_meta» necesita un texto «name»",
+    "too_large": "ocupa más de 512 KB",
+    "not_a_file": "en su lugar hay algo que no es un archivo normal"
+  }
+}

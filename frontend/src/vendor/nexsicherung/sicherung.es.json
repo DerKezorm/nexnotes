@@ -1,0 +1,155 @@
+{
+  "sicherung": {
+    "storage": {
+      "title": "Espacio",
+      "uses": "{app} usa",
+      "part": "{name} {size}",
+      "parts": {
+        "database": "Base de datos",
+        "attachments": "Adjuntos",
+        "documents": "Documentos",
+        "media": "Fotos y archivos",
+        "files": "Archivos",
+        "vault": "Notas y archivos",
+        "index": "Índice de búsqueda",
+        "cache": "Caché",
+        "exports": "Exportaciones",
+        "backups": "Copias de seguridad",
+        "other": "Registro y otros"
+      },
+      "within": "de ellos, {name} {size}",
+      "bar": "{app} usa {own}; hay {used} de {total} en uso en el disco",
+      "free": "{free} libres de {total}",
+      "partial": "Todavía no se ha contado todo: las cifras se quedan cortas.",
+      "network": "La carpeta de datos está en una carpeta de red (NFS o SMB). Eso puede dañar {things}. Es mejor un disco local.",
+      "networkPlace": "En una carpeta de red: {places}.",
+      "places": {
+        "data": "carpeta de datos",
+        "database": "base de datos",
+        "documents": "documentos",
+        "media": "fotos y archivos",
+        "vault": "notas"
+      }
+    },
+    "backup": {
+      "title": "Copia de seguridad",
+      "schedule": "Automáticamente",
+      "every": {
+        "off": "Desactivado",
+        "daily": "Cada noche",
+        "weekly": "Cada semana",
+        "monthly": "Cada mes"
+      },
+      "time": "Hora",
+      "timeHint": "En la zona horaria del servidor ({zone}).",
+      "keep": "Cuántas conservar",
+      "keepHint": "Se conserva este número de copias automáticas; las más antiguas se eliminan. Las hechas a mano o subidas se quedan hasta que las elimines.",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "last": "Última: {when}, {size}",
+      "never": "Todavía no hay copias de seguridad.",
+      "running": "Haciendo la copia…",
+      "failed": "La copia de seguridad ha fallado ({when}): {reason}. Las copias anteriores se conservan.",
+      "reasons": {
+        "disk_full": "el disco está lleno",
+        "write_failed": "no se ha podido escribir",
+        "backup_disk_full": "el disco está lleno",
+        "backup_write_failed": "no se ha podido escribir"
+      },
+      "restoreFailed": "La restauración ha fallado ({when}). {app} sigue funcionando con los datos de antes.",
+      "restoreFailedSeen": "Entendido",
+      "now": "Hacer una copia ahora",
+      "made": "Copia de seguridad creada.",
+      "note": "Nota",
+      "noteHint": "Opcional, como máximo 200 caracteres. Aparece junto a la copia en la lista.",
+      "upload": "Subir una copia de seguridad",
+      "uploadedHint": "Subida. Ya está en la lista: compruébala antes de restaurarla.",
+      "list": "Copias de seguridad",
+      "kinds": {
+        "manual": "a mano",
+        "scheduled": "programada",
+        "update": "antes de un cambio"
+      },
+      "uploaded": "subida",
+      "locked": "cifrada",
+      "unreadable": "ilegible",
+      "check": "Comprobar",
+      "download": "Descargar",
+      "restore": "Restaurar",
+      "delete": "Eliminar",
+      "forBackup": "{action}: copia de seguridad ({when})",
+      "brief": "Comprobación de la copia ({when})",
+      "briefOk": "Completa",
+      "briefBad": "Dañada",
+      "checkOk": "La copia de seguridad está completa y se puede leer.",
+      "checkBad": "Dañada: esta copia de seguridad no se puede restaurar.",
+      "checkDamaged": "Dañado: {names}",
+      "checkNewer": "Esta copia de seguridad es de {app} {version}, más nueva que esta. Actualiza antes {app} y restáurala después.",
+      "restoreChanges": "Restaurar añade {add}, cambia {change} y quita {remove}.",
+      "files": "{count} archivos",
+      "restarting": "{app} se reinicia con la copia de seguridad. La página se volverá a cargar dentro de un momento.",
+      "restoredNow": "Restaurada. Todo el mundo tiene que volver a iniciar sesión.",
+      "password": "Tu contraseña",
+      "archivePassword": "Contraseña de la copia de seguridad",
+      "archivePasswordHint": "La contraseña con la que se cifró esta copia de seguridad.",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "confirm": {
+        "restore": {
+          "title": "¿Restaurar esta copia de seguridad?",
+          "text": "Primero se guarda una copia del estado actual; después, {app} se reinicia y restaura la copia elegida. Todo el mundo tendrá que volver a iniciar sesión.",
+          "textNow": "Primero se guarda una copia del estado actual; después, {app} restaura la copia elegida. Todo el mundo tendrá que volver a iniciar sesión.",
+          "button": "Restaurar"
+        },
+        "download": {
+          "title": "¿Descargar esta copia de seguridad?",
+          "text": "Contiene todo lo que {app} sabe, con las cuentas y la clave del servidor. No está cifrada.",
+          "button": "Descargar"
+        },
+        "delete": {
+          "title": "¿Eliminar esta copia de seguridad?",
+          "text": "No se podrá recuperar.",
+          "button": "Eliminar"
+        },
+        "upload": {
+          "title": "¿Subir una copia de seguridad?",
+          "text": "El archivo se añade a la lista de copias. No se restaura nada hasta que lo confirmes allí.",
+          "button": "Subir"
+        },
+        "make": {
+          "title": "Hacer una copia ahora",
+          "button": "Hacer copia"
+        },
+        "check": {
+          "title": "Comprobar una copia de seguridad cifrada",
+          "button": "Comprobar"
+        }
+      },
+      "timeHintMonthly": "El día 1 de cada mes, en la zona horaria del servidor ({zone}).",
+      "downloadPassword": "Contraseña para el archivo",
+      "downloadPasswordHint": "Al menos 8 caracteres. Sin esta contraseña el archivo no se puede abrir; tampoco podemos nosotros.",
+      "downloadPasswordAgain": "Repite la contraseña",
+      "downloadPasswordMismatch": "Las dos contraseñas son distintas."
+    },
+    "error": {
+      "not_found": "Esta copia de seguridad ya no está.",
+      "empty": "El archivo está vacío.",
+      "backup_invalid": "Esto no es una copia de seguridad de {app}.",
+      "backup_damaged": "La copia de seguridad está dañada. No se ha cambiado nada.",
+      "backup_too_new": "La copia de seguridad es de una versión más nueva de {app}. No se ha cambiado nada.",
+      "backup_too_large": "El archivo es más grande de lo permitido.",
+      "backup_running": "Ya se está haciendo una copia de seguridad.",
+      "backup_disk_full": "El disco está lleno. Las copias anteriores se conservan.",
+      "backup_write_failed": "No se ha podido escribir la copia de seguridad. Las copias anteriores se conservan.",
+      "archive_password_needed": "Esta copia de seguridad está cifrada. Escribe su contraseña.",
+      "archive_password_wrong": "La contraseña de la copia de seguridad no es correcta.",
+      "schedule_invalid": "Desactivado, cada noche, cada semana o cada mes.",
+      "time_invalid": "Escribe una hora, por ejemplo 03:00.",
+      "keep_invalid": "Entre 1 y 365.",
+      "wrong_password": "La contraseña no es correcta.",
+      "unknown": "No ha funcionado.",
+      "archive_password_short": "La contraseña del archivo necesita al menos 8 caracteres.",
+      "restore_options_invalid": "Estas respuestas no encajan con las preguntas de la restauración."
+    }
+  }
+}

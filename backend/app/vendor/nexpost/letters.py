@@ -1,5 +1,5 @@
-"""Mails as letters: the texts in German, English and French, plain text and HTML with the app's logo, the language
-of the recipient, and headers without line breaks.
+"""Mails as letters: the texts in German, English and French (since 1.3.0 Spanish, for an app that offers it), plain
+text and HTML with the app's logo, the language of the recipient, and headers without line breaks.
 
 Every value that goes into a header (subject, sender name, a name in the subject) loses line breaks and control
 characters first (``one_line``): a name with a line break can neither add a header nor break the mail. Every value
@@ -29,7 +29,11 @@ from . import config
 from .errors import MailError
 from .model import Letter
 
+#: What every app's mails speak; ``languages()`` says what this app's do.
 LANGUAGES = ("de", "en", "fr")
+#: Since 1.3.0: everything the module has texts for. Only an app that names a language in ``AppConfig.languages``
+#: writes in it.
+AVAILABLE = (*LANGUAGES, "es")
 TEXTS = Path(__file__).resolve().parent / "texts"
 _PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
 _PART = r"[^@\s<>,;\x00-\x1f\x7f-\x9f\"]+"
@@ -62,6 +66,11 @@ SYSTEMS = (
 )
 
 
+def languages() -> tuple[str, ...]:
+    """Since 1.3.0: the languages this app's mails go out in (``AppConfig.languages``)."""
+    return config.languages()
+
+
 def one_line(value: object, limit: int = 200) -> str:
     """A value for a header or a subject: no line break, no control or format character, blanks as one."""
     text = "".join(" " if char in "\r\n\t" else char for char in str(value or ""))
@@ -84,7 +93,7 @@ def language_for(*choices: str) -> str:
     the operator's own, the operator's browser's). Two as before (the account's, the operator's) still work."""
     for candidate in choices:
         short = (candidate or "").strip().lower()[:2]
-        if short in LANGUAGES:
+        if short in languages():
             return short
     return "en"
 
@@ -166,7 +175,7 @@ def describe_browser(agent: str, language: str) -> str:
     text = (agent or "")[:512]
     browser = next((name for mark, name in BROWSERS if mark in text), "")
     system = next((name for mark, name in SYSTEMS if mark in text), "")
-    language = language if language in LANGUAGES else "en"
+    language = language if language in languages() else "en"
     if not browser or not system:
         return browser or system or _text(language, "browser_unknown")
     return _fill(_text(language, "browser_on"), {"browser": browser, "system": system})
@@ -210,7 +219,7 @@ def moment(language: str, at: datetime | None = None, time_zone: str | tzinfo | 
     (UTC+1)``, ``2026-11-25 at 14:05 (UTC+1)``, ``25/11/2026 à 14:05 (UTC+1)``. ``at`` default now; a naive time
     counts as UTC (the way the apps store it). ``time_zone`` the person's (a name or a ``tzinfo``); without one, or
     one the machine does not know, the server's own (the zone of the ``Date`` header)."""
-    language = language if language in LANGUAGES else "en"
+    language = language if language in languages() else "en"
     when = at or datetime.now(UTC)
     if when.tzinfo is None:
         when = when.replace(tzinfo=UTC)
@@ -233,7 +242,7 @@ def compose(kind: str, to: str, *, language: str, values: dict[str, object], lin
     takes ``when`` (``moment``), now in the server's zone when it is missing, and ``link`` becomes its button "See
     signed-in devices" (the app's page Security)."""
     recipient = check_address(to)
-    language = language if language in LANGUAGES else "en"
+    language = language if language in languages() else "en"
     if not _text(language, f"{kind}.subject"):
         raise ValueError(f"no mail of the kind {kind!r}")
     filled = {key: one_line(value) for key, value in values.items()}
@@ -290,6 +299,8 @@ def from_account_mail(
         "member": "yes" if member else "",
         "where": describe_browser(where, language) if kind == "new_sign_in" else "",
         "when": moment(language, getattr(mail, "at", None), time_zone) if kind == "new_sign_in" else "",
-        "valid": validity(language if language in LANGUAGES else "en", hours=hours, days=days) if hours or days else "",
+        "valid": (
+            validity(language if language in languages() else "en", hours=hours, days=days) if hours or days else ""
+        ),
     }
     return compose(kind, str(getattr(mail, "to", "")), language=language, values=values, link=link)

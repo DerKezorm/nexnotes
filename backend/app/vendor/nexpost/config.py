@@ -30,6 +30,9 @@ class AppConfig:
     #: a mail was queued and committed. None: no nudging (the app's tests, an app without background work); the mail
     #: waits for the next round of the loop.
     outbox_runner: Callable[[], object] | None = None
+    #: Since 1.3.0: the languages mails go out in. An app that offers Spanish names it (``("de", "en", "fr", "es")``);
+    #: without it a mail to somebody with a Spanish browser stays in the next language of the chain, as before.
+    languages: tuple[str, ...] = ("de", "en", "fr")
 
     def __post_init__(self) -> None:
         if not _APP_NAME.fullmatch(self.app_name):
@@ -39,6 +42,11 @@ class AppConfig:
         unknown = sorted(set(self.error_codes) - set(CODES))
         if unknown:
             raise ValueError(f"error_codes names codes the module does not have: {unknown}")
+        from .letters import AVAILABLE
+
+        object.__setattr__(self, "languages", tuple(self.languages))
+        if "en" not in self.languages or not set(self.languages) <= set(AVAILABLE):
+            raise ValueError(f"languages {self.languages!r}: English and any of {AVAILABLE}")
         if self.logo is not None and not self.logo.startswith(PNG):
             raise ValueError("logo must be the bytes of a PNG file (it goes out as image/png)")
 
@@ -64,6 +72,11 @@ def current() -> AppConfig:
     if _current is None:
         raise RuntimeError("nexpost is not configured: call nexpost.configure(AppConfig(...)) at start-up")
     return _current
+
+
+def languages() -> tuple[str, ...]:
+    """Since 1.3.0: the languages mails go out in (``AppConfig.languages``); before ``configure`` the three of old."""
+    return _current.languages if _current is not None else ("de", "en", "fr")
 
 
 def use_smtp(factory: Callable[..., Any] | None) -> None:

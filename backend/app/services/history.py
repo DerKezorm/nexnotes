@@ -70,7 +70,8 @@ KEEP_DAILY = timedelta(days=30)
 PAGE = 50
 PAGE_MAX = 200
 #: What a copy's title ends with, by the account's language (AC-5).
-VERSION_SUFFIX = {"de": "(Fassung vom {when})", "en": "(Version of {when})", "fr": "(Version du {when})"}
+VERSION_SUFFIX = {"de": "(Fassung vom {when})", "en": "(Version of {when})", "fr": "(Version du {when})",
+                  "es": "(Versión del {when})"}
 #: The longest date label a page may send for the copy's title.
 WHEN_MAX = 40
 
@@ -547,7 +548,7 @@ def _when_label(account: Account, at: datetime) -> str:
     language = (account.language or account.browser_language or "en").split("-")[0].lower()
     if language == "de":
         return f"{at.day}.{at.month}.{at.year}"
-    if language == "fr":
+    if language in ("fr", "es"):
         return f"{at:%d/%m/%Y}"
     return f"{at:%b} {at.day}, {at.year}"
 

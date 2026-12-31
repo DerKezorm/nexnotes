@@ -29,7 +29,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Box, Button, Buttons, CheckboxRow, Collapsible, ConfirmDialog, Facts, NexMark, Notice, Row, Rows, inSentence, useNexuiTexts, type Fact } from '../nexui'
+import { Badge, Box, Button, Buttons, CheckboxRow, Collapsible, ConfirmDialog, Facts, NexMark, Notice, Row, Rows, inSentence, spokenLanguage, useNexuiTexts, type Fact } from '../nexui'
 import {
   OPERATOR_PAGE,
   PARTNER_OPERATOR_PAGE,
@@ -146,7 +146,7 @@ export function ConnectionCard({
   const choice = view.areas_choice ?? []
   const [allAreas, setAllAreas] = useState(true)
   const [chosen, setChosen] = useState<string[]>([])
-  const at = (iso: string | null) => (iso ? when(iso, code) : '')
+  const at = (iso: string | null) => (iso ? when(iso, spokenLanguage(code)) : '')
   const dark = usePageDark()
   const mark = logo ?? markOf(partner, dark)
 

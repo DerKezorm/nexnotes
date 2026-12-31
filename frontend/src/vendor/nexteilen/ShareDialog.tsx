@@ -13,7 +13,10 @@
  *   asking person's own row only reads ("You", its level) and offers "Leave" where the server says it may (since 0.1.1:
  *   in a thing without an owner the asking person is among the people; the last manager stays, see `me.leave_refused`);
  * - the hint that the operator invites new people under Settings › Server › Accounts, for an operator with the link;
- * - where the app switches it on: "Link for guests" (create, copy, last day, revoke, new address);
+ * - where the app switches it on: "Link for guests" (create, copy, last day, revoke, new address), with the app's own
+ *   sentence of what a guest gets where it gives one (`guestText`, since 0.1.4); since 0.2.0, where the app's kind
+ *   offers them, "With password" (set, change, take away; never shown again) and the switches of the link itself
+ *   (nexmark "Show notes");
  * - "Done".
  *
  * Every change goes to the server at once and the dialog shows its answer: what stands there is what the server holds.
@@ -44,7 +47,8 @@ import {
   SelectField,
   TextLink,
   iconOf,
-  useNexuiLanguage,
+  spokenLanguage,
+  useKitLanguage,
   useNexuiTexts,
 } from '../nexui'
 import {
@@ -70,6 +74,9 @@ export type ShareDialogProps = {
   name: string
   /** A short sentence of the app under the title (since 0.1.2): what the people see, what stays one's own. */
   hint?: string
+  /** The app's sentence under "Link for guests" (since 0.1.4): what a guest can do with the link, where the module's
+   * "can read" says too little (nexdesign: all pages, download). Else the module's sentence. */
+  guestText?: string
   /** The app's client (its headers, its errors). */
   request: ShareRequest
   /** Where the routes are mounted (`/api/sharing`). */
@@ -123,11 +130,11 @@ function PersonTile({ person, has, onPick, texts, busy }: { person: SharePerson;
   )
 }
 
-export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharing', accountsHref = '/settings/accounts', language, onClose, onChange, onLeave, testId = 'share-dialog' }: ShareDialogProps) {
+export function ShareDialog({ kind, id, name, hint, guestText, request, base = '/api/sharing', accountsHref = '/settings/accounts', language, onClose, onChange, onLeave, testId = 'share-dialog' }: ShareDialogProps) {
   const texts = useShareTexts(language)
   const kit = useNexuiTexts()
-  const kitLanguage = useNexuiLanguage()
-  const wordsIn = language ?? kitLanguage
+  const kitLanguage = useKitLanguage()
+  const wordsIn = language ?? spokenLanguage(kitLanguage)
   const api = useMemo(() => makeShareApi(request, base), [request, base])
   const [sharing, setSharing] = useState<Sharing | null>(null)
   const [people, setPeople] = useState<SharePerson[]>([])
@@ -140,6 +147,9 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
   const [untilDay, setUntilDay] = useState(false)
   const [revoking, setRevoking] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [passwordProblem, setPasswordProblem] = useState('')
   const running = useRef(false)
 
   const said = useCallback((error: unknown) => {
@@ -184,8 +194,9 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
     }
   }, [api, address])
 
-  const act = async (action: () => Promise<Sharing>) => {
-    if (running.current) return
+  // True when the server took the change.
+  const act = async (action: () => Promise<Sharing>): Promise<boolean> => {
+    if (running.current) return false
     running.current = true
     setBusy(true)
     setProblem('')
@@ -193,10 +204,12 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
       const answer = await action()
       setSharing(answer)
       onChange?.(answer)
+      return true
     } catch (error) {
       setProblem(said(error))
       // What the server holds now, whatever happened on the way.
       api.sharing(kind, id).then(setSharing, () => undefined)
+      return false
     } finally {
       running.current = false
       setBusy(false)
@@ -236,6 +249,21 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
   const others = (sharing?.people ?? []).filter((share) => !isMe(share.person))
   const mine = sharing?.people.find((share) => isMe(share.person)) ?? null
   const switches = sharing?.options ?? []
+  const guestSwitches = sharing?.guest.options ?? []
+  const link = sharing?.guest.link ?? null
+  const hasPassword = link?.has_password === true
+  const savePassword = () => {
+    if (!password.trim()) {
+      setPasswordProblem(texts.guestPasswordEmpty)
+      return
+    }
+    setPasswordProblem('')
+    void act(() => api.setLink(kind, id, link?.expires_on ?? null, { password })).then((taken) => {
+      if (!taken) return
+      setPassword('')
+      setPasswordOpen(false)
+    })
+  }
   const stays = sharing?.me.leave_refused === 'share_last_manager' ? texts.staysLastManager : sharing?.me.leave_refused === 'share_alone' ? texts.staysAlone : undefined
 
   return (
@@ -395,7 +423,9 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
             {sharing.guest.offered && (
               <section className="flex flex-col gap-3 border-0 border-t border-solid border-[var(--nexui-line)] pt-4" aria-label={texts.guestTitle} data-testid="share-guest">
                 <h3 className="m-0 text-sm leading-5 font-semibold text-[var(--nexui-text)]">{texts.guestTitle}</h3>
-                <p className="m-0 text-sm leading-5 text-[var(--nexui-text-muted)]">{fillShare(texts.guestText, { name: sharing.thing.name })}</p>
+                <p className="m-0 text-sm leading-5 text-[var(--nexui-text-muted)]" data-testid="share-guest-text">
+                  {guestText ?? fillShare(texts.guestText, { name: sharing.thing.name })}
+                </p>
                 {!sharing.guest.allowed ? (
                   <Notice tone="warn" testId="share-guest-off">
                     {texts.guestOff}
@@ -452,6 +482,58 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
                         }}
                         data-testid="share-guest-last-day"
                       />
+                    )}
+                    {sharing.guest.password && (
+                      // Since 0.2.0: the link's password, set here and never shown again (MARK-12 AC-1, EC-8).
+                      <div className="flex flex-col gap-2" data-testid="share-guest-password">
+                        <Checkbox
+                          label={texts.guestPassword}
+                          checked={hasPassword || passwordOpen}
+                          disabled={busy}
+                          onChange={(on) => {
+                            setPasswordProblem('')
+                            setPassword('')
+                            setPasswordOpen(on)
+                            if (!on && hasPassword) void act(() => api.setLink(kind, id, sharing.guest.link?.expires_on ?? null, { password: null }))
+                          }}
+                          testId="share-guest-password-on"
+                        />
+                        {(hasPassword || passwordOpen) && (
+                          <Field
+                            label={hasPassword ? texts.guestPasswordNew : texts.guestPasswordField}
+                            type="password"
+                            autoComplete="new-password"
+                            value={password}
+                            hints={[hasPassword ? texts.guestPasswordIsSet : texts.guestPasswordHint]}
+                            error={passwordProblem || undefined}
+                            onChange={(event) => setPassword(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') savePassword()
+                            }}
+                            action={
+                              <Button kind="secondary" size="sm" icon="KeyRound" disabled={busy} onClick={savePassword} testId="share-guest-password-save">
+                                {hasPassword ? texts.guestPasswordChange : texts.guestPasswordSave}
+                              </Button>
+                            }
+                            data-testid="share-guest-password-field"
+                          />
+                        )}
+                      </div>
+                    )}
+                    {guestSwitches.length > 0 && (
+                      // Since 0.2.0: the app's switches of the link itself; each goes to the server at once.
+                      <span role="group" aria-label={texts.guestOptions} className="flex flex-wrap gap-x-5 gap-y-1" data-testid="share-guest-options">
+                        {guestSwitches.map((option) => (
+                          <Checkbox
+                            key={option.key}
+                            label={optionWord(option, wordsIn)}
+                            checked={sharing.guest.link?.options?.[option.key] ?? option.default}
+                            disabled={busy}
+                            onChange={(on) => void act(() => api.setLink(kind, id, sharing.guest.link?.expires_on ?? null, { options: { [option.key]: on } }))}
+                            testId={`share-guest-option-${option.key}`}
+                          />
+                        ))}
+                      </span>
                     )}
                     <Buttons>
                       {!sharing.guest.link.readable && (

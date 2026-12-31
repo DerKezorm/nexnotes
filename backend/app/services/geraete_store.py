@@ -47,7 +47,7 @@ logger = logging.getLogger("nexnotes.app")
 #: The operator's switches under nexnotes' names (the same settings as the card "Schnittstellen", module schluessel);
 #: both on where nothing is stored.
 SWITCHES = {"app": "app_enabled", "pairing": "app_pairing_allowed"}
-LANGUAGES = ("de", "en", "fr")
+LANGUAGES = ("de", "en", "fr", "es")
 #: Pairings and one-time codes this long past their end go when the next one is made.
 KEEP_ENDED = timedelta(days=1)
 

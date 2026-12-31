@@ -1,0 +1,34 @@
+{
+  "title": "Registro",
+  "hint": "Hay cuatro niveles. Los dos más detallados se desactivan solos al cabo de una hora. Nunca contiene el contenido de {thingsDative}, contraseñas ni claves.",
+  "level": "Nivel",
+  "all": "Todo",
+  "levelHint": "Un filtro muestra siempre también los niveles superiores: «WARNING» incluye los errores.",
+  "search": "Buscar",
+  "searchPlaceholder": "Buscar en el texto…",
+  "detail": "Detalle",
+  "modes": {
+    "quiet": "Silencioso",
+    "normal": "Normal",
+    "detailed": "Detallado (1 hora)",
+    "trace": "Todo (1 hora)"
+  },
+  "until": "Vuelve a normal a las {time}.",
+  "fixed": "El nivel está fijado en {variable} y no se puede cambiar aquí.",
+  "refresh": "Actualizar",
+  "download": "Descargar",
+  "clear": "Vaciar el registro",
+  "clearText": "Se quitan todas las líneas. Las nuevas seguirán llegando como antes.",
+  "cancel": "Cancelar",
+  "empty": "No hay nada en el registro.",
+  "columns": {
+    "time": "Hora",
+    "level": "Nivel",
+    "source": "Origen",
+    "request": "Petición / cuenta",
+    "message": "Mensaje"
+  },
+  "requestHint": "Mostrar solo esta petición",
+  "more": "Cargar anteriores",
+  "failed": "Acaba de fallar. Vuelve a intentarlo dentro de un momento."
+}

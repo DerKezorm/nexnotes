@@ -51,6 +51,9 @@ def ordered(levels: tuple[str, ...] | list[str]) -> tuple[str, ...]:
     return tuple(sorted(set(levels), key=_RANK.__getitem__))
 
 
-def default_for(levels: tuple[str, ...]) -> str:
-    """The level a person gets when picked without choosing one: ``read`` where it is offered, else the weakest."""
+def default_for(levels: tuple[str, ...], wanted: str | None = None) -> str:
+    """The level a person gets when picked without choosing one: ``wanted`` (``Kind.default_level``) where the thing
+    offers it, else ``read``, else the weakest."""
+    if wanted is not None and wanted in levels:
+        return wanted
     return READ if READ in levels else levels[0]

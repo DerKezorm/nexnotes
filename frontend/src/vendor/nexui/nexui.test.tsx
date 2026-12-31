@@ -55,8 +55,10 @@ import {
   WhatsNewBanner,
   WhatsNewDialog,
 } from './index'
+import { kitLanguageOf, ownTexts, setOwnModuleTexts, spokenLanguage } from './index'
 import type { RowMarks } from './index'
 import { BUTTON_KIND } from './styles'
+import spanish from './ui.es.json'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -117,6 +119,37 @@ describe('dates and moments (since 1.1.2, E65)', () => {
       'Adressbücher',
       'IMAP folders',
     ])
+  })
+})
+
+describe('words that lie over a table (since 1.9.0, Spanish)', () => {
+  const leaves = (tree: unknown, name = ''): string[] =>
+    tree && typeof tree === 'object' ? Object.entries(tree).flatMap(([key, value]) => leaves(value, `${name}.${key}`)) : [`${name} ${(String(tree).match(/\{\w+\}/g) ?? []).sort().join('')}`]
+  const now = new Date(2027, 1, 24, 18, 30)
+  const today = new Date(2027, 1, 24, 14, 5)
+
+  afterEach(() => setOwnModuleTexts(null, null))
+
+  it('has every word of the kit in Spanish, with the same places', () => {
+    expect(leaves(spanish)).toEqual(leaves(NEXUI_TEXTS.en))
+  })
+
+  it('leaves the kit alone until an app hands the words over: Spanish stays English', () => {
+    expect([kitLanguageOf('es'), Object.keys(NEXUI_TEXTS).join(), spokenLanguage('en'), formatMoment(today, 'es', now)]).toEqual(['en', 'de,en,fr,it', 'en', 'today, 14:05'])
+  })
+
+  it('speaks Spanish in dates, names and lists of words once they are handed over, and stops with them', () => {
+    const base = { verbs: ['create', 'change'], object: 'tasks', gone: ['one'] }
+    setOwnModuleTexts('es', { ui: spanish, shop: { verbs: ['crear', 'cambiar'], object: 'tareas', gone: ['uno', 2] } })
+    // The parts hand over the language of their table, English.
+    expect([formatMoment(today, 'en', now), formatMoment(today, 'es', now), formatMoment(today, 'fr', now)]).toEqual(['hoy, 14:05', 'hoy, 14:05', 'aujourd’hui, 14:05'])
+    expect([spokenLanguage('en'), spokenLanguage('es'), spokenLanguage('de')]).toEqual(['es', 'es', 'de'])
+    expect(ownTexts('shop', base)).toEqual({ verbs: ['crear', 'cambiar'], object: 'tareas', gone: ['one'] })
+    const root = show(<ThemeSegment value="light" onChange={() => {}} />)
+    expect(root.textContent).toContain('Claro')
+    setOwnModuleTexts(null, null)
+    expect(ownTexts('shop', base)).toBe(base)
+    expect([spokenLanguage('en'), formatMoment(today, 'en', now)]).toEqual(['en', 'today, 14:05'])
   })
 })
 

@@ -1,0 +1,12 @@
+{
+  "whatGoesOut": "Solo sale una pregunta: una petición a {host} por la versión más reciente de {app}, sin nombres, contenidos, ajustes ni la versión de este servidor.",
+  "otherCalls": "Por su cuenta, {app} también llama a: {others}.",
+  "noOtherCalls": "Aparte de eso, {app} no llama a nadie por su cuenta.",
+  "setupLabel": "Buscar versiones nuevas",
+  "setupHint": "Una vez al día, {app} pregunta a {host} si hay una versión más nueva y te avisa en la campana. Puedes cambiarlo después en Ajustes › Acerca de {app}.",
+  "setupHintNoBell": "Cuando abres Ajustes › Acerca de {app}, {app} pregunta a {host}, como máximo una vez al día, si hay una versión más nueva y lo muestra allí. Puedes cambiarlo después en Ajustes › Acerca de {app}.",
+  "setupHintDevices": "Cuando abres Ajustes › Acerca de {app}, {app} pregunta a {host}, como máximo una vez al día, si hay una versión más nueva y lo muestra allí; también una vez al día si un dispositivo de un administrador quiere avisos de versiones nuevas. Puedes cambiarlo después en Ajustes › Acerca de {app}.",
+  "dailyHintNoBell": "Pregunta a {host} cuando un administrador abre esta página, como máximo una vez al día. Desactivado: solo cuando pulses el botón.",
+  "dailyHintDevices": "Pregunta a {host} cuando un administrador abre esta página, y una vez al día si un dispositivo de un administrador quiere avisos de versiones nuevas. Desactivado: solo cuando pulses el botón.",
+  "failed": "Acaba de fallar. Vuelve a intentarlo dentro de un momento."
+}

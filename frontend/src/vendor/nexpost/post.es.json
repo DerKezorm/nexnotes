@@ -1,0 +1,41 @@
+{
+  "mail": {
+    "title": "Correo",
+    "server": "Servidor",
+    "port": "Puerto",
+    "security": "Cifrado",
+    "securityStarttls": "STARTTLS",
+    "securityTls": "TLS",
+    "securityNone": "ninguno",
+    "user": "Usuario",
+    "password": "Contraseña",
+    "passwordKept": "Se conserva; escribe solo para cambiarla.",
+    "sender": "Remitente",
+    "senderName": "Nombre del remitente",
+    "senderNameHint": "Vacío: {{app}}.",
+    "warningUnencrypted": "Sin cifrado, la contraseña y los correos viajan legibles por la red. Úsalo solo en tu propia red.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "test": "Correo de prueba para",
+    "send": "Enviar",
+    "testSent": "El correo de prueba se ha enviado a {{email}}.",
+    "noServer": "No hay ningún servidor de correo configurado. Los enlaces se muestran para copiarlos.",
+    "lastOk": "Último envío: {{when}}",
+    "lastError": "Último error ({{when}}): {{error}}",
+    "waiting": "Correos en espera: {{count}}",
+    "failed": "Acaba de fallar. Vuelve a intentarlo dentro de un momento.",
+    "error": {
+      "mail_off": "No hay ningún servidor de correo configurado.",
+      "mail_unreachable": "No se puede conectar con el servidor de correo.",
+      "mail_tls_failed": "Ha fallado la conexión cifrada con el servidor de correo.",
+      "mail_auth_refused": "El servidor de correo ha rechazado el usuario o la contraseña.",
+      "mail_sender_refused": "El servidor de correo ha rechazado la dirección del remitente.",
+      "mail_recipient_refused": "El servidor de correo ha rechazado la dirección del destinatario.",
+      "mail_refused": "El servidor de correo ha rechazado el correo.",
+      "mail_failed": "El correo no ha salido.",
+      "mail_address_invalid": "Esto no es una dirección de correo.",
+      "mail_settings_invalid": "Estos ajustes no son válidos.",
+      "unknown": "No ha funcionado. Vuelve a intentarlo."
+    }
+  }
+}

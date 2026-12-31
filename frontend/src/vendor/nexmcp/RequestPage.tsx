@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Button, Buttons, Card, ConfirmDialog, Facts, Notice, useNexuiTexts, type BadgeTone, type Fact } from '../nexui'
+import { Badge, Button, Buttons, Card, ConfirmDialog, Facts, Notice, spokenLanguage, useNexuiTexts, type BadgeTone, type Fact } from '../nexui'
 import {
   MCP_BASE,
   MCP_BUTTONS,
@@ -95,8 +95,8 @@ export function RequestPage({ request, id, base = MCP_BASE, words, language, whe
         { label: texts.request.program, value: program, testId: 'request-fact-program' },
         { label: texts.request.tool, value: tool, testId: 'request-fact-tool' },
         ...(entry.summary ? [{ label: texts.request.summary, value: entry.summary, testId: 'request-fact-summary' }] : []),
-        { label: texts.request.created, value: when(entry.created_at, code), testId: 'request-fact-created' },
-        { label: texts.request.expires, value: when(entry.expires_at, code), testId: 'request-fact-expires' },
+        { label: texts.request.created, value: when(entry.created_at, spokenLanguage(code)), testId: 'request-fact-created' },
+        { label: texts.request.expires, value: when(entry.expires_at, spokenLanguage(code)), testId: 'request-fact-expires' },
         {
           label: texts.request.status,
           value: (
@@ -110,7 +110,7 @@ export function RequestPage({ request, id, base = MCP_BASE, words, language, whe
           ? [
               {
                 label: texts.request.decided,
-                value: entry.decided_by ? fillMcp(texts.request.decidedBy, { when: when(entry.decided_at, code), name: entry.decided_by }) : when(entry.decided_at, code),
+                value: entry.decided_by ? fillMcp(texts.request.decidedBy, { when: when(entry.decided_at, spokenLanguage(code)), name: entry.decided_by }) : when(entry.decided_at, spokenLanguage(code)),
                 testId: 'request-fact-decided',
               },
             ]

@@ -4,6 +4,8 @@ older codes maps them (``AppConfig.error_codes``)."""
 
 from __future__ import annotations
 
+from datetime import datetime
+
 #: code -> HTTP status.
 CODES = {
     # The thing is not there, or the asking account does not see it (never told apart: no guessing of ids).
@@ -36,14 +38,24 @@ CODES = {
     # A last day that is no day, or one before today.
     "share_date_invalid": 422,
     "share_date_past": 422,
+    # A password of a guest link that is empty or too long, or one for a kind of thing that has none (since 0.2.0).
+    "share_password_invalid": 422,
+    # A guest gave the wrong password of a link (since 0.2.0; the app's guest page answers with it).
+    "share_password_wrong": 401,
+    # Too many wrong passwords: the link takes none for a while, ``ShareError.until`` says till when (since 0.2.0).
+    "share_password_locked": 429,
+    # Handing a deleted account's things over to somebody who cannot take them (no share, blocked), or naming a thing
+    # that is not the account's (since 0.2.0).
+    "share_handover_invalid": 422,
 }
 
 
 class ShareError(Exception):
     """A refusal of the module: ``code`` one of ``CODES``, ``status`` its HTTP status, ``field`` the field it is
-    about ("level", "options", "expires_on", "address") or ""."""
+    about ("level", "options", "expires_on", "address", "password", "handover") or "". ``until`` (since 0.2.0): for
+    ``share_password_locked``, the first instant the link takes a password again (the page shows it), else None."""
 
-    def __init__(self, code: str, message: str, *, field: str = "") -> None:
+    def __init__(self, code: str, message: str, *, field: str = "", until: datetime | None = None) -> None:
         if code not in CODES:
             raise ValueError(f"unknown share error code {code!r}")
         super().__init__(message)
@@ -51,6 +63,7 @@ class ShareError(Exception):
         self.message = message
         self.status = CODES[code]
         self.field = field
+        self.until = until
 
     def public_code(self, mapping: dict[str, str] | None = None) -> str:
         """The code the app's clients know (``AppConfig.error_codes``), else the module's."""

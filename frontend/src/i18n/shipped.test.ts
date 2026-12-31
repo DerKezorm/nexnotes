@@ -6,9 +6,10 @@ import type { i18n as I18n } from 'i18next'
 
 import de from './de.json'
 import en from './en.json'
+import es from './es.json'
 import fr from './fr.json'
 
-const FILES: Record<string, object> = { de, en, fr }
+const FILES: Record<string, object> = { de, en, es, fr }
 
 function flat(tree: object, prefix = ''): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) => (value && typeof value === 'object' ? flat(value as object, `${prefix}${key}.`) : [[prefix + key, String(value)] as [string, string]]))

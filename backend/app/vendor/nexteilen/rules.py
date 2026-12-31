@@ -26,7 +26,7 @@ from datetime import datetime
 from typing import Any
 
 from . import notice
-from .config import AppConfig, Kind, current
+from .config import AppConfig, Kind, Option, current
 from .errors import ShareError
 from .levels import MANAGE, OWNER, allows, default_for
 from .model import AccountId, Change, Person, Share, Store, Thing, ThingId, Viewer
@@ -108,14 +108,23 @@ def options_of(kind: Kind, share: Share | None) -> dict[str, bool]:
 
 
 def _options_view(kind: Kind) -> list[dict[str, Any]]:
-    return [{"key": option.key, "words": dict(option.words), "default": option.default} for option in kind.options]
+    return option_views(kind.options)
+
+
+def option_views(options: tuple[Option, ...]) -> list[dict[str, Any]]:
+    """Switches as the answers name them: key, words per language, default."""
+    return [{"key": option.key, "words": dict(option.words), "default": option.default} for option in options]
 
 
 def _wanted(kind: Kind, given: Mapping[str, object] | None) -> dict[str, bool]:
-    """The switches a request names, checked: only the kind's, each on or off; ``share_option_invalid`` else."""
+    return wanted_of(kind.options, given)
+
+
+def wanted_of(options: tuple[Option, ...], given: Mapping[str, object] | None) -> dict[str, bool]:
+    """The switches a request names, checked: only these, each on or off; ``share_option_invalid`` else."""
     if not given:
         return {}
-    known = {option.key for option in kind.options}
+    known = {option.key for option in options}
     for key, value in given.items():
         if key not in known or not isinstance(value, bool):
             raise ShareError("share_option_invalid", "This switch is not offered here.", field="options")
@@ -191,7 +200,7 @@ def sharing(store: Store, viewer: Viewer, kind: str, thing_id: ThingId, config: 
     return {
         "thing": {"kind": kind, "id": thing.id, "name": thing.name},
         "levels": list(levels_of(thing, found_kind)),
-        "default_level": default_for(levels_of(thing, found_kind)),
+        "default_level": default_for(levels_of(thing, found_kind), found_kind.default_level),
         "options": _options_view(found_kind),
         "owner": _person_view(owner) if owner is not None else None,
         "people": rows,

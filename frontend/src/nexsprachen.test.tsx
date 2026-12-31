@@ -26,6 +26,7 @@ const BUILT_IN = [
   { code: 'de', name: 'Deutsch' },
   { code: 'en', name: 'English' },
   { code: 'fr', name: 'Français' },
+  { code: 'es', name: 'Español' },
 ]
 // APP (since 1.0.2): the English texts the page makes the template from (what it hands `LanguagesCard template`), e.g.
 // `import ENGLISH from './i18n/en.json'`; an app whose server makes the template may leave this sample.

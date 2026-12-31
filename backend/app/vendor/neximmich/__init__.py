@@ -22,7 +22,7 @@ from .errors import CODES, MESSAGES, ImmichError
 from .link import NEEDED, PEOPLE
 from .model import Face, Fetched, Settings, Store, Viewer
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 __all__ = [
     "CODES",

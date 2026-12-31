@@ -136,10 +136,11 @@ def test_an_account_gets_the_words_of_its_language(language):
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_a_day_is_written_as_the_language_does(language):
     assert share_page.day_text("2026-12-09", language) == {
-        "de": "09.12.2026", "en": "Dec 9, 2026", "fr": "09/12/2026"}[language]
+        "de": "09.12.2026", "en": "Dec 9, 2026", "fr": "09/12/2026", "es": "09/12/2026"}[language]
     at = datetime(2026, 12, 9, 10, 0, tzinfo=UTC)
     assert history._suffix(account(language), history._when_label(account(language), at)) == {
-        "de": "(Fassung vom 9.12.2026)", "en": "(Version of Dec 9, 2026)", "fr": "(Version du 09/12/2026)"}[language]
+        "de": "(Fassung vom 9.12.2026)", "en": "(Version of Dec 9, 2026)", "fr": "(Version du 09/12/2026)",
+        "es": "(Versión del 09/12/2026)"}[language]
 
 
 def test_french_words_around_a_note_are_whole_sentences():

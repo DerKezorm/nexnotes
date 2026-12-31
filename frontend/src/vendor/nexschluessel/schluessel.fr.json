@@ -1,7 +1,7 @@
 {
   "apiKeys": {
     "title": "Clés d’API",
-    "hint": "Une clé d’API permet à un programme de travailler avec tes {thingsDative}, par exemple n8n, Home Assistant ou un script. Elle ne peut jamais plus que ton compte.",
+    "hint": "Une clé d’API permet à un programme de travailler avec vos {thingsDative}, par exemple n8n, Home Assistant ou un script. Elle ne peut jamais plus que votre compte.",
     "new": "Nouvelle clé d’API",
     "empty": "Pas encore de clé d’API.",
     "count": "{count} clés sur {max}",
@@ -13,9 +13,9 @@
   },
   "tools": {
     "title": "Outils d’IA (MCP)",
-    "hint": "Les programmes connectés avec ton accord, et les clés MCP. Ils agissent en ton nom, jamais avec plus.",
+    "hint": "Les programmes connectés avec votre accord, et les clés MCP. Ils agissent en votre nom, jamais avec plus.",
     "programs": "Programmes connectés",
-    "programsHint": "Un outil d’IA demande ton accord dans le navigateur lorsqu’il se connecte.",
+    "programsHint": "Un outil d’IA demande votre accord dans le navigateur lorsqu’il se connecte.",
     "programsEmpty": "Aucun programme connecté pour l’instant.",
     "keys": "Clés MCP",
     "keysEmpty": "Pas encore de clé MCP.",
@@ -23,9 +23,9 @@
     "address": "Adresse pour les outils d’IA",
     "off": "L’exploitant a désactivé l’accès MCP. Les programmes connectés et les clés fonctionneront de nouveau quand il le réactivera.",
     "none": "{app} n’a pas encore d’accès MCP.",
-    "viaApiKey": "Une clé d’API avec « Aussi pour les outils d’IA (MCP) » vaut aussi pour les outils d’IA. Tu la crées sous « Clés d’API ».",
-    "aiOff": "L’opérateur n’autorise pas l’IA pour ton compte. Les programmes connectés et les clés MCP sont en pause jusqu’à ce qu’il l’autorise de nouveau.",
-    "viaOldApiKey": "Les anciennes clés API avec « Aussi pour les outils d’IA (MCP) » restent valables. Crée les nouveaux accès ici comme clé MCP."
+    "viaApiKey": "Une clé d’API avec « Aussi pour les outils d’IA (MCP) » vaut aussi pour les outils d’IA. Vous la créez sous « Clés d’API ».",
+    "aiOff": "L’opérateur n’autorise pas l’IA pour votre compte. Les programmes connectés et les clés MCP sont en pause jusqu’à ce qu’il l’autorise de nouveau.",
+    "viaOldApiKey": "Les anciennes clés API avec « Aussi pour les outils d’IA (MCP) » restent valables. Créez les nouveaux accès ici comme clé MCP."
   },
   "interfaces": {
     "title": "Interfaces",
@@ -47,7 +47,7 @@
     "block": "Bloquer",
     "unblock": "Débloquer",
     "askBlock": "Bloquer « {name} » de {account} ?",
-    "askBlockText": "La clé cesse de fonctionner aussitôt. Le compte la voit comme « Bloquée par l’exploitant » ; tu peux la débloquer.",
+    "askBlockText": "La clé cesse de fonctionner aussitôt. Le compte la voit comme « Bloquée par l’exploitant » ; vous pouvez la débloquer.",
     "hidden": "Nom visible du compte seulement"
   },
   "columns": {
@@ -60,12 +60,12 @@
   },
   "key": {
     "made": "« {name} » créée",
-    "madeText": "Copie la clé maintenant. Elle n’est affichée que cette fois ; {app} ne garde qu’une somme de contrôle.",
+    "madeText": "Copiez la clé maintenant. Elle n’est affichée que cette fois ; {app} ne garde qu’une somme de contrôle.",
     "secret": "Clé",
     "header": "En-tête pour le programme",
     "done": "Terminé",
     "closeMadeTitle": "Fermer sans copier ?",
-    "closeMadeText": "La clé ne sera plus affichée ensuite. Si tu ne l’as pas copiée, crée-en une nouvelle.",
+    "closeMadeText": "La clé ne sera plus affichée ensuite. Si vous ne l’avez pas copiée, créez-en une nouvelle.",
     "closeMade": "Fermer",
     "closeMadeBack": "Retour à la clé",
     "newTitle": "Nouvelle clé d’API",
@@ -77,7 +77,7 @@
     "areas": "Ce que la clé atteint",
     "areasAll": "Tous les {areas}, aussi les futurs",
     "areasSome": "Seulement ces {areas}",
-    "areasNone": "Tu n’as encore rien qu’une clé pourrait atteindre.",
+    "areasNone": "Vous n’avez encore rien qu’une clé pourrait atteindre.",
     "expiry": "Expiration",
     "days": "{days} jours",
     "year": "1 an",
@@ -100,7 +100,7 @@
     "mcp": "MCP",
     "wait": "Ne fonctionne qu’une fois un second facteur configuré.",
     "waitLink": "Configurer un second facteur",
-    "failed": "Cela n’a pas marché. Réessaie dans un instant."
+    "failed": "Cela n’a pas marché. Réessayez dans un instant."
   },
   "rights": {
     "read": "Lecture seule",
@@ -115,18 +115,18 @@
     "card": "carte nexdeck seulement (ancienne clé)"
   },
   "errors": {
-    "name_missing": "Donne un nom à la clé.",
+    "name_missing": "Donnez un nom à la clé.",
     "name_too_long": "Le nom est trop long.",
     "right_invalid": "Ce droit n’est pas proposé ici.",
     "option_invalid": "Ce n’est pas proposé ici.",
-    "choose_areas": "Choisis-en au moins un.",
-    "areas_invalid": "L’un d’eux n’appartient pas à ton compte.",
+    "choose_areas": "Choisissez-en au moins un.",
+    "areas_invalid": "L’un d’eux n’appartient pas à votre compte.",
     "days_invalid": "Cette expiration n’est pas proposée ici.",
-    "too_many_keys": "Tu as déjà {max} clés. Révoque-en une avant d’en créer une nouvelle.",
+    "too_many_keys": "Vous avez déjà {max} clés. Révoquez-en une avant d’en créer une nouvelle.",
     "api_off": "L’exploitant a désactivé l’interface de programmation.",
     "mcp_off": "L’exploitant a désactivé l’accès MCP.",
-    "option_retired": "Les nouvelles clés n’ont plus cette option. Crée une clé MCP.",
-    "ai_not_allowed": "L’opérateur n’autorise pas l’IA pour ton compte."
+    "option_retired": "Les nouvelles clés n’ont plus cette option. Créez une clé MCP.",
+    "ai_not_allowed": "L’opérateur n’autorise pas l’IA pour votre compte."
   },
   "areaWord": "espaces"
 }

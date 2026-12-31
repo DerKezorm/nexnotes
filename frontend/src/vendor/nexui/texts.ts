@@ -1,5 +1,6 @@
 /**
- * Since 1.1.0: the kit's own words, in German, English and French (since 1.8.0 Italian too). Everything else (titles, labels, the app's sentences)
+ * Since 1.1.0: the kit's own words, in German, English and French (since 1.8.0 Italian too; since 1.9.0 Spanish in
+ * `ui.es.json`, which only an app that offers Spanish loads). Everything else (titles, labels, the app's sentences)
  * comes from the caller. Which language: the one a `NexuiLanguage` above says, else the page's (`<html lang>`), else
  * English. A caller may still hand over its own words for a part (`texts` on `AboutPage` and `NotifyWays`).
  *
@@ -288,7 +289,7 @@ const FR: NexuiTexts = {
   themeLight: 'Clair',
   themeDark: 'Sombre',
   themeSystem: 'Comme le système',
-  themeHint: 'S’applique sur tous tes appareils. « Comme le système » suit l’appareil.',
+  themeHint: 'S’applique sur tous vos appareils. « Comme le système » suit l’appareil.',
   appearance: 'Apparence',
   aboutVersion: 'Version',
   aboutNewer: 'La version {version} est parue',
@@ -304,7 +305,7 @@ const FR: NexuiTexts = {
   updatesTitle: 'Mises à jour',
   updatesText: 'Si une version plus récente de {app} est parue.',
   updatesDaily: 'Vérifier une fois par jour',
-  updatesDailyHint: 'Demande à GitHub la dernière publication. Désactivé : seulement quand tu appuies sur le bouton.',
+  updatesDailyHint: 'Demande à GitHub la dernière publication. Désactivé : seulement quand vous appuyez sur le bouton.',
   updatesNow: 'Vérifier maintenant',
   updatesNotYet: 'Pas encore vérifié.',
   updatesOff: 'La vérification quotidienne est désactivée.',
@@ -320,7 +321,7 @@ const FR: NexuiTexts = {
   whatsNewBanner: '{app} {version} est là.',
   whatsNewShow: 'Quoi de neuf ?',
   whatsNewPutAway: 'Masquer',
-  whatsNewSince: 'Nouveau dans {app} depuis ta dernière visite',
+  whatsNewSince: 'Nouveau dans {app} depuis votre dernière visite',
   whatsNewAll: 'Quoi de neuf dans {app}',
   whatsNewVersion: 'Version {version}',
   whatsNewEarlier: 'Versions précédentes',
@@ -340,7 +341,7 @@ const FR: NexuiTexts = {
   colorPick: 'Choisir une couleur',
   colorCustom: 'Couleur personnelle',
   colorHex: 'Couleur au format #rrggbb',
-  colorHexWrong: 'Indique la couleur au format #rrggbb : # et six caractères parmi 0–9 et a–f.',
+  colorHexWrong: 'Indiquez la couleur au format #rrggbb : # et six caractères parmi 0–9 et a–f.',
   symbolColorTitle: 'Symbole et couleur',
   cancel: 'Annuler',
   save: 'Enregistrer',
@@ -377,11 +378,11 @@ const FR: NexuiTexts = {
   },
   and: ' et ',
   areas: {
-    'profile': { title: 'Profil', text: 'Photo, nom, adresse e-mail, langue et rôle de ton compte.' },
-    'security': { title: 'Sécurité', text: 'Mot de passe, second facteur, clés d’accès, fournisseurs de connexion et où tu es connecté.' },
-    'appearance': { title: 'Apparence', text: 'Clair ou sombre et l’allure de {app} chez toi.' },
-    'notifications': { title: 'Notifications', text: 'Ce qui te parvient, et par quel moyen.' },
-    'connections': { title: 'Connexions', text: 'Appareils, autres apps, clés API et outils d’IA qui travaillent avec tes {thingsDative}.' },
+    'profile': { title: 'Profil', text: 'Photo, nom, adresse e-mail, langue et rôle de votre compte.' },
+    'security': { title: 'Sécurité', text: 'Mot de passe, second facteur, clés d’accès, fournisseurs de connexion et où vous êtes connecté.' },
+    'appearance': { title: 'Apparence', text: 'Clair ou sombre et l’allure de {app} chez vous.' },
+    'notifications': { title: 'Notifications', text: 'Ce qui vous parvient, et par quel moyen.' },
+    'connections': { title: 'Connexions', text: 'Appareils, autres apps, clés API et outils d’IA qui travaillent avec vos {thingsDative}.' },
     'general': { title: 'Général', text: 'Limites, fonctions pour tous les comptes et langues ajoutées.' },
     'server-connections': { title: 'Connexions', text: 'Comment les autres apps nex, les programmes et les outils d’IA se connectent à {app}.' },
     'sign-in': { title: 'Connexion', text: 'Comment tout le monde se connecte : mot de passe, adresse publique, second facteur et fournisseurs.' },
@@ -576,7 +577,9 @@ export function setOwnModuleTexts(language: string | null, texts: Record<string,
 
 function overlay(base: unknown, over: unknown): unknown {
   if (typeof base === 'string') return typeof over === 'string' && over.trim() ? over : base
-  if (!base || typeof base !== 'object' || Array.isArray(base)) return base
+  // Since 1.9.0: a list of words (verbinden's verbs) as a whole; before, it stayed in the module's own language.
+  if (Array.isArray(base)) return Array.isArray(over) && over.length > 0 && over.every((word) => typeof word === 'string' && word.trim()) ? over : base
+  if (!base || typeof base !== 'object') return base
   if (!over || typeof over !== 'object' || Array.isArray(over)) return base
   // Only the keys the module has: a file cannot add words a card never reads, nor change their kind.
   const out: Record<string, unknown> = {}
@@ -599,6 +602,24 @@ export function ownTexts<T>(namespace: string, base: T, language?: string | null
   const merged = overlay(base, over) as T
   mergedCache.set(base as object, { over, merged })
   return merged
+}
+
+/**
+ * Since 1.9.0: the language a module's words are really in, for what it formats or names itself (`Intl`: dates,
+ * numbers, names of languages; the language of a test mail). `useKitLanguage` says which *table* a module takes, and
+ * that is English for every language that comes through `setOwnModuleTexts`: one the operator added, and Spanish, which
+ * the modules bring as a file of its own (`ui.es.json`, `log.es.json` …) that an app puts under `_module`. Given that
+ * table's language it answers with the one whose words lie over it, every other language stays as it is.
+ */
+export function spokenLanguage(language: string): string {
+  return own && own.language !== language && kitLanguageOf(own.language) === language ? own.language : language
+}
+
+/** Since 1.9.0: the kit's words for a table's language, with the words of the language that counts when that one takes
+ * this table (`formatMoment`: "hoy, 14:05"). */
+export function wordsFor(language: string): NexuiTexts {
+  const code = kitLanguageOf(language)
+  return ownTexts('ui', NEXUI_TEXTS[code], spokenLanguage(language))
 }
 
 /** Fills `{name}` and the like in one of the kit's sentences. */

@@ -37,6 +37,9 @@ class StandardAdapter:
     #: Old words of sharing the app keeps on purpose (since 0.1.3): ``(path, old word, why)``, the path relative to the
     #: app's root and may be a pattern; the old word as the check names it. Empty is the rule.
     old_words_kept: tuple[tuple[str, str, str], ...] = ()
+    #: Whether the app hands over what a deleted account shares (since 0.2.0, ``nexteilen.handover``): its store has
+    #: ``owned`` and ``set_owner``, its routes ``router(handover=True)``. Off: the contract of the handover is skipped.
+    hands_over: bool = False
 
     def start(self) -> None:
         raise NotImplementedError
@@ -99,6 +102,24 @@ class StandardAdapter:
 
     def block(self, role: str) -> None:
         """The operator blocks the role's account."""
+        raise NotImplementedError
+
+    def unblock(self, role: str) -> None:
+        """The operator unblocks the role's account (since 0.2.0; optional: without it the contract proves only that
+        a blocked owner's guest link rests, not that it holds again)."""
+        raise NotImplementedError
+
+    def guest_visit(self, url: str, password: str | None = None, mark: str | None = None) -> tuple[str, str | None]:
+        """A guest opens the address in a browser of its own (since 0.2.0, asked only where the kind's guest link may
+        have a password, ``Kind.guest_password``): with ``mark`` the browser still keeps what a right password gave
+        it (the app's cookie), with ``password`` the guest types it on the page first. Gives what the guest sees,
+        ``open`` (the thing), ``password`` (the page asks for one), ``wrong``, ``locked`` (too many wrong ones) or
+        ``gone`` (no such link), and the mark the browser keeps afterwards (None unless ``open``)."""
+        raise NotImplementedError
+
+    def guest_option_shows(self, url: str, key: str, mark: str | None = None) -> bool:
+        """Whether the guest page at the address shows what the link's switch ``key`` lets through (since 0.2.0,
+        asked only where the kind has switches of the guest link, ``Kind.guest_options``; nexmark: the notes)."""
         raise NotImplementedError
 
     def store(self) -> AbstractContextManager[Any]:

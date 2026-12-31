@@ -1,0 +1,391 @@
+{
+  "states": {
+    "none": "Sin conectar",
+    "connected": "Conectado",
+    "unreachable": "Sin respuesta",
+    "refused": "Desconectado",
+    "resting": "En pausa",
+    "off": "Desactivado",
+    "legacy": "Conectado",
+    "expiring": "A punto de caducar",
+    "tooOld": "Demasiado antiguo",
+    "usesUs": "Usa {app}"
+  },
+  "card": {
+    "appMay": "{app} puede hacer en {partner}",
+    "partnerMay": "{partner} puede hacer en {app}",
+    "wouldFlow": "Lo que se compartiría",
+    "onlyCheck": "solo comprobar la conexión",
+    "address": "Dirección de {partner}",
+    "addressHint": "p. ej., https://{partner}.example.com",
+    "fromOperator": "La ha puesto el administrador. Puedes usar otra dirección.",
+    "how": "«Conectar» abre {partner}. Allí inicias sesión, ves qué recibe cada app de la otra y aceptas. Después vuelves aquí.",
+    "account": "Cuenta en {partner}",
+    "areasThere": "{areas} en {partner}",
+    "areasHere": "{areas} aquí",
+    "allAreas": "todo, también lo futuro",
+    "lastOk": "Última conexión",
+    "lastUsed": "Último uso por parte de {partner}",
+    "since": "Conectado desde",
+    "viaKey": "Conectado con",
+    "key": "Clave de API {shown}",
+    "byHand": "escrita a mano",
+    "until": "Válido hasta",
+    "unreachableTitle": "{partner} no responde ahora mismo",
+    "unreachableText": "Ves el estado de {when}. {app} volverá a preguntar por su cuenta; la conexión se queda como está.",
+    "refusedTitle": "{partner} ya no acepta la conexión",
+    "refusedText": "Se ha terminado en {partner}. Hasta que vuelvas a conectar, a {app} le falta lo que viene de allí.",
+    "restingTitle": "La conexión está en pausa",
+    "restingText": "Tu cuenta de {partner} está en pausa o la conexión lleva medio año sin usarse. «Renovar» la reactiva.",
+    "offTitle": "Desactivado en {partner}",
+    "offText": "El administrador de {partner} ha desactivado las conexiones con otras nex apps. No se elimina nada.",
+    "expiringTitle": "La clave de API caduca el {day}",
+    "expiringText": "Conecta una vez más. Después, la conexión se renueva sola y no tendrás que volver a escribir una clave.",
+    "legacyText": "Conectado con una clave de API que escribiste a mano. Sigue funcionando como antes.",
+    "tooOld": "El {partner} de esta dirección todavía no se puede conectar así. Conecta a mano o pide al administrador que lo actualice.",
+    "areasChoice": "¿Dónde puede {partner} {actions}?",
+    "areasChoiceAll": "Todo: {areasInline}, también lo futuro",
+    "actionRead": "leer",
+    "actionWrite": "leer y cambiar",
+    "and": " y ",
+    "actionOrder": "{verbs} {object}",
+    "notSetUpTitle": "{partner} no está configurado en este servidor",
+    "notSetUpText": "El administrador escribe una sola vez la dirección de {partner} en Servidor › Conexiones › Otras nex apps. Después podrás conectar aquí con un clic.",
+    "notSetUpOperator": "Escribe la dirección de {partner} en Servidor › Conexiones › Otras nex apps. Después, todas las cuentas podrán conectar aquí con un clic.",
+    "localOffTitle": "{app} no consulta direcciones de la red local",
+    "localOffText": "{partner} tiene una dirección de la red local. El administrador tiene que permitirlo antes: Servidor › Conexiones › Otras nex apps, «Conexiones a la red local».",
+    "otherApp": "la otra app",
+    "tooOldMember": "El {partner} de esta dirección todavía no se puede conectar así. Pide al administrador que actualice {partner}.",
+    "sendsPerson": "Para esto, {app} envía a {partner} el nombre, las direcciones de correo y los números de teléfono del contacto que miras en {app}, solo cuando lo abres.",
+    "receivesPerson": "Para esto, {partner} envía a {app} el nombre, las direcciones de correo y los números de teléfono del contacto que miras en {partner}, solo cuando lo abres.",
+    "aborted": "Cancelado. No se ha creado la conexión con {partner}; puedes volver a intentarlo.",
+    "timedOut": "{partner} no ha respondido. Vuelve a intentarlo."
+  },
+  "buttons": {
+    "connect": "Conectar con {partner}",
+    "manual": "Conectar a mano",
+    "renew": "Renovar",
+    "check": "Comprobar ahora",
+    "disconnect": "Desconectar",
+    "endAccess": "Terminar el acceso",
+    "reconnect": "Volver a conectar",
+    "remove": "Quitar",
+    "allow": "Permitir la conexión",
+    "decline": "Rechazar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "back": "Ir a las conexiones",
+    "setUp": "Configurar",
+    "setUpThere": "Configurar en {partner}",
+    "goBack": "Atrás",
+    "take": "Usarla",
+    "dropSuggestion": "Descartar"
+  },
+  "disconnect": {
+    "title": "¿Desconectar {partner}?",
+    "text": "Terminan las dos direcciones, en {app} y en {partner}. Lo que has creado tú se conserva en las dos apps.",
+    "legacyText": "Termina la conexión por clave de API en {app}. La propia clave puedes eliminarla en {partner}."
+  },
+  "consent": {
+    "title": "{partner} quiere conectarse con {app}",
+    "subtitle": "{partner}, en {host}, y {app} tendrán cada uno su propio acceso al otro.",
+    "areas": "Elige: {areas}",
+    "allAreas": "Todo: {areasInline}, también lo futuro",
+    "replaces": "Se sustituye una conexión anterior con {partner}.",
+    "footer": "Puedes desconectar cuando quieras en Mi cuenta › Conexiones, aquí o en {partner}.",
+    "loading": "Cargando…",
+    "failed": "No ha funcionado",
+    "broken": "Esta petición está incompleta. Vuelve a empezar la conexión en la otra app.",
+    "account": "Sesión iniciada como"
+  },
+  "return": {
+    "working": "Terminando la conexión…",
+    "failed": "No se ha creado la conexión",
+    "declined": "Has rechazado la conexión."
+  },
+  "operator": {
+    "title": "Otras nex apps",
+    "subtitle": "Cómo se conectan entre sí las apps de este servidor.",
+    "switch": "Conexiones con otras nex apps",
+    "switchHint": "Desactivado: nadie puede conectar de nuevo y las conexiones existentes quedan en pausa. No se elimina nada.",
+    "addressesHint": "Con una dirección aquí, todas las cuentas conectan con un clic. Al guardar, {app} comprueba qué responde en cada dirección nueva.",
+    "address": "Dirección de {partner}",
+    "saved": "Guardado.",
+    "local": "Conexiones a la red local",
+    "localHint": "Otras nex apps y las direcciones que escriban las cuentas (por ejemplo, calendarios o contactos) también pueden estar en la red local (LAN, VPN). Todas las cuentas podrán hacer que {app} consulte direcciones de allí.",
+    "titleBefore": "Otras ",
+    "savedWhat": "Guardado: {what}.",
+    "nothingChanged": "No ha cambiado nada.",
+    "notSaved": "No se ha guardado. Revisa los campos marcados.",
+    "suggestion": "{from} conoce {partner} en {address}. ¿Usar esa dirección?",
+    "notTaken": "No se ha usado: {reason}",
+    "checks": {
+      "found": "Encontrado: {found} {version}",
+      "partner_off": "Encontrado: {found} {version}. Su administrador ha desactivado allí las conexiones.",
+      "name_unknown": "Guardado, pero no se encuentra ese nombre en la red. ¿Es correcta la dirección?",
+      "unreachable": "Guardado, pero ahora mismo allí no responde nada. Quizá {partner} esté apagado.",
+      "wrong_app": "Guardado, pero allí responde {found}, no {partner}.",
+      "local_off": "Guardado, pero la dirección está en la red local. Marca arriba «Conexiones a la red local».",
+      "address_refused": "Guardado, pero {app} nunca consulta esta dirección.",
+      "partner_too_old": "Guardado, pero allí no responde ninguna nex app que se pueda conectar así (es demasiado antigua o es otra página)."
+    }
+  },
+  "areaWord": "áreas",
+  "failed": "No ha funcionado. Vuelve a intentarlo dentro de un momento.",
+  "errors": {
+    "partner_unknown": "{app} no se conecta con esta app.",
+    "not_connected": "Sin conectar.",
+    "address_invalid": "Esto no es la dirección de una nex app.",
+    "address_port": "{app} solo consulta los puertos 80 y 443, o a partir del 1024.",
+    "address_refused": "{app} nunca consulta esta dirección.",
+    "wrong_app": "En esta dirección responde otra app.",
+    "partner_too_old": "La app de esta dirección todavía no se puede conectar así. Conecta a mano.",
+    "partner_off": "El administrador de la otra app ha desactivado las conexiones.",
+    "unreachable": "Ahora mismo no se puede conectar con la otra app.",
+    "refused": "La otra app ya no acepta la conexión.",
+    "resting": "La otra app tiene la conexión en pausa.",
+    "consent_failed": "La otra app no ha confirmado la conexión. Vuelve a conectar.",
+    "slow_down": "Demasiados intentos. Espera un minuto.",
+    "return_invalid": "Este retorno no es de ninguna conexión empezada aquí. Vuelve a conectar.",
+    "connections_off": "El administrador ha desactivado las conexiones con otras nex apps.",
+    "client_invalid": "No se puede comprobar la app que hace la petición.",
+    "redirect_invalid": "Esta dirección de retorno no es de la app que hace la petición.",
+    "pkce_required": "La app que hace la petición tiene que usar PKCE con S256.",
+    "areas_invalid": "Uno de ellos no es tuyo.",
+    "local_off": "{app} solo consulta direcciones de la red local cuando el administrador lo permite en {app}: Servidor › Conexiones › Otras nex apps, «Conexiones a la red local».",
+    "partner_not_set_up": "{partner} no está configurado en este servidor. Lo hace el administrador en Servidor › Conexiones › Otras nex apps.",
+    "declined": "Has rechazado la conexión en {partner}.",
+    "partner_local_off": "{partner} no consulta a {app} porque la dirección de {app} está en la red local. El administrador tiene que permitirlo antes en {partner}: Servidor › Conexiones › Otras nex apps, «Conexiones a la red local».",
+    "partner_cannot_reach": "Ahora mismo {partner} no puede conectar con {app}. Si sigue así, el administrador tiene que revisar la dirección de {app} en {partner}, en Servidor › Conexiones › Otras nex apps.",
+    "about_unknown": "Esta app no ofrece información sobre personas para eso.",
+    "person_invalid": "Indica una persona por su nombre, dirección de correo o número, dentro de los límites.",
+    "suggestion_unknown": "Esta sugerencia ya no está."
+  },
+  "purposes": {
+    "nextasks": {
+      "tasks.read": "Leer tus tareas y las que tienes asignadas",
+      "tasks.write": "Crear y cambiar tareas",
+      "tasks.complete": "Marcar tareas como hechas",
+      "members.read": "Ver los miembros de tus espacios",
+      "tasks.about": "Encontrar tareas pendientes sobre un contacto (solo título y vencimiento)"
+    },
+    "nextime": {
+      "calendars.read": "Leer tus calendarios y eventos",
+      "events.write": "Crear, cambiar y eliminar eventos",
+      "invitations.answer": "Responder a invitaciones",
+      "events.about": "Encontrar eventos con un contacto (solo título y hora)"
+    },
+    "nexpaper": {
+      "deadlines.read": "Leer los plazos de tus documentos",
+      "documents.add": "Poner documentos en la bandeja de entrada",
+      "documents.about": "Encontrar documentos de un contacto (solo título y fecha)"
+    },
+    "nexnotes": {
+      "notes.add": "Crear notas",
+      "notes.read": "Leer notas (título, texto, lista de casillas)"
+    },
+    "nexlore": {
+      "notes.add": "Poner notas en tus espacios"
+    },
+    "nexfolk": {
+      "birthdays.read": "Leer cumpleaños y aniversarios",
+      "contacts.read": "Leer contactos",
+      "contacts.write": "Crear y cambiar contactos",
+      "people.read": "Encontrar personas (nombre y dirección de correo)",
+      "cards.read": "Leer tarjetas de visita (nombre, empresa, teléfono, correo, imagen)"
+    },
+    "nexmail": {
+      "mails.about": "Contar los correos con un contacto (nunca lo que dicen)"
+    },
+    "nexcanvas": {
+      "boards.read": "Ver pizarras (título e imagen de vista previa)"
+    },
+    "nexdesign": {
+      "designs.read": "Ver diseños (nombre e imagen de la primera página)"
+    }
+  },
+  "about": {
+    "nexnotes+nextasks": "Líneas de una nota como tareas, con un enlace de vuelta.",
+    "nexmail+nextasks": "Correos como tareas; lo marcado y los vencimientos vuelven al correo.",
+    "nextasks+nextime": "Tareas con vencimiento en el calendario, que se pueden marcar allí.",
+    "nexpaper+nextime": "Plazos de documentos como entradas de todo el día.",
+    "nexmail+nextime": "Calendarios en nexmail, eventos a partir de correos y respuestas a invitaciones.",
+    "nexfolk+nextime": "Cumpleaños como calendario, invitados desde los contactos y el próximo evento en el contacto.",
+    "nexfolk+nexmail": "Contactos al escribir, direcciones nuevas a la libreta y el número de correos en el contacto.",
+    "nexmail+nexpaper": "Adjuntos de correos como documentos en la bandeja de entrada.",
+    "nexpaper+nextasks": "Tareas a partir de documentos, con un enlace de vuelta.",
+    "nexlore+nexnotes": "Notas que pasan al conocimiento de nexlore.",
+    "nexdiary+nextime": "Los eventos del día en el repaso del día.",
+    "nexdiary+nextasks": "Las tareas terminadas del día en el repaso del día.",
+    "nexdiary+nexfolk": "Personas de tus contactos en la entrada.",
+    "nexnotes+nextime": "Una nota para el evento en tu bandeja de entrada.",
+    "nexfolk+nextasks": "Las tareas pendientes sobre la persona en el contacto.",
+    "nexfolk+nexpaper": "Los documentos de la persona en el contacto.",
+    "nexfolk+nexnotes": "Contactos en las notas, como nombre o como tarjeta con imagen.",
+    "nexcanvas+nexfolk": "Contactos como tarjeta con imagen en la pizarra.",
+    "nexcanvas+nexnotes": "Notas en pizarras y pizarras en notas.",
+    "nexdesign+nexnotes": "Diseños como imagen en las notas.",
+    "nexdesign+nexlore": "Diseños como imagen en las páginas."
+  },
+  "areaActions": {
+    "nextasks": {
+      "tasks.read": {
+        "object": "tareas",
+        "verbs": [
+          "leer"
+        ]
+      },
+      "tasks.write": {
+        "object": "tareas",
+        "verbs": [
+          "crear",
+          "cambiar"
+        ]
+      },
+      "tasks.complete": {
+        "object": "tareas",
+        "verbs": [
+          "completar"
+        ]
+      },
+      "members.read": {
+        "object": "miembros",
+        "verbs": [
+          "ver"
+        ]
+      },
+      "tasks.about": {
+        "object": "tareas sobre un contacto",
+        "verbs": [
+          "encontrar"
+        ]
+      }
+    },
+    "nextime": {
+      "calendars.read": {
+        "object": "eventos",
+        "verbs": [
+          "leer"
+        ]
+      },
+      "events.write": {
+        "object": "eventos",
+        "verbs": [
+          "crear",
+          "cambiar"
+        ]
+      },
+      "invitations.answer": {
+        "object": "invitaciones",
+        "verbs": [
+          "contestar"
+        ]
+      },
+      "events.about": {
+        "object": "eventos con un contacto",
+        "verbs": [
+          "encontrar"
+        ]
+      }
+    },
+    "nexpaper": {
+      "deadlines.read": {
+        "object": "plazos",
+        "verbs": [
+          "leer"
+        ]
+      },
+      "documents.add": {
+        "object": "documentos",
+        "verbs": [
+          "guardar"
+        ]
+      },
+      "documents.about": {
+        "object": "documentos de un contacto",
+        "verbs": [
+          "encontrar"
+        ]
+      }
+    },
+    "nexnotes": {
+      "notes.add": {
+        "object": "notas",
+        "verbs": [
+          "guardar"
+        ]
+      },
+      "notes.read": {
+        "object": "notas",
+        "verbs": [
+          "leer"
+        ]
+      }
+    },
+    "nexlore": {
+      "notes.add": {
+        "object": "notas",
+        "verbs": [
+          "guardar"
+        ]
+      }
+    },
+    "nexfolk": {
+      "birthdays.read": {
+        "object": "cumpleaños",
+        "verbs": [
+          "leer"
+        ]
+      },
+      "contacts.read": {
+        "object": "contactos",
+        "verbs": [
+          "leer"
+        ]
+      },
+      "contacts.write": {
+        "object": "contactos",
+        "verbs": [
+          "crear",
+          "cambiar"
+        ]
+      },
+      "people.read": {
+        "object": "personas",
+        "verbs": [
+          "encontrar"
+        ]
+      },
+      "cards.read": {
+        "object": "tarjetas de visita",
+        "verbs": [
+          "leer"
+        ]
+      }
+    },
+    "nexmail": {
+      "mails.about": {
+        "object": "correos con un contacto",
+        "verbs": [
+          "contar"
+        ]
+      }
+    },
+    "nexcanvas": {
+      "boards.read": {
+        "object": "pizarras",
+        "verbs": [
+          "ver"
+        ]
+      }
+    },
+    "nexdesign": {
+      "designs.read": {
+        "object": "diseños",
+        "verbs": [
+          "ver"
+        ]
+      }
+    }
+  }
+}

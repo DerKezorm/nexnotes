@@ -72,6 +72,7 @@ def configure() -> nexupdates.AppConfig:
     """The module on nexnotes' storage; at import and again at every start (a test may have changed it)."""
     return nexupdates.configure(nexupdates.AppConfig(
         app_name="nexnotes",
+        languages=("de", "en", "fr", "es"),
         version=lambda: RUNNING,
         repo=REPO,
         project_url=PROJECT_URL,

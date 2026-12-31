@@ -44,18 +44,35 @@ TEXTS: dict[str, dict[str, str]] = {
         EDIT: "voir et modifier",
         MANAGE: "voir, modifier et partager avec d’autres",
     },
+    # Since 0.3.0: only for an app whose mails speak Spanish (``nexpost.AppConfig.languages``, post 1.3.0).
+    "es": {
+        "subject": "{by} ha compartido «{name}» contigo",
+        "line": "{by} ha compartido {thing} en {app} contigo.",
+        "level": "Puedes {level}.",
+        "action": "Abrir en {app}",
+        BUSY: "ver solo cuándo está ocupado",
+        READ: "verlo todo",
+        EDIT: "ver y editar",
+        MANAGE: "ver, editar y compartir con otras personas",
+    },
 }
+
+
+def _languages() -> tuple[str, ...]:
+    """The languages the app's mails go out in: what ``nexpost`` 1.3.0 says, before it German, English and French."""
+    letters = sibling("nexpost.letters")
+    return letters.languages() if hasattr(letters, "languages") else ("de", "en", "fr")
 
 
 def _language(given: str) -> str:
     base = (given or "").lower().replace("_", "-").split("-")[0]
-    return base if base in TEXTS else "en"
+    return base if base in TEXTS and base in _languages() else "en"
 
 
 def phrase(kind: Kind, name: str, language: str) -> str:
     """The thing as the mail names it: the kind's phrase in the language, else the English one, else the quoted name."""
     base = _language(language)
-    text = kind.phrase.get(base) or kind.phrase.get("en") or ("„{name}“" if base == "de" else "“{name}”")
+    text = kind.phrase.get(base) or kind.phrase.get("en") or {"de": "„{name}“", "es": "«{name}»"}.get(base, "“{name}”")
     return text.replace("{name}", name)
 
 

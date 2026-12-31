@@ -41,7 +41,7 @@ from pydantic import BaseModel, Field
 
 from . import devices, forms, notices, pairing, push, qr, tokens
 from . import widgets as widget_pushes
-from .config import CLIENT_HEADER, FORM_NEX, LANGUAGES, AppConfig
+from .config import CLIENT_HEADER, FORM_NEX, AppConfig
 from .devices import Caller
 from .errors import DeviceRefused
 from .model import Device, Holder, Store
@@ -136,9 +136,9 @@ def _client(request: Request) -> devices.Client | None:
     return devices.client_of(request.headers.get(CLIENT_HEADER))
 
 
-def _language(request: Request, holder: Holder) -> str:
+def _language(request: Request, holder: Holder, languages: tuple[str, ...]) -> str:
     asked = request.headers.get("accept-language", "")[:2].lower()
-    return asked if asked in LANGUAGES else (holder.language if holder.language in LANGUAGES else "en")
+    return asked if asked in languages else (holder.language if holder.language in languages else "en")
 
 
 def _sender(request: Request) -> str:
@@ -438,7 +438,8 @@ def app_router(
 
     @routes.get("/push/kinds", response_model=None, summary="The kinds of notification of this device")
     def push_kinds(request: Request, found: Found) -> Any:
-        return {"kinds": push.kinds(config, found.device, found.holder, _language(request, found.holder))}
+        language = _language(request, found.holder, config.languages)
+        return {"kinds": push.kinds(config, found.device, found.holder, language)}
 
     @routes.put("/push/kinds", response_model=None, summary="Switch kinds of notification on or off on this device")
     def set_push_kinds(request: Request, found: Found, data: Data, body: Annotated[dict[str, bool], Body()]) -> Any:
@@ -447,7 +448,7 @@ def app_router(
         except DeviceRefused as refused:
             data.rollback()
             return _refuse(forms.form_of(config, request.headers), refused)
-        return {"kinds": push.kinds(config, changed, found.holder, _language(request, found.holder))}
+        return {"kinds": push.kinds(config, changed, found.holder, _language(request, found.holder, config.languages))}
 
     if hello is not None:
         describe = hello
@@ -625,7 +626,7 @@ def browser_router(
             holder = holder_of(data, signed_in)
         except DeviceRefused as refused:
             return refuse(data, refused)
-        return {"kinds": push.kinds(config, found, holder, _language(request, holder))}
+        return {"kinds": push.kinds(config, found, holder, _language(request, holder, config.languages))}
 
     @routes.put(
         "/app-devices/{device_id}/push-kinds", response_model=None, summary="Switch kinds of notification on a device"
@@ -639,7 +640,7 @@ def browser_router(
             changed = push.set_kinds(data, config, found, holder, body)
         except DeviceRefused as refused:
             return refuse(data, refused)
-        return {"kinds": push.kinds(config, changed, holder, _language(request, holder))}
+        return {"kinds": push.kinds(config, changed, holder, _language(request, holder, config.languages))}
 
     @routes.get(
         "/server/accounts/{account}/devices",

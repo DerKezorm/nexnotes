@@ -106,6 +106,13 @@ WORDS: dict[str, dict[str, str]] = {
         "date": "%d/%m/%Y à %H:%M",
         "page": "Page {page} sur {pages}", "everything": "nexnotes {date}", "day": "%Y-%m-%d", "unknown": "Inconnu",
     },
+    "es": {
+        "untitled": "Sin título", "inbox": "Bandeja de entrada", "shared": "Compartido conmigo",
+        "locked": "bloqueada, no exportada", "attachments": "Adjuntos", "changed": "modificada el {date}",
+        "date": "%d/%m/%Y a las %H:%M",
+        "page": "Página {page} de {pages}", "everything": "nexnotes {date}", "day": "%Y-%m-%d",
+        "unknown": "Desconocido",
+    },
 }
 
 

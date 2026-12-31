@@ -14,6 +14,9 @@
  * - switched off by the operator (for the server or this account), no address yet: a `Notice`; for the operator
  *   "Einrichten" leads to Server › Verbindungen.
  *
+ * Since 0.1.2 an app whose use the module's words do not fit (nexfolk: photos for its contacts, no videos, nothing
+ * attached) passes its own line under the title (`subtitle`) and its own sentence before "Verbinden" (`how`).
+ *
  * Copied unchanged into frontend/src/vendor/neximmich/ by bauplaene/immich/tools/sync.py; changed only there.
  */
 import { useEffect, useState } from 'react'
@@ -38,6 +41,11 @@ import { ImmichMark } from './ImmichMark'
 export type ImmichCardProps = {
   /** This app's name (`nexnotes`), in the card's sentences. */
   app: string
+  /** Since 0.1.2: the app's own line under the title, where the module's ("Fotos und Videos aus deinem Immich
+   * anhängen.") does not say what it does (nexfolk: photos for its contacts, never videos). */
+  subtitle?: string
+  /** Since 0.1.2: the app's own sentence before "Verbinden", in place of the module's `card.how`. */
+  how?: string
   request: ImmichRequest
   base?: string
   language?: string
@@ -154,7 +162,7 @@ function ConnectDialog({
   )
 }
 
-export function ImmichCard({ app, request, base = IMMICH_BASE, language, operator = false, onChange, defaultOpen, testId = 'immich-card' }: ImmichCardProps) {
+export function ImmichCard({ app, subtitle, how, request, base = IMMICH_BASE, language, operator = false, onChange, defaultOpen, testId = 'immich-card' }: ImmichCardProps) {
   const { texts, code } = useImmichTexts(language)
   const kit = useNexuiTexts()
   const [state, setState] = useState<ImmichState | null>(null)
@@ -250,7 +258,7 @@ export function ImmichCard({ app, request, base = IMMICH_BASE, language, operato
       id="immich"
       mark={<ImmichMark />}
       title={texts.title}
-      subtitle={texts.subtitle}
+      subtitle={subtitle ?? texts.subtitle}
       status={status}
       defaultOpen={defaultOpen}
       testId={testId}
@@ -288,7 +296,7 @@ export function ImmichCard({ app, request, base = IMMICH_BASE, language, operato
       )}
       {state.state === 'none' && (
         <>
-          <p className="m-0 text-sm text-[var(--nexui-text-muted)]">{texts.card.how}</p>
+          <p className="m-0 text-sm text-[var(--nexui-text-muted)]" data-testid="immich-how">{how ?? texts.card.how}</p>
           <Buttons>{connectButton(false)}</Buttons>
         </>
       )}

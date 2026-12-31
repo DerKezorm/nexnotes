@@ -13,19 +13,21 @@ from .history import Clock
 CHANGED = nexgeraete.PushKind(
     id="changed",
     title={"de": "Änderungen in geteilten Notizen", "en": "Changes in shared notes",
-           "fr": "Modifications de notes partagées"},
+           "fr": "Modifications de notes partagées", "es": "Cambios en notas compartidas"},
     hint={"de": "Wenn jemand eine geteilte Notiz ändert, für die du Mitteilungen eingeschaltet hast.",
           "en": "When somebody changes a shared note you switched notifications on for.",
-          "fr": "Quand quelqu'un modifie une note partagée pour laquelle tu as activé les notifications."},
+          "fr": "Quand quelqu'un modifie une note partagée pour laquelle vous avez activé les notifications.",
+          "es": "Cuando alguien cambia una nota compartida para la que has activado las notificaciones."},
 )
 #: Somebody put such a note in the trash (NOTES-14 EC-7).
 TRASHED = nexgeraete.PushKind(
     id="trashed",
     title={"de": "Geteilte Notiz im Papierkorb", "en": "Shared note in the trash",
-           "fr": "Note partagée dans la corbeille"},
+           "fr": "Note partagée dans la corbeille", "es": "Nota compartida en la papelera"},
     hint={"de": "Wenn jemand eine solche Notiz in den Papierkorb legt.",
           "en": "When somebody puts such a note in the trash.",
-          "fr": "Quand quelqu'un met une telle note dans la corbeille."},
+          "fr": "Quand quelqu'un met une telle note dans la corbeille.",
+          "es": "Cuando alguien mueve una nota así a la papelera."},
 )
 
 #: The clock of the module's routes: the real one; the contract tests move it on (``nexgeraete_adapter.travel``).
@@ -33,6 +35,7 @@ clock = Clock()
 
 CONFIG = nexgeraete.AppConfig(
     app="nexnotes",
+    languages=("de", "en", "fr", "es"),
     scheme="nexnotes",
     token_prefix="nnd_",
     form=nexgeraete.FORM_NEX,

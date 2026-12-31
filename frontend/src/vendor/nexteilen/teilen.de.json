@@ -54,6 +54,15 @@
   "guestRevokeText": "Die Adresse hört sofort auf zu gehen, auch in jedem Abo. Ein neuer Link bekommt eine neue Adresse.",
   "guestUnreadable": "Die Adresse lässt sich nicht mehr lesen, etwa nach einer Sicherung von einem anderen Server. Sie geht weiter, bis du eine neue holst.",
   "guestRenew": "Neue Adresse",
+  "guestPassword": "Mit Passwort",
+  "guestPasswordHint": "Gäste geben es ein, bevor sie etwas sehen; ihr Browser merkt es sich eine Weile.",
+  "guestPasswordField": "Passwort",
+  "guestPasswordNew": "Neues Passwort",
+  "guestPasswordSave": "Passwort festlegen",
+  "guestPasswordChange": "Passwort ändern",
+  "guestPasswordIsSet": "Ein Passwort ist festgelegt.",
+  "guestPasswordEmpty": "Gib ein Passwort ein.",
+  "guestOptions": "Was Gäste außerdem sehen",
   "done": "Fertig",
   "cancel": "Abbrechen",
   "loading": "Wird geladen …",
@@ -78,6 +87,15 @@
     "label": "Wenn jemand etwas mit dir teilt",
     "hint": "Eine Mail mit dem Namen, deinem Recht und einem Knopf dorthin."
   },
+  "handover": {
+    "title": "Geteiltes übergeben",
+    "text": "Was {name} mit anderen teilt, kann eine Person übernehmen, die Zugriff hat. Ohne Wahl kommt es in den Papierkorb und ist für alle weg.",
+    "to": "„{thing}“ übergeben an",
+    "nobody": "Niemandem: in den Papierkorb",
+    "guest": "Ohne Übergabe erlischt sein Link für Gäste.",
+    "none": "{name} teilt nichts mit anderen.",
+    "rest": "Was {name} mit niemandem teilt, wird mit dem Konto gelöscht."
+  },
   "error": {
     "share_not_found": "Das gibt es nicht mehr, oder du siehst es nicht.",
     "share_not_allowed": "Teilen darf nur, wer es besitzt oder verwaltet.",
@@ -94,6 +112,10 @@
     "share_guest_off": "Der Betreiber hat Links für Gäste ausgeschaltet.",
     "share_date_invalid": "Dieses Datum gibt es nicht.",
     "share_date_past": "Wähle einen Tag ab heute.",
+    "share_password_invalid": "Gib ein Passwort ein.",
+    "share_password_wrong": "Das Passwort stimmt nicht.",
+    "share_password_locked": "Zu viele Versuche. Versuch es später noch einmal.",
+    "share_handover_invalid": "Diese Person kann es nicht übernehmen.",
     "unknown": "Das hat nicht geklappt. Versuch es noch einmal."
   }
 }

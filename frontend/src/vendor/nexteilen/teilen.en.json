@@ -54,6 +54,15 @@
   "guestRevokeText": "The address stops working at once, in every subscription too. A new link gets a new address.",
   "guestUnreadable": "The address can no longer be read, for example after a backup from another server. It keeps working until you get a new one.",
   "guestRenew": "New address",
+  "guestPassword": "With password",
+  "guestPasswordHint": "Guests type it before they see anything; their browser remembers it for a while.",
+  "guestPasswordField": "Password",
+  "guestPasswordNew": "New password",
+  "guestPasswordSave": "Set password",
+  "guestPasswordChange": "Change password",
+  "guestPasswordIsSet": "A password is set.",
+  "guestPasswordEmpty": "Type a password.",
+  "guestOptions": "What guests see as well",
   "done": "Done",
   "cancel": "Cancel",
   "loading": "Loading …",
@@ -78,6 +87,15 @@
     "label": "When somebody shares something with you",
     "hint": "A mail with the name, your access and a button to it."
   },
+  "handover": {
+    "title": "Hand over what is shared",
+    "text": "What {name} shares with others can be taken over by a person who has access. Without a choice it goes to the trash and is gone for everybody.",
+    "to": "Hand “{thing}” over to",
+    "nobody": "Nobody: to the trash",
+    "guest": "Without a handover its link for guests ends.",
+    "none": "{name} shares nothing with others.",
+    "rest": "What {name} shares with nobody is deleted with the account."
+  },
   "error": {
     "share_not_found": "This is no longer there, or you do not see it.",
     "share_not_allowed": "Only who owns or manages it can share it.",
@@ -94,6 +112,10 @@
     "share_guest_off": "The operator switched links for guests off.",
     "share_date_invalid": "This date does not exist.",
     "share_date_past": "Choose a day from today on.",
+    "share_password_invalid": "Type a password.",
+    "share_password_wrong": "The password is not right.",
+    "share_password_locked": "Too many attempts. Try again later.",
+    "share_handover_invalid": "This person cannot take it over.",
     "unknown": "That did not work. Please try again."
   }
 }

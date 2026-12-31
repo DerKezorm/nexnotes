@@ -5,7 +5,7 @@
  * sentence takes in brackets). In the browser's time zone; an app with a clock and zone of its own per account passes
  * its own format to the parts as before (`when`). Something that is no date stays as it came.
  */
-import { NEXUI_TEXTS, kitLanguageOf, languageOf, type KitLanguageCode } from './texts'
+import { kitLanguageOf, languageOf, wordsFor, type KitLanguageCode } from './texts'
 
 const LOCALES: Record<KitLanguageCode, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR', it: 'it-IT' }
 
@@ -36,10 +36,10 @@ export function formatTime(value: string | Date, language: string): string {
 export function formatMoment(value: string | Date, language: string, now: Date = new Date()): string {
   const found = momentOf(value)
   if (!found) return String(value)
-  const code = kitLanguageOf(language)
+  const words = wordsFor(language)
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
-  const day = sameDay(found, now) ? NEXUI_TEXTS[code].today : sameDay(found, yesterday) ? NEXUI_TEXTS[code].yesterday : formatDay(found, code)
-  return `${day}, ${formatTime(found, code)}`
+  const day = sameDay(found, now) ? words.today : sameDay(found, yesterday) ? words.yesterday : formatDay(found, language)
+  return `${day}, ${formatTime(found, language)}`
 }
 
 /** M-19 (1.1.2): an app's word that also serves as a heading ("Address books"), as it stands inside an English or

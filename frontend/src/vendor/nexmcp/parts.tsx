@@ -6,7 +6,7 @@
  *
  * Copied unchanged into frontend/src/vendor/nexmcp/ by bauplaene/mcp/tools/sync.py; changed only there.
  */
-import { Badge, Button } from '../nexui'
+import { Badge, Button, spokenLanguage } from '../nexui'
 import { MCP_BUTTONS, argumentsShort, fillMcp, toolLabel, type McpTexts, type McpWords, type ToolRequest, type WhenFormat } from './mcp'
 
 /** The program's name (the key's, for a key made by hand). */
@@ -35,7 +35,7 @@ export function RequestDetails({ entry, texts, code, words, when }: { entry: Too
         {what}
       </span>
       <span className="block" data-testid="request-expires">
-        {fillMcp(texts.requests.expires, { when: when(entry.expires_at, code) })}
+        {fillMcp(texts.requests.expires, { when: when(entry.expires_at, spokenLanguage(code)) })}
       </span>
     </>
   )

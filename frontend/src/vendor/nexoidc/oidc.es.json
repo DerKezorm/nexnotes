@@ -1,0 +1,153 @@
+{
+  "oidc": {
+    "login": {
+      "button": "Iniciar sesión con {{name}}",
+      "or": "o",
+      "operator": "Iniciar sesión como administrador con contraseña"
+    },
+    "invite": {
+      "button": "Continuar con {{name}}"
+    },
+    "admin": {
+      "signInTitle": "Inicio de sesión",
+      "password": "Inicio de sesión con contraseña",
+      "passwordHint": "Desactivado: solo se puede entrar con los proveedores. Tú, como administrador, siempre puedes usar tu contraseña.",
+      "address": "Dirección pública",
+      "addressHint": "La dirección con la que las personas llegan a {{app}}. La usan las invitaciones, los proveedores y los enlaces de los correos.",
+      "addressChangeConfirm": "authentik todavía conoce la dirección de redirección {{address}}. Después de guardar, el inicio de sesión con authentik no volverá a funcionar hasta que pulses otra vez el botón de «authentik en un paso».",
+      "addressChangeHand_one": "En {{count}} proveedor añadido a mano, cambia tú allí la dirección de redirección.",
+      "addressChangeHand_other": "En {{count}} proveedores añadidos a mano, cambia tú allí la dirección de redirección.",
+      "providersTitle": "Proveedores de inicio de sesión",
+      "providersText": "Cualquier proveedor que hable OpenID Connect: authentik, Microsoft Entra ID, Keycloak, Authelia, Pocket ID. Cada uno tiene su botón en la página de inicio de sesión.",
+      "empty": "Aún no hay proveedores. Configura authentik abajo en un paso o añade un proveedor a mano.",
+      "add": "Añadir un proveedor",
+      "edit": "Editar",
+      "remove": "Quitar",
+      "removeConfirm_one": "¿Quitar «{{name}}»? {{count}} cuenta pierde la vinculación; para {{only}} es la única forma de entrar.",
+      "removeConfirm_other": "¿Quitar «{{name}}»? {{count}} cuentas pierden la vinculación; para {{only}} de ellas es la única forma de entrar.",
+      "active": "activado",
+      "inactive": "desactivado",
+      "managed": "configurado con authentik",
+      "label": "Nombre en el botón",
+      "slug": "Nombre corto",
+      "slugHint": "Forma parte de la dirección de redirección; después no se puede cambiar.",
+      "issuer": "Emisor",
+      "issuerHint": "authentik: https://auth.example.com/application/o/{{slug}}/. Microsoft Entra ID: https://login.microsoftonline.com/TENANT-ID/v2.0, o common u organizations para varios inquilinos. Entra solo acepta direcciones de redirección https (salvo localhost) y envía la dirección de correo solo como claim opcional email.",
+      "clientId": "ID de cliente",
+      "secret": "Secreto de cliente",
+      "secretKept": "guardado; déjalo vacío para conservarlo",
+      "redirect": "Dirección de redirección para el proveedor",
+      "enabled": "Activado",
+      "autoCreate": "Las personas nuevas reciben una cuenta",
+      "autoCreateHint": "Desactivado: con este proveedor solo entran las personas invitadas y las cuentas vinculadas. Activado: quien tenga cuenta allí recibe una aquí como miembro.",
+      "trustsSecondFactor": "El proveedor comprueba él mismo el segundo factor",
+      "trustsSecondFactorHint": "Desactivado: a quien tenga un segundo factor aquí se le pide el código después de iniciar sesión con el proveedor.",
+      "scopes": "Ámbitos (scopes)",
+      "issuerChangeConfirm_one": "Otro emisor es otro proveedor. Después, {{count}} cuenta tendrá que volver a vincularse.",
+      "issuerChangeConfirm_other": "Otro emisor es otro proveedor. Después, {{count}} cuentas tendrán que volver a vincularse.",
+      "order": "Mover {{name}}: arrástralo o usa las flechas",
+      "more": "Más",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "failed": "No ha funcionado. Vuelve a intentarlo."
+    },
+    "authentik": {
+      "title": "authentik en un paso",
+      "text": "Con un token de API que pueda crear aplicaciones, {{app}} configura el proveedor y la aplicación en authentik por su cuenta. El token se usa solo para eso y nunca se guarda.",
+      "url": "Dirección de authentik",
+      "token": "Token de API",
+      "run": "Configurar",
+      "blueprint": "Descargar el blueprint en su lugar",
+      "asking": "Un momento, estamos preguntando a authentik. Puede tardar hasta 20 segundos.",
+      "noAddress": "Todavía no hay dirección pública. Ahora mismo llegas a {{app}} con esta dirección, y authentik volverá a ella después de iniciar sesión:",
+      "adopt": "Usarla y configurar",
+      "adoptOnly": "Solo usarla",
+      "proxyWarning": "El servidor recibe esta petición como {{address}}. Si {{app}} está detrás de un proxy, el proxy tiene que transmitir el esquema (X-Forwarded-Proto) y {{app}} tiene que confiar en él (el ajuste de proxies de confianza; consulta la documentación).",
+      "stale": "authentik todavía conoce la dirección de redirección antigua {{address}}. El inicio de sesión con authentik no funcionará hasta que vuelvas a pulsar el botón con un token.",
+      "step": {
+        "reached": "Conexión con authentik",
+        "signingKey": "Clave de firma",
+        "mapping": "Asignaciones de nombre y dirección",
+        "provider": "Proveedor",
+        "application": "Aplicación",
+        "filled": "Ajustes aquí",
+        "binding": "Solo tu cuenta"
+      },
+      "why": {
+        "unreachable": "No se puede conectar con authentik en esta dirección. Comprueba la dirección y si {{app}} llega a esa red.",
+        "unusable": "No se puede usar esta dirección. Revisa cómo está escrita.",
+        "token": "authentik no ha aceptado el token (respuesta {{status}}). Comprueba que es válido y que tiene los permisos necesarios.",
+        "malformed": "El token contiene caracteres que ningún token tiene. Vuelve a copiarlo de authentik.",
+        "answered": "En esta dirección responde algo, pero no es authentik como se esperaba (respuesta {{status}}). Comprueba la dirección; la respuesta completa está en el registro.",
+        "slug": "Todos los nombres cortos que {{app}} daría a su aplicación ya son de otra aplicación en authentik. Renombra allí el proveedor de {{app}} y vuelve a intentarlo.",
+        "issuer_change_one": "Este authentik es distinto del anterior, así que el emisor también. Después, {{count}} cuenta tendrá que volver a vincularse.",
+        "issuer_change_other": "Este authentik es distinto del anterior, así que el emisor también. Después, {{count}} cuentas tendrán que volver a vincularse.",
+        "public_url_needed": "{{app}} todavía no tiene dirección pública. Usa la propuesta y {{app}} configurará authentik con ella."
+      }
+    },
+    "account": {
+      "title": "Proveedores de inicio de sesión",
+      "text": "Vincula tu cuenta con un proveedor y podrás iniciar sesión también con él. Tu contraseña confirma que eres tú.",
+      "textProvider": "Vincula tu cuenta con otro proveedor y podrás iniciar sesión también con él. Esta cuenta no tiene contraseña: iniciar sesión en {{name}} confirma que eres tú.",
+      "textNone": "Esta cuenta no tiene contraseña ni un proveedor activo que pueda confirmar que eres tú. Para vincularla hace falta una de las dos cosas. Pregunta al administrador.",
+      "linked": "Vinculado",
+      "notLinked": "Sin vincular",
+      "link": "Vincular",
+      "unlink": "Desvincular",
+      "only": "Esta cuenta solo inicia sesión con {{name}}.",
+      "confirmFirst": "Primero vuelves a iniciar sesión en {{name}}, para saber con seguridad que eres tú. Después pasas directamente al proveedor nuevo.",
+      "password": "Contraseña",
+      "linkedTo": "Tu cuenta ya está vinculada con {{name}}.",
+      "unlinkedFrom": "Se ha quitado la vinculación con {{name}}."
+    },
+    "error": {
+      "oidc_not_configured": "Este proveedor no está configurado.",
+      "oidc_provider_unreachable": "Ahora mismo no se puede conectar con el proveedor.",
+      "oidc_provider_invalid": "No se entiende la respuesta del proveedor.",
+      "oidc_issuer_mismatch": "El proveedor se identifica con un nombre distinto del que se escribió.",
+      "oidc_state_mismatch": "El inicio de sesión ha caducado o venía de otro sitio. Vuelve a intentarlo.",
+      "oidc_provider_error": "El proveedor ha detenido el inicio de sesión.",
+      "oidc_token_refused": "El proveedor no ha canjeado el código.",
+      "oidc_token_invalid": "La respuesta del proveedor no era válida.",
+      "oidc_no_signing_key": "El proveedor firma sin clave. Elige allí una clave de firma para el proveedor.",
+      "oidc_no_account": "Aquí no hay ninguna cuenta para ti. Pide una invitación, o inicia sesión con tu contraseña y vincula tu cuenta en sus ajustes.",
+      "oidc_subject_taken": "Esta identidad ya está vinculada con otra cuenta.",
+      "oidc_only_account": "Esta cuenta solo inicia sesión con este proveedor. La última vinculación se conserva.",
+      "oidc_link_mismatch": "Esta vinculación es de otra cuenta.",
+      "oidc_confirm_unavailable": "Esta cuenta no tiene contraseña ni un proveedor activo que pueda confirmar que eres tú. Pregunta al administrador.",
+      "oidc_confirm_mismatch": "En este proveedor tenía la sesión iniciada una identidad distinta de la vinculada con tu cuenta. Inicia sesión allí con la correcta y vuelve a intentarlo.",
+      "oidc_confirm_stale": "Hace demasiado tiempo que iniciaste sesión en este proveedor. Cierra allí la sesión y vuelve a intentarlo.",
+      "invite_invalid": "La invitación ha caducado o ya se ha usado.",
+      "account_blocked": "Esta cuenta está bloqueada. Pregunta al administrador.",
+      "too_many_attempts": "Demasiados intentos. Espera un momento y vuelve a intentarlo."
+    },
+    "formError": {
+      "slug_invalid": "El nombre corto admite letras de la a a la z, números y guiones, hasta 40 caracteres.",
+      "slug_taken": "Otra entrada ya tiene este nombre corto.",
+      "label_required": "Escribe un nombre para el botón.",
+      "issuer_invalid": "El emisor tiene que empezar por http:// o https://.",
+      "client_id_required": "Escribe el ID de cliente.",
+      "client_secret_invalid": "El secreto de cliente es demasiado largo.",
+      "scopes_invalid": "Los ámbitos tienen que incluir openid.",
+      "provider_unknown": "Este proveedor ya no existe."
+    },
+    "noInvitations": {
+      "admin": {
+        "addressHint": "La dirección con la que las personas llegan a {{app}}. Los proveedores las devuelven allí después de iniciar sesión.",
+        "autoCreateHint": "Desactivado: con este proveedor solo entran las cuentas vinculadas. Activado: quien tenga cuenta allí recibe una aquí como miembro."
+      },
+      "error": {
+        "oidc_no_account": "Aquí no hay ninguna cuenta para ti. Pide una al administrador, o inicia sesión con tu contraseña y vincula tu cuenta en sus ajustes."
+      }
+    },
+    "single": {
+      "admin": {
+        "passwordHint": "Desactivado: tú también inicias sesión solo con un proveedor. Para volver atrás, usa este interruptor o, si ningún proveedor te deja entrar, un comando en el servidor.",
+        "addressHint": "La dirección con la que llegas a {{app}}. Los proveedores te devuelven allí después de iniciar sesión."
+      },
+      "error": {
+        "oidc_no_account": "Esta identidad no está vinculada aquí. Solo entra la identidad vinculada con la cuenta de {{app}}."
+      }
+    }
+  }
+}
