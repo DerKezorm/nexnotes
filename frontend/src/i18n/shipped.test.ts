@@ -4,6 +4,7 @@
  */
 import type { i18n as I18n } from 'i18next'
 
+import { ownTexts } from '../vendor/nexui'
 import de from './de.json'
 import en from './en.json'
 import es from './es.json'
@@ -46,5 +47,20 @@ describe('the languages nexnotes ships', () => {
     const plain = flat(FILES[code]).filter(([key, text]) => !text.includes('{{') && shipped.SHIPPED[code].texts[key.split('.')[0]] === (FILES[code] as Record<string, unknown>)[key.split('.')[0]])
     expect(plain.length).toBeGreaterThan(900)
     expect(plain.filter(([key, text]) => i18n.t(key) !== text).map(([key]) => key)).toEqual([])
+  })
+
+  it('Spanish brings the words of every shared module: they carry none of it in their code', async () => {
+    // The page switches to it like to any other, and the cards of the modules speak it too.
+    const tables = await Promise.resolve(shipped.moduleTables())
+    const brought = shipped.SHIPPED.es.texts._module as Record<string, object>
+    expect(Object.keys(brought).sort()).toEqual(Object.keys(tables).sort())
+    for (const [name, table] of Object.entries(tables)) {
+      const there = new Set(flat(brought[name]).map(([key]) => key))
+      expect(flat(table as object).map(([key]) => key).filter((key) => !there.has(key)), name).toEqual([])
+    }
+    expect(await shipped.changeLanguage('es', false)).toBe(true)
+    const words = ownTexts('ui', tables.ui as Record<string, unknown>)
+    expect(flat(words)).toEqual(expect.arrayContaining(flat(brought.ui)))
+    expect(flat(words)).not.toEqual(flat(tables.ui as object))
   })
 })
