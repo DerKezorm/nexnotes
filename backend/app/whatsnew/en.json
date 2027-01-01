@@ -1,4 +1,18 @@
 {
+  "1.14.0": {
+    "lead": "AI tools can now look at the pictures in your notes.",
+    "sections": [
+      {
+        "title": "Pictures for AI tools",
+        "where": "Settings › My account › Connections › AI tools (MCP)",
+        "body": "An AI tool that may read your notes now also sees their photos, scans and sketches. It gets large pictures made smaller. It does not get PDFs, recordings and videos, only their name, kind and size. Locked notes stay closed. This holds at once for every connected tool that may read; if you do not want it, turn it off under “Rights per tool”."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Operators without a password now find a button to their provider when deleting a backup or turning the second factor for everybody off needs a fresh sign-in."
+    ]
+  },
   "1.13.0": {
     "lead": "nexnotes now speaks Spanish.",
     "sections": [

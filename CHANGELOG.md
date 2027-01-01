@@ -3,7 +3,7 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
-## 1.14.0 – unreleased
+## 1.14.0 – 2027-01-02
 
 ### Added
 
@@ -12,6 +12,12 @@ project uses semantic versioning.
   it is large, a HEIC from the phone as JPEG. It follows the rights of the note and the folders of the key; locked notes
   stay closed, and PDFs, sound and videos are not given. Every key and program that may read has the tool at once; deny
   it per key under "Rights per tool" if you do not want that.
+
+### Fixed
+
+- **Two more ways to the provider for a fresh sign-in.** An operator without a password who deleted a backup or turned
+  the second factor for everybody off was asked to sign in again first and found no way to do it. Both dialogs now lead
+  to the provider and back to the same page.
 
 ## 1.13.0 – 2026-12-31
 

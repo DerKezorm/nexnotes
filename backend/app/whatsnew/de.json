@@ -1,4 +1,18 @@
 {
+  "1.14.0": {
+    "lead": "KI-Werkzeuge können sich jetzt die Bilder in deinen Notizen ansehen.",
+    "sections": [
+      {
+        "title": "Bilder für KI-Werkzeuge",
+        "where": "Einstellungen › Mein Konto › Verbindungen › KI-Werkzeuge (MCP)",
+        "body": "Ein KI-Werkzeug, das deine Notizen lesen darf, sieht jetzt auch ihre Fotos, Scans und Skizzen. Große Bilder bekommt es verkleinert. PDFs, Aufnahmen und Videos bekommt es nicht, davon sieht es nur Name, Art und Größe. Gesperrte Notizen bleiben zu. Das gilt für jedes verbundene Werkzeug mit Leserecht sofort; wenn du das nicht willst, schalte es unter „Rechte je Werkzeug“ ab."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Betreiber ohne Passwort finden beim Löschen einer Sicherung und beim Abschalten des zweiten Faktors für alle jetzt einen Knopf zu ihrem Anbieter, wenn eine frische Anmeldung nötig ist."
+    ]
+  },
   "1.13.0": {
     "lead": "nexnotes spricht jetzt Spanisch.",
     "sections": [
