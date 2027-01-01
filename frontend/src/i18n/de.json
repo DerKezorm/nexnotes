@@ -1381,6 +1381,7 @@
     "tools": {
       "search_notes": "Notizen durchsuchen",
       "read_note": "Notiz lesen",
+      "read_attachment": "Bild einer Notiz ansehen",
       "list_notes": "Notizen auflisten",
       "list_folders": "Ordner auflisten",
       "list_tags": "Schlagwörter auflisten",

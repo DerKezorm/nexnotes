@@ -9,6 +9,7 @@ and its tables behind the ``Store``:
 
 - ``config``: the app's MCP (``AppConfig``) and its tools (``Tool``);
 - ``model``: who calls (``Caller``), programs, codes, requests, and the ``Store``;
+- ``answer``: a tool's data with pictures (``Answer``, ``Image``, since 1.3.0);
 - ``arguments``: the check of a call's arguments against the tool's schema;
 - ``rights``: what a key may do with a tool;
 - ``protocol``: JSON-RPC, ``tools/list``, ``tools/call`` and the tool's answer;
@@ -23,6 +24,7 @@ and its tables behind the ``Store``:
 from __future__ import annotations
 
 from . import arguments, brake, oauth, oauthcore, protocol, requests, rights
+from .answer import Answer, Image
 from .config import (
     ALLOW,
     ASK,
@@ -39,7 +41,7 @@ from .errors import CODES, McpRefused, OAuthError, ToolError
 from .model import STATES, Caller, Client, Code, Grant, Program, Request, Store
 from .protocol import Context, Session
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 __all__ = [
     "ALLOW",
@@ -51,12 +53,14 @@ __all__ = [
     "PROTOCOL_VERSIONS",
     "RIGHTS",
     "STATES",
+    "Answer",
     "AppConfig",
     "Caller",
     "Client",
     "Code",
     "Context",
     "Grant",
+    "Image",
     "McpRefused",
     "OAuthError",
     "Program",

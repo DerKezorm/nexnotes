@@ -49,6 +49,11 @@ MAX_PIXELS = 80_000_000
 #: Pixels of all frames of an animation together that are still drawn anew (a GIF of 5 KB can hold a thousand frames
 #: of full size).
 MAX_ANIMATION_PIXELS = 100_000_000
+#: The longest edge of a picture an AI tool gets, in pixels (``for_program``): without being asked, and at most.
+PROGRAM_EDGE = 1600
+PROGRAM_EDGE_MAX = 2400
+#: The most bytes such a picture takes: as base64 it is a third more, and the answer should stay under 1 MB.
+PROGRAM_BYTES = 700_000
 #: Seconds ffprobe and ffmpeg may take for one video.
 VIDEO_SECONDS = 30
 #: Seconds the worker may take for a picture and for a PDF (pdfium's first page) before the file stays without preview.
@@ -217,6 +222,60 @@ def _webp(image: Any, edge: int, quality: int) -> bytes:
     out = io.BytesIO()
     copy.save(out, "WEBP", quality=quality, method=4, exif=b"", xmp=b"")
     return out.getvalue()
+
+
+def for_program(path: Path, edge: int) -> tuple[bytes, str, int, int] | None:
+    """A stored picture as an AI tool gets it (MCP ``read_attachment``, NOTES-34): its bytes, type, width and height,
+    drawn in a worker; ``None`` when it cannot be drawn."""
+    from . import media_worker
+
+    try:
+        found: tuple[bytes, str, int, int] | None = media_worker.run(
+            "app.services.media:draw_for_program", str(path), edge, seconds=PICTURE_SECONDS)
+    except media_worker.MediaFailed as exc:
+        logger.warning("A picture could not be drawn for a program reason=%s", exc.reason)
+        return None
+    return found
+
+
+def draw_for_program(path: str, edge: int) -> tuple[bytes, str, int, int] | None:
+    """In the worker: the picture with a longest edge of at most ``edge`` pixels and at most ``PROGRAM_BYTES``. A
+    JPEG, PNG or WebP that fits already is given as it lies there (stored pictures stand upright and carry no
+    metadata); everything else, a HEIC or the first frame of an animation too, becomes a JPEG, what is transparent in
+    it on white like the paper of a note."""
+    from PIL import Image
+
+    _heif()
+    try:
+        with Image.open(path) as image:
+            clear = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
+            if (image.format in ("JPEG", "PNG", "WEBP") and image.mode in ("RGB", "L", "P", "1") and not clear
+                    and getattr(image, "n_frames", 1) == 1 and max(image.size) <= edge
+                    and Path(path).stat().st_size <= PROGRAM_BYTES):
+                # Read once all the same: a broken file is not handed on.
+                image.load()
+                return Path(path).read_bytes(), Image.MIME[image.format], image.width, image.height
+            if clear:
+                drawn = image.convert("RGBA")
+                drawn.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+                picture = Image.new("RGB", drawn.size, "white")
+                picture.paste(drawn, mask=drawn.getchannel("A"))
+            else:
+                picture = image.convert("RGB")
+                picture.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        while True:
+            for quality in (85, 70, 55):
+                out = io.BytesIO()
+                picture.save(out, "JPEG", quality=quality, optimize=True)
+                if out.tell() <= PROGRAM_BYTES:
+                    return out.getvalue(), "image/jpeg", picture.width, picture.height
+            picture.thumbnail((picture.width * 3 // 4, picture.height * 3 // 4), Image.Resampling.LANCZOS)
+    except MemoryError:
+        # Past the worker's memory: the worker ends.
+        raise
+    except Exception as exc:  # noqa: BLE001 - a broken file fails in the decoder's own way
+        logger.info("A picture could not be drawn for a program: %s", type(exc).__name__)
+        return None
 
 
 def _too_much(note: str) -> Prepared:

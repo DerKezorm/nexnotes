@@ -3,6 +3,16 @@
 All notable changes to nexnotes. The format follows Keep a Changelog; the
 project uses semantic versioning.
 
+## 1.14.0 – unreleased
+
+### Added
+
+- **AI tools can look at the pictures of a note.** Over MCP `read_note` now names the attachments of a note, and the new
+  tool `read_attachment` gives one of its pictures (photo, scan or sketch) as an image the AI sees: made smaller where
+  it is large, a HEIC from the phone as JPEG. It follows the rights of the note and the folders of the key; locked notes
+  stay closed, and PDFs, sound and videos are not given. Every key and program that may read has the tool at once; deny
+  it per key under "Rights per tool" if you do not want that.
+
 ## 1.13.0 – 2026-12-31
 
 ### Added

@@ -1381,6 +1381,7 @@
     "tools": {
       "search_notes": "Rechercher des notes",
       "read_note": "Lire une note",
+      "read_attachment": "Voir une image d’une note",
       "list_notes": "Lister les notes",
       "list_folders": "Lister les dossiers",
       "list_tags": "Lister les étiquettes",

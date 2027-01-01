@@ -49,6 +49,7 @@ START_SECONDS = 60.0
 #: The tasks a worker runs, as ``module:function``. Nothing else is ever imported or called there.
 TARGETS = {
     "app.services.media:prepare_any",
+    "app.services.media:draw_for_program",
     "app.services.linkpreview:draw_picture",
 }
 #: Runs the tasks in this process (only for a test that changes a function in this process).

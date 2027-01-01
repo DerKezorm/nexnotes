@@ -16,7 +16,7 @@ export const mcpRequest: McpRequest = <T,>(path: string, init: Parameters<McpReq
 
 /** nexnotes' tools, by the names programs know. */
 export const TOOLS = [
-  'search_notes', 'read_note', 'list_notes', 'list_folders', 'list_tags', 'list_smart_folders',
+  'search_notes', 'read_note', 'read_attachment', 'list_notes', 'list_folders', 'list_tags', 'list_smart_folders',
   'create_note', 'append_to_note', 'check_item', 'move_note', 'create_folder', 'trash_note',
   'replace_note', 'set_note_style', 'set_folder_style', 'duplicate_note',
 ] as const

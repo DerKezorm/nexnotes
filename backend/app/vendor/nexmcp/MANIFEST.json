@@ -1,16 +1,17 @@
 {
   "files": {
-    "backend/app/vendor/nexmcp/__init__.py": "sha256-qNRWS5Qu6vrKy4FVyo0UuCWyNowvbQ4bWceH40xVJPg=",
+    "backend/app/vendor/nexmcp/__init__.py": "sha256-iv5xQqHXdl9B9galm4kBBZPjsUvDMbGgzEira1PwpnY=",
+    "backend/app/vendor/nexmcp/answer.py": "sha256-YrtJbBEfA2ZcWu4exO5KdQhcnv0SjcQLqpQn+AqgtO4=",
     "backend/app/vendor/nexmcp/api.py": "sha256-SmrWmDDfPilVJz4KMocGjX7X4zs6GSANGrP7fg8RzqQ=",
     "backend/app/vendor/nexmcp/arguments.py": "sha256-MAxoMzwJCQ+AOdxc4ujLuo8T9WmoyLdoYCsm4cRAey8=",
     "backend/app/vendor/nexmcp/brake.py": "sha256-VqZPmc/NHcrRkr8YCV24v/yir1khtyf5NKXVtOMROJU=",
-    "backend/app/vendor/nexmcp/config.py": "sha256-uHHunBt29Zo0D7gEsxrcMYaD6uzfxU4KTfIwnCSSXgw=",
+    "backend/app/vendor/nexmcp/config.py": "sha256-YEuES2t91uVZTbZCKM638qJueodJ7P5Uh8s/9h0H+UQ=",
     "backend/app/vendor/nexmcp/errors.py": "sha256-WkN9ShbPqRoAyR3xsdaHT/JRbIoniLP0B2KmfH5Vbe0=",
     "backend/app/vendor/nexmcp/model.py": "sha256-VHOhGgQp8Cj99K2BhyIA7dlXHqRBOmsumTfCP0jbk+4=",
     "backend/app/vendor/nexmcp/oauth.py": "sha256-4ggpbnMoLDjKIH3CoDtqogeAd9Z1EonPIgY9YJOlBEY=",
     "backend/app/vendor/nexmcp/oauthcore.py": "sha256-Z0T0id+eiB4N2GL6gPPrqeOGyjPIVaSSY4KmvauzzZI=",
-    "backend/app/vendor/nexmcp/protocol.py": "sha256-g0NJz1nu+sIXG4OaLFz1vswaczVWWFwfFvir5UzwHS8=",
-    "backend/app/vendor/nexmcp/requests.py": "sha256-8XsfT4iYWpHAC2HdymBCRLUbcZtNg7Jocl9y7mSi1+I=",
+    "backend/app/vendor/nexmcp/protocol.py": "sha256-fMgBw5MnU3MbYuLSSQB+WbL07u6CeEGFg9jgCTa5CGo=",
+    "backend/app/vendor/nexmcp/requests.py": "sha256-bIG5H68yRWCfWCRQu1loaf1tBrMaX4cgrnTS3wmlgW8=",
     "backend/app/vendor/nexmcp/rights.py": "sha256-GIWnJqJn+XuuB6FcqBkLrIHyP5zNyh2HhEAqu9d+ymw=",
     "backend/tests/nexmcp/conftest.py": "sha256-FEO9XEhuIrM9B1dOZNqMf5cP6Ny8GwgMQLH1VUMV2K4=",
     "backend/tests/nexmcp/mcp_contract.py": "sha256-IJAnKYEO4/fMEkYRqu7Z9c6v2f2IOsMM76c281CrZLM=",
@@ -42,5 +43,5 @@
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexmcp",
-  "version": "1.2.0"
+  "version": "1.3.0"
 }

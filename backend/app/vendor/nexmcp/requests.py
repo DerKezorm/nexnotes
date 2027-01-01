@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from . import rights
+from .answer import data_of
 from .config import AppConfig, Tool
 from .errors import McpRefused, ToolError
 from .model import DECLINED, DONE, EXPIRED, FAILED, RUNNING, WAITING, AccountId, Request, Store
@@ -234,7 +235,8 @@ async def approve(
         context = Context(caller=caller, store=store, config=config, approved_by=account_name, request_id=found.id)
         try:
             answer = await run(tool, context, json.loads(found.arguments))
-            result, status = json.dumps(answer, default=str, ensure_ascii=False), DONE
+            # A request keeps the data only: pictures (``Answer``) are not stored with it.
+            result, status = json.dumps(data_of(answer), default=str, ensure_ascii=False), DONE
         except ToolError as exc:
             result, status = json.dumps({"message": str(exc) or "Not possible."}), FAILED
         except LookupError:

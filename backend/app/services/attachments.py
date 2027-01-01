@@ -922,16 +922,17 @@ class AttachmentFile:
     path: Path
 
 
-def files_of(db: Session, note_id: str) -> list[AttachmentFile]:
+def files_of(db: Session, note_id: str, ids: list[str] | None = None) -> list[AttachmentFile]:
     """Every attachment the note names today (its document as stored, not the lagging ``attachment_refs``), in the
     order of its text, each once, with the path of its file. Pictures of link cards are there too (kind
     ``linkimage``). Ids that name nothing, files missing on disk, and attachments of another owner are left out. The
-    caller checked that the account may read the note."""
+    caller checked that the account may read the note; ``ids`` are those it read from the document already."""
     note = db.get(Note, note_id)
     if note is None:
         return []
-    document = _document_of(db, note)
-    ids = notedoc.attachment_refs(document) if document is not None else []
+    if ids is None:
+        document = _document_of(db, note)
+        ids = notedoc.attachment_refs(document) if document is not None else []
     if not ids:
         return []
     unvouched = set(db.scalars(select(AttachmentMention.attachment_id).where(

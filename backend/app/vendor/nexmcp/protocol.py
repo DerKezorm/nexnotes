@@ -8,6 +8,7 @@ with the key's account (``Context``). Every failure of a tool is its answer with
 from __future__ import annotations
 
 import asyncio
+import base64
 import inspect
 import json
 import logging
@@ -18,6 +19,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from . import arguments, requests, rights
+from .answer import Answer, data_of
 from .brake import BRAKE
 from .config import ASK, PROTOCOL_VERSIONS, AppConfig, Tool
 from .errors import ToolError
@@ -65,11 +67,19 @@ def settings(config: AppConfig, store: Store) -> tuple[tuple[str, ...], str | No
 
 
 def tool_result(value: Any, failed: bool = False) -> dict[str, Any]:
-    """A tool's answer: the text (JSON for data), the data itself where it is an object, ``isError``."""
-    plain = json.loads(json.dumps(value, default=str, ensure_ascii=False))
+    """A tool's answer: the text (JSON for data), the data itself where it is an object, ``isError``. With pictures
+    (``Answer``, since 1.3.0) they follow the text as image content, and there is no ``structuredContent``: it stands
+    for the whole answer, so a program that prefers it would leave the pictures out."""
+    plain = json.loads(json.dumps(data_of(value), default=str, ensure_ascii=False))
     text = plain if isinstance(plain, str) else json.dumps(plain, ensure_ascii=False)
-    result: dict[str, Any] = {"content": [{"type": "text", "text": text}], "isError": failed}
-    if not failed and isinstance(plain, dict):
+    images = value.images if isinstance(value, Answer) else ()
+    content = [{"type": "text", "text": text}]
+    content += [
+        {"type": "image", "data": base64.b64encode(image.data).decode("ascii"), "mimeType": image.mime}
+        for image in images
+    ]
+    result: dict[str, Any] = {"content": content, "isError": failed}
+    if not failed and not images and isinstance(plain, dict):
         result["structuredContent"] = plain
     return result
 

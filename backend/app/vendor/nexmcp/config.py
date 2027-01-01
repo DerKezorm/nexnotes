@@ -44,7 +44,8 @@ Run = Callable[[Any, dict[str, Any]], Any | Awaitable[Any]]
 @dataclass(frozen=True)
 class Tool:
     """One tool of the app. ``run(ctx, args)`` goes through the app's services with ``ctx.caller``'s account and
-    returns JSON-able data (or raises ``ToolError`` with the text for the program); it may be ``async``."""
+    returns JSON-able data, since 1.3.0 also an ``Answer`` with pictures (or raises ``ToolError`` with the text for
+    the program); it may be ``async``."""
 
     name: str
     #: ``read``, ``draft``, ``change``, ``risky`` or ``admin`` (``GROUPS``).

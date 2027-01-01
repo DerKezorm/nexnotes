@@ -79,8 +79,8 @@ view at a time and installs from the browser as an app.*
   a line or a whole checklist to [nextasks](https://github.com/DerKezorm/nextasks) as tasks, put a note into nexlore,
   let nextime make a note to an event, insert contacts from [nexfolk](https://github.com/DerKezorm/nexfolk), insert boards
   from [nexcanvas](https://github.com/DerKezorm/nexcanvas) and lay notes on its boards, insert designs from [nexdesign](https://github.com/DerKezorm/nexdesign). A [nexdeck](https://github.com/DerKezorm/nexdeck) card with pinned notes or a
-  checklist to tick off; an **MCP** endpoint for AI tools that read, write and style notes and folders,
-  with a key or by OAuth with the member's consent, and rights per tool.
+  checklist to tick off; an **MCP** endpoint for AI tools that read, write and style notes and folders
+  and look at the pictures in them, with a key or by OAuth with the member's consent, and rights per tool.
 - **An API** for programs and scripts under `/api/v1`, with its own description at `/api/v1/docs`, see
   [For programs](#for-programs).
 - **On the phone**: one view at a time, installable as a web app; on Android nexnotes appears in the share menu, and
@@ -280,8 +280,10 @@ program goes to `/api/v2` beside it.
 **Settings › My account › Connections › AI tools (MCP)**, read only or read and write, for all notes or chosen
 folders; a tool can also connect itself by OAuth, with the member's consent. For every key and program each tool can
 be allowed, denied or set to ask first; what asks waits under **Waiting requests** and is announced to the member's
-browsers. Older API keys with "Also for AI tools (MCP)" keep working. MCP is off on a new installation; the operator
-switches it under **Settings › Server › Connections › Interfaces**.
+browsers. `read_note` names the attachments of a note, and `read_attachment` gives one of its pictures as image
+content: at most 1600 pixels on its longer side (`max_edge`, up to 2400), a HEIC as JPEG, a sketch on white. Other
+files are not given, nor is anything of a locked note. Older API keys with "Also for AI tools (MCP)" keep working.
+MCP is off on a new installation; the operator switches it under **Settings › Server › Connections › Interfaces**.
 
 ## Languages
 
